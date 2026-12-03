@@ -77,14 +77,15 @@ class SuratTugasController extends Controller
 
     public function persetujuan(): View
     {
-        $userId = Auth::user()->id_karyawan;
-        $assignmentIds = $this->allUserAssignmentIds(Auth::user());
+        $user = Auth::user();
+        $allowedActorIds = $this->allowedActorIdsForSecretary($user);
+        $assignmentIds = $this->allowedAssignmentIdsForSecretary($user);
 
         $list = SuratTugas::with(['pembuat.jabatan', 'pemeriksa.jabatan', 'penandatangan.jabatan', 'pemeriksaRelasi'])
             ->where('status_surat', SuratTugas::STATUS_MENUNGGU_PERSETUJUAN)
-            ->where(function ($query) use ($userId, $assignmentIds) {
-                $query->whereHas('pemeriksaRelasi', function ($q) use ($userId) {
-                    $q->where('karyawan_id', $userId)
+            ->where(function ($query) use ($allowedActorIds, $assignmentIds) {
+                $query->whereHas('pemeriksaRelasi', function ($q) use ($allowedActorIds) {
+                    $q->whereIn('karyawan_id', $allowedActorIds)
                         ->where('status_pemeriksa', SuratTugasPemeriksa::STATUS_PENDING)
                         ->whereRaw(
                             'NOT EXISTS (SELECT 1 FROM tb_surat_tugas_pemeriksa prev WHERE prev.surat_tugas_id = tb_surat_tugas_pemeriksa.surat_tugas_id AND prev.urutan < tb_surat_tugas_pemeriksa.urutan AND prev.status_pemeriksa <> ?)',
@@ -104,13 +105,14 @@ class SuratTugasController extends Controller
 
     public function finalisasi(): View
     {
-        $userId = Auth::user()->id_karyawan;
-        $assignmentIds = $this->allUserAssignmentIds(Auth::user());
+        $user = Auth::user();
+        $allowedActorIds = $this->allowedActorIdsForSecretary($user);
+        $assignmentIds = $this->allowedAssignmentIdsForSecretary($user);
 
         $list = SuratTugas::with(['pembuat.jabatan', 'pemeriksa.jabatan', 'penandatangan.jabatan', 'pemeriksaRelasi'])
             ->where('status_surat', SuratTugas::STATUS_MENUNGGU_TTD)
-            ->where(function ($query) use ($userId, $assignmentIds) {
-                $query->where('penandatangan_id', $userId);
+            ->where(function ($query) use ($allowedActorIds, $assignmentIds) {
+                $query->whereIn('penandatangan_id', $allowedActorIds);
 
                 if (Schema::hasColumn('tb_surat_tugas', 'penandatangan_assignment_id') && ! empty($assignmentIds)) {
                     $query->orWhereIn('penandatangan_assignment_id', $assignmentIds);
@@ -120,6 +122,40 @@ class SuratTugasController extends Controller
             ->get();
 
         return view('kotakproses.surattugas.finalisasi', compact('list'));
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function allowedActorIdsForSecretary(Karyawan $user): array
+    {
+        $ids = [(int) $user->id_karyawan];
+
+        if ((method_exists($user, 'isCurrentAssignmentSekretaris') && $user->isCurrentAssignmentSekretaris())
+            || (method_exists($user, 'isSekretaris') && $user->isSekretaris())) {
+            if (method_exists($user, 'getAtasanKaryawanIdsForSekretaris')) {
+                $ids = array_merge($ids, $user->getAtasanKaryawanIdsForSekretaris());
+            }
+        }
+
+        return array_values(array_unique(array_filter(array_map('intval', $ids))));
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function allowedAssignmentIdsForSecretary(Karyawan $user): array
+    {
+        $ids = $this->allUserAssignmentIds($user);
+
+        if ((method_exists($user, 'isCurrentAssignmentSekretaris') && $user->isCurrentAssignmentSekretaris())
+            || (method_exists($user, 'isSekretaris') && $user->isSekretaris())) {
+            if (method_exists($user, 'getAtasanAssignmentIdsForSekretaris')) {
+                $ids = array_merge($ids, $user->getAtasanAssignmentIdsForSekretaris());
+            }
+        }
+
+        return array_values(array_unique(array_filter(array_map('intval', $ids))));
     }
 
     public function status(): View
