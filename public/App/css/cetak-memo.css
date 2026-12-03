@@ -1,0 +1,286 @@
+/* ===================================================== */
+/* CETAK MEMO - KHUSUS PDF (AMAN) */
+/* ===================================================== */
+
+@page {
+    /* A4 portrait SIPADI — standar Tata Naskah Dinas BUMN & aman printer kantor */
+    size: A4 portrait;
+    margin: 2.5cm 2.0cm 2.5cm 2.5cm;
+}
+
+/* ================= FONT DASAR ================= */
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ================= JUDUL ================= */
+.memo-judul-wrapper {
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.memo-judul {
+    font-weight: bold;
+    font-size: 16pt;
+    letter-spacing: 2px;
+    display: inline-block;
+    border-bottom: 2px solid #000;
+    padding-bottom: 3px;
+    line-height: 1;
+}
+
+/* ================= NOMOR MEMO ================= */
+.memo-nomor {
+    text-align: center;
+    font-size: 11pt;
+    margin-bottom: 14px;
+}
+
+.memo-nomor-perihal {
+    font-size: 12pt;
+    font-weight: 400;
+    line-height: 1.35;
+    margin-top: 4px;
+}
+
+.memo-nomor-preview {
+    font-size: 11px;
+    color: #b00020;
+    font-style: italic;
+}
+
+/* ================= WATERMARK ================= */
+.memo-watermark {
+    position: fixed;
+    top: 35%;
+    left: 50%;
+    font-size: 100px;
+    color: #eeeeee;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    z-index: -1;
+    letter-spacing: 10px;
+}
+
+/* ================= TABLE META ================= */
+table.memo-meta {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+table.memo-meta td {
+    word-wrap: break-word;
+    white-space: normal;
+    vertical-align: top;
+}
+
+.memo-label {
+    width: 95px;
+}
+
+.memo-titik {
+    width: 12px;
+}
+
+/* ================= PEMBATAS ================= */
+hr.memo-line {
+    border: none;
+    border-top: 1.7px solid #000;
+    margin: 12px 0;
+}
+
+/* ================= ISI ================= */
+.memo-isi {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 12pt !important;
+    line-height: 1.6;
+    margin-top: 10px;
+    text-align: justify;
+    min-height: 230px;
+}
+
+.memo-isi p,
+.memo-isi span,
+.memo-isi div,
+.memo-isi td,
+.memo-isi th,
+.memo-isi li {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 12pt !important;
+    line-height: 1.6;
+}
+
+.memo-isi p {
+    margin: 0 0 8px;
+    orphans: 2;
+    widows: 2;
+}
+
+.memo-isi ol,
+.memo-isi ul {
+    margin: 0 0 8px 18px;
+    padding-left: 18px;
+    page-break-inside: auto;
+}
+
+.memo-isi li {
+    margin: 0 0 4px;
+    page-break-inside: auto;
+    orphans: 2;
+    widows: 2;
+}
+
+.memo-isi ol[type="a"],
+.memo-isi ol[style*="lower-alpha"] {
+    list-style-type: lower-alpha;
+}
+
+.memo-isi ol[type="A"],
+.memo-isi ol[style*="upper-alpha"] {
+    list-style-type: upper-alpha;
+}
+
+.memo-isi ol[type="i"],
+.memo-isi ol[style*="lower-roman"] {
+    list-style-type: lower-roman;
+}
+
+.memo-isi ol[type="I"],
+.memo-isi ol[style*="upper-roman"] {
+    list-style-type: upper-roman;
+}
+
+.memo-isi ul[style*="circle"] {
+    list-style-type: circle;
+}
+
+.memo-isi ul[style*="square"] {
+    list-style-type: square;
+}
+
+.memo-isi li {
+    margin: 0 0 4px;
+}
+
+.memo-isi figure.table {
+    margin: 0 0 8px;
+}
+
+.memo-isi table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.memo-isi th,
+.memo-isi td {
+    border: 1px solid #000;
+    padding: 6px;
+    vertical-align: top;
+    word-wrap: break-word;
+}
+
+
+/* ================= TANDA TANGAN ================= */
+.memo-ttd-wrapper {
+    width: 250px;
+    clear: both;
+    margin: 24px 0 0 auto;
+    text-align: center;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
+
+.memo-ttd-label {
+    text-align: center;
+    font-size: 11pt;
+    margin-bottom: 5px;
+}
+
+.memo-qr {
+    margin-top: 8px;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.memo-qr-img {
+    width: 85px;
+    height: 85px;
+}
+
+.memo-nama-ttd {
+    margin-top: 5px;
+    font-weight: bold;
+    text-decoration: underline;
+    font-size: 11pt;
+    text-align: center;
+    line-height: 1.35;
+}
+
+.memo-jabatan-ttd {
+    margin-top: 2px;
+    font-weight: normal;
+    font-size: 11pt;
+    text-align: center;
+    line-height: 1.35;
+    color: #000;
+}
+
+.memo-ttd-pending {
+    margin-top: 35px;
+    margin-bottom: 8px;
+    font-style: italic;
+    color: #999;
+    text-align: center;
+}
+
+/* Keep the copy list below the signature as its own document section. */
+.memo-tembusan-wrapper {
+    clear: both !important;
+    margin-top: 28px;
+    padding-top: 4px;
+    text-align: left;
+    font-size: 11pt;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
+
+.memo-tembusan-title {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+/* ================= DISPOSISI ================= */
+.memo-disposisi-header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.memo-disposisi-info {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.memo-isi table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+}
+
+.memo-isi th,
+.memo-isi td {
+    max-width: 100% !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
+}
+
+.memo-isi img {
+    max-width: 100% !important;
+    height: auto !important;
+}

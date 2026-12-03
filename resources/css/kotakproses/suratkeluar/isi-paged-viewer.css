@@ -1,0 +1,381 @@
+/*
+ * Surat Keluar Isi Viewer.
+ * Presentation layer only: merender HTML isi_surat sebagai halaman A4 dengan Paged.js.
+ * Tidak mengganti TinyMCE, workflow, storage, ataupun PDF resmi SIPADI.
+ */
+
+.suratkeluar-paged-viewer {
+    border: 1px solid #d9e2ec;
+    border-radius: 0.55rem;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.suratkeluar-paged-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid #d9e2ec;
+    background: #f8fafc;
+}
+
+.suratkeluar-paged-toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.suratkeluar-paged-zoom-label {
+    min-width: 4rem;
+    text-align: center;
+    font-weight: 700;
+}
+
+.suratkeluar-paged-scroll {
+    height: 76vh;
+    overflow: auto;
+    background: #eef2f6;
+    padding: 2rem 1rem;
+}
+
+.suratkeluar-paged-output {
+    transform-origin: top center;
+    transition: transform 120ms ease;
+}
+
+[data-paged-fit-width] .suratkeluar-paged-output {
+    will-change: transform;
+    width: calc(100% - 2rem);
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+
+.suratkeluar-paged-source {
+    display: none;
+}
+
+.suratkeluar-paged-empty {
+    width: min(100%, 900px);
+    min-height: 520px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid #d8dee8;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    color: #6c757d;
+    text-align: center;
+}
+
+.suratkeluar-paged-viewer:fullscreen {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    border: 0;
+    border-radius: 0;
+    background: #eef2f6;
+}
+
+.suratkeluar-paged-viewer:fullscreen .suratkeluar-paged-scroll {
+    flex: 1 1 auto;
+    height: auto;
+}
+
+.suratkeluar-paged-output .pagedjs_pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.suratkeluar-paged-output .pagedjs_page {
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.suratkeluar-paged-output .pagedjs_pagebox {
+    background: #ffffff;
+}
+
+.suratkeluar-fast-pages {
+    display: flex;
+    justify-content: center;
+}
+
+.suratkeluar-fast-page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    box-sizing: border-box;
+}
+
+.suratkeluar-fast-content {
+    /* Kurangi padding sisi agar tepi kanan/kiri tidak terlalu lebar */
+    padding: 59px 40px 92px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.4;
+    text-align: initial;
+    overflow-wrap: break-word;
+}
+
+.suratkeluar-paged-output .pagedjs_page_content,
+.suratkeluar-fast-content {
+    color: #111111;
+    font-size: 12pt;
+    line-height: 1.4;
+}
+
+/* Keep the document preview independent from the application's UI font. */
+.suratkeluar-paged-output .pagedjs_page_content *,
+.suratkeluar-fast-content * {
+    font-family: "Times New Roman", Times, serif !important;
+}
+
+.suratkeluar-paged-output .pagedjs_page_content p,
+.suratkeluar-fast-content p {
+    margin: 0 0 0.6em;
+}
+
+.suratkeluar-paged-output .pagedjs_page_content h1,
+.suratkeluar-paged-output .pagedjs_page_content h2,
+.suratkeluar-paged-output .pagedjs_page_content h3,
+.suratkeluar-paged-output .pagedjs_page_content h4,
+.suratkeluar-fast-content h1,
+.suratkeluar-fast-content h2,
+.suratkeluar-fast-content h3,
+.suratkeluar-fast-content h4 {
+    line-height: 1.25;
+    margin-top: 0.9em;
+    margin-bottom: 0.45em;
+    page-break-after: avoid;
+}
+
+.suratkeluar-paged-output .pagedjs_page_content h1,
+.suratkeluar-fast-content h1 {
+    font-size: 16pt;
+}
+
+.suratkeluar-paged-output .pagedjs_page_content h2,
+.suratkeluar-fast-content h2 {
+    font-size: 14pt;
+}
+
+.suratkeluar-paged-output .pagedjs_page_content h3,
+.suratkeluar-fast-content h3 {
+    font-size: 12pt;
+}
+
+.suratkeluar-paged-output .pagedjs_page_content p>strong:first-child,
+.suratkeluar-fast-content p>strong:first-child {
+    display: inline-block;
+    min-width: 5.8em;
+}
+
+.suratkeluar-fast-content table,
+.suratkeluar-paged-output table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: auto;
+    border-collapse: collapse;
+}
+
+.suratkeluar-fast-content td,
+.suratkeluar-fast-content th,
+.suratkeluar-paged-output td,
+.suratkeluar-paged-output th {
+    vertical-align: top;
+    padding: 0.25em 0.4em;
+    overflow-wrap: break-word;
+    word-break: normal;
+    white-space: normal;
+    text-align: left;
+}
+
+.suratkeluar-fast-content .suratkeluar-schedule-table,
+.suratkeluar-paged-output .suratkeluar-schedule-table {
+    table-layout: fixed;
+}
+
+.suratkeluar-fast-content .suratkeluar-schedule-table th:nth-child(1),
+.suratkeluar-fast-content .suratkeluar-schedule-table td:nth-child(1),
+.suratkeluar-paged-output .suratkeluar-schedule-table th:nth-child(1),
+.suratkeluar-paged-output .suratkeluar-schedule-table td:nth-child(1) {
+    width: 7%;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.suratkeluar-fast-content .suratkeluar-schedule-table th:nth-child(2),
+.suratkeluar-fast-content .suratkeluar-schedule-table td:nth-child(2),
+.suratkeluar-paged-output .suratkeluar-schedule-table th:nth-child(2),
+.suratkeluar-paged-output .suratkeluar-schedule-table td:nth-child(2) {
+    width: 23%;
+}
+
+.suratkeluar-fast-content .suratkeluar-schedule-table th:nth-child(3),
+.suratkeluar-fast-content .suratkeluar-schedule-table td:nth-child(3),
+.suratkeluar-paged-output .suratkeluar-schedule-table th:nth-child(3),
+.suratkeluar-paged-output .suratkeluar-schedule-table td:nth-child(3) {
+    width: 23%;
+}
+
+.suratkeluar-fast-content .suratkeluar-schedule-table th:nth-child(4),
+.suratkeluar-fast-content .suratkeluar-schedule-table td:nth-child(4),
+.suratkeluar-paged-output .suratkeluar-schedule-table th:nth-child(4),
+.suratkeluar-paged-output .suratkeluar-schedule-table td:nth-child(4) {
+    width: 18%;
+    white-space: nowrap;
+}
+
+.suratkeluar-fast-content .suratkeluar-schedule-table th:nth-child(5),
+.suratkeluar-fast-content .suratkeluar-schedule-table td:nth-child(5),
+.suratkeluar-paged-output .suratkeluar-schedule-table th:nth-child(5),
+.suratkeluar-paged-output .suratkeluar-schedule-table td:nth-child(5) {
+    width: 29%;
+}
+
+.suratkeluar-fast-content table td p,
+.suratkeluar-fast-content table th p,
+.suratkeluar-paged-output table td p,
+.suratkeluar-paged-output table th p {
+    margin: 0;
+    text-align: left !important;
+}
+
+.suratkeluar-fast-content table,
+.suratkeluar-paged-output table {
+    margin: 0.75em 0 1em;
+    font-size: 11pt;
+}
+
+.suratkeluar-fast-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.suratkeluar-paged-output table {
+    page-break-inside: avoid;
+}
+
+.suratkeluar-paged-output ol,
+.suratkeluar-paged-output ul,
+.suratkeluar-fast-content ol,
+.suratkeluar-fast-content ul {
+    padding-left: 1.5em;
+}
+
+.suratkeluar-paged-output ol,
+.suratkeluar-paged-output ul,
+.suratkeluar-fast-content ol,
+.suratkeluar-fast-content ul {
+    list-style-position: outside;
+}
+
+.suratkeluar-paged-output ol,
+.suratkeluar-fast-content ol {
+    list-style: decimal;
+}
+
+.suratkeluar-paged-output ul,
+.suratkeluar-fast-content ul {
+    list-style: disc;
+}
+
+.suratkeluar-paged-output ol ol,
+.suratkeluar-fast-content ol ol {
+    list-style: lower-alpha;
+}
+
+.suratkeluar-paged-output ul ul,
+.suratkeluar-fast-content ul ul {
+    list-style: circle;
+}
+
+.suratkeluar-paged-output .suratkeluar-preview-bullet-list,
+.suratkeluar-fast-content .suratkeluar-preview-bullet-list {
+    margin: 0 0 0.6em;
+    padding-left: 1.5em;
+}
+
+.suratkeluar-paged-output li,
+.suratkeluar-fast-content li {
+    margin-bottom: 0.15em;
+}
+
+/* Memo content may continue across pages; do not hold large blocks on page 1. */
+.memorandum-paged-viewer .suratkeluar-paged-output p,
+.memorandum-paged-viewer .suratkeluar-paged-output ol,
+.memorandum-paged-viewer .suratkeluar-paged-output ul,
+.memorandum-paged-viewer .suratkeluar-paged-output li,
+.memorandum-paged-viewer .suratkeluar-paged-output table {
+    page-break-inside: auto;
+    break-inside: auto;
+}
+
+.memorandum-paged-viewer .suratkeluar-paged-output ol,
+.memorandum-paged-viewer .suratkeluar-paged-output ul {
+    list-style-type: revert;
+    list-style-position: outside;
+}
+
+.memorandum-paged-viewer .suratkeluar-paged-output li {
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.memorandum-paged-viewer .suratkeluar-paged-output ol,
+.memorandum-paged-viewer .suratkeluar-paged-output ul {
+    padding-left: 1.25em;
+    margin-bottom: 0.75em;
+}
+
+.suratkeluar-paged-output img {
+    max-width: 100%;
+    height: auto;
+}
+
+.suratkeluar-paged-output h1,
+.suratkeluar-paged-output h2,
+.suratkeluar-paged-output h3,
+.suratkeluar-paged-output h4 {
+    page-break-after: avoid;
+}
+
+@page {
+    size: A4;
+    /* Pertahankan margin atas/bawah, kurangi margin kiri/kanan */
+    margin: 59px 40px 92px;
+}
+
+@media (max-width: 767.98px) {
+    .suratkeluar-paged-toolbar {
+        align-items: stretch;
+    }
+
+    .suratkeluar-paged-toolbar-group {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .suratkeluar-paged-scroll {
+        height: 68vh;
+        padding: 1rem 0.5rem;
+    }
+
+    [data-paged-fit-width] .suratkeluar-paged-scroll {
+        overflow-x: hidden;
+    }
+
+    [data-paged-fit-width] .suratkeluar-paged-output {
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
+}

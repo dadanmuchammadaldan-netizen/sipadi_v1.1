@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PANDUAN OPERASIONAL SIPADI: TATA KELOLA MULTI-ASSIGNMENT &amp; PELAKSANA HARIAN (PLH)</title>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #005691;
+            --primary-dark: #003e6b;
+            --primary-accent: #0284c7;
+            --primary-light: #f0f9ff;
+            --secondary: #64748b;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --dark: #0f172a;
+            --border: #e2e8f0;
+            --desk-bg: #cbd5e1;
+            --book-page-shadow: 0 15px 35px rgba(15, 23, 42, 0.12), 0 3px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--desk-bg);
+            background-image: 
+                radial-gradient(circle at 50% 30%, rgba(255,255,255,0.4) 0%, transparent 70%),
+                linear-gradient(to right, #cbd5e1 0%, #94a3b8 100%);
+            color: #334155;
+            line-height: 1.74;
+            padding-bottom: 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Reading Progress Bar */
+        #reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #005691, #0284c7, #10b981);
+            width: 0%;
+            z-index: 10000;
+            transition: width 0.1s ease;
+        }
+
+        /* Sticky Executive Navbar */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 999;
+            padding: 10px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .sticky-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .sticky-brand img.nav-sipadi-logo {
+            height: 38px;
+            width: auto;
+            display: block;
+        }
+
+        .sticky-brand .brand-badge {
+            background: #e0f2fe;
+            color: #005691;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .view-mode-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-view-toggle {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-view-toggle:hover {
+            background: #e2e8f0;
+            color: var(--dark);
+        }
+
+        .btn-view-toggle.active {
+            background: #005691;
+            color: #ffffff;
+            border-color: #005691;
+        }
+
+        .btn-print-action {
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-print-action:hover {
+            background: #047857;
+        }
+
+        /* Booklet Outer Container (The Reading Desk) */
+        .book-desk {
+            max-width: 1040px;
+            margin: 30px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            position: relative;
+        }
+
+        /* Mode Buka Buku: Lembaran Kertas Buku Bernomor */
+        .book-page {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: var(--book-page-shadow);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            background-image: linear-gradient(to right, rgba(0,0,0,0.015) 0%, transparent 1.5%, transparent 98.5%, rgba(0,0,0,0.015) 100%);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .book-page:hover {
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Running Header Buku */
+        .page-running-header {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .page-running-header .doc-id {
+            font-family: 'JetBrains Mono', monospace;
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #334155;
+            font-size: 0.72rem;
+        }
+
+        /* Inner Page Content */
+        .page-inner-content {
+            padding: 40px 48px;
+            flex-grow: 1;
+        }
+
+        /* Running Footer Buku */
+        .page-running-footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            padding: 14px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+
+        .page-running-footer .footer-left {
+            font-weight: 600;
+        }
+
+        .page-number-pill {
+            background: #f0f9ff;
+            color: #005691;
+            border: 1px solid #bae6fd;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Headings & Texts */
+        h1, h2, h3, h4 {
+            color: var(--dark);
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            margin: 32px 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--primary-accent);
+        }
+
+        /* Clean Circular Action Pins (Bulat Merah 3D) */
+        .action-pin {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 3px #ffffff, 0 3px 8px rgba(0,0,0,0.4);
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            user-select: none;
+        }
+
+        /* Clean Step Legend Under Mockups */
+        .pin-legend-grid {
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .pin-legend-header {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pin-legend-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .pin-legend-num {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            margin-top: 1px;
+        }
+
+        .pin-legend-text {
+            flex-grow: 1;
+        }
+
+        /* Mockup Cards */
+        .mockup-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 24px 0;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+        }
+
+        .mockup-header {
+            background: #f8fafc;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #475569;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mockup-header .tag {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .mockup-body {
+            padding: 18px;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        .mockup-body img {
+            max-width: 100%;
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            background: #ffffff;
+        }
+
+        .mockup-caption {
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* Callout Boxes */
+        .callout-box, .alert-box {
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 20px 0;
+            display: flex;
+            gap: 14px;
+            font-size: 0.92rem;
+            align-items: flex-start;
+        }
+
+        .callout-box.tip, .alert-box.info {
+            background: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            color: #166534;
+        }
+
+        .callout-box.important, .callout-box.danger {
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+        }
+
+        .callout-box.warning {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .callout-box.note {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            color: #075985;
+        }
+
+        .callout-icon, .alert-box i {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #f1f5f9;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        /* Step Badges */
+        .badge-step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-info { background: #e0f2fe; color: #005691; }
+
+        /* Step Card (Bagian II) */
+        .step-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin: 24px 0;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        .step-header {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #047857;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #064e3b;
+        }
+
+        .step-content {
+            padding: 20px;
+        }
+
+        .screenshot-wrap {
+            margin: 16px 0 8px 0;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .screenshot-wrap img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .screenshot-caption {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* FAQ Card Styling */
+        .faq-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            overflow: hidden;
+            border-left: 4px solid var(--primary);
+        }
+
+        .faq-question {
+            padding: 16px 20px;
+            background: #f8fafc;
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .faq-question i {
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        .faq-answer {
+            padding: 18px 20px;
+            background: #ffffff;
+            font-size: 0.95rem;
+            color: #475569;
+            border-top: 1px solid var(--border);
+            line-height: 1.65;
+        }
+
+        .faq-answer ol, .faq-answer ul {
+            margin: 10px 0 10px 24px;
+        }
+
+        .gcg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .gcg-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .gcg-card h4 {
+            color: var(--primary);
+            font-size: 0.98rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .contact-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .contact-item h5 {
+            color: var(--primary);
+            font-size: 0.96rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Continuous Scroll View Modifier */
+        body.mode-scroll {
+            background-color: #f1f5f9;
+            background-image: none;
+            padding-bottom: 40px;
+        }
+
+        body.mode-scroll .book-desk {
+            gap: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid var(--border);
+        }
+
+        body.mode-scroll .book-page {
+            box-shadow: none;
+            border: none;
+            border-radius: 0;
+            border-bottom: 2px dashed #e2e8f0;
+            background-image: none;
+        }
+
+        body.mode-scroll .book-page:hover {
+            box-shadow: none;
+        }
+
+        /* Print Style (A4 Executive Book) */
+        @media print {
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                padding: 0 !important;
+                font-size: 11pt;
+            }
+
+            .sticky-nav, #reading-progress, .print-toolbar {
+                display: none !important;
+            }
+
+            .book-desk {
+                max-width: 100% !important;
+                margin: 0 !important;
+                gap: 0 !important;
+            }
+
+            .book-page {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 100vh !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                background-image: none !important;
+            }
+
+            .page-inner-content {
+                padding: 24px 30px !important;
+            }
+
+            .mockup-card, .step-card, .data-table, .callout-box {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            img {
+                max-width: 100% !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="reading-progress"></div>
+
+    <!-- Sticky Executive Navigation Bar -->
+    <header class="sticky-nav">
+        <a href="#page-1" class="sticky-brand">
+            <img src="assets/SIPadi_Logo_TextOnly.png" alt="Logo SIPADI" class="nav-sipadi-logo" style="height: 36px;">
+            <span class="brand-badge">Manual Book Edition</span>
+        </a>
+        <div class="view-mode-controls">
+            <button class="btn-print-action" onclick="window.print()">
+                <i class="fas fa-file-pdf"></i> Cetak PDF (A4 Buku)
+            </button>
+        </div>
+    </header>
+
+    <div class="book-desk">
+<div style="background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: #ffffff; padding: 22px 28px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 6px 20px rgba(4,120,87,0.2);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
+        <div>
+            <span style="background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">AUDIT MODUL 3 DARI 3</span>
+            <h1 style="font-size: 1.6rem; font-weight: 800; margin: 8px 0 4px 0; color: #ffffff;">Siklus Hidup Lengkap Memorandum Internal</h1>
+            <p style="margin: 0; opacity: 0.9; font-size: 0.92rem; color: #d1fae5;">Nota dinas internal antar-pimpinan, verifikasi draf memo oleh Plh, peralihan peran, tanda tangan digital Direktur Utama, terbit nomor sah, dan disposisi memorandum.</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); padding: 12px 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); text-align: right;">
+            <div style="font-size: 0.75rem; opacity: 0.8; text-transform: uppercase;">Dokumen Sampel Riil:</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; color: #a7f3d0;">1/MM/HKP.00/SHS.01/16/XI/2026</div>
+            <div style="font-size: 0.78rem; opacity: 0.85; margin-top: 2px;">ID Sistem: 6585 &bull; Jenis: Memorandum</div>
+        </div>
+    </div>
+</div>
+<div class="book-page" id="page-10">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-signature mr-1"></i> SIPADI USER MANUAL &bull; Bagian III: Memorandum Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #064e3b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85;">BAGIAN III: TAHAP 1 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Pemeriksaan Draf &amp; Persetujuan (Approval) Memorandum Plh</h2>
+                    <p style="color: #a7f3d0; margin: 4px 0 0 0; font-size: 0.88rem;">Skenario Dokumen Sampel Riil: Memorandum ID 6585 ("tes alur untuk PLH")</p>
+                </div>
+
+                <div class="alert-box info">
+            <i class="fas fa-check-circle"></i>
+            <div>
+                <strong>Ringkasan Eksekutif Bagian II:</strong> Modul ini memandu Anggota Direksi dalam menjalankan siklus utuh surat internal (Memorandum). Dimulai dari penelaahan draf sebagai <strong>Plh. Direktur Operasi & Komersial</strong>, persetujuan, proses <strong>Switch Assignment</strong> ke <strong>Direktur Utama</strong>, eksekusi tanda tangan digital, penerbitan nomor otomatis, telaahan Memorandum Masuk (Meja Dirut vs Meja Plh), hingga pembuatan Disposisi Memorandum kepada jajaran Vice President.
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fas fa-project-diagram"></i> 1. Rantai Alur Koordinasi Multi-Jabatan Direksi</h2>
+        <p style="margin-bottom: 24px;">Pada dokumen memorandum sampel ini, peran didelegasikan secara silang antara jabatan mandat (Plh) dan definitif:</p>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tahap Transaksi</th>
+                    <th>Pejabat yang Bertindak</th>
+                    <th>Kapasitas Jabatan</th>
+                    <th>Tujuan Tata Kelola</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1. Pemeriksaan (Review)</strong></td>
+                    <td>TES BOD</td>
+                    <td><span class="badge-step badge-warning">Plh. Direktur Operasi & Komersial</span></td>
+                    <td>Verifikasi teknis draf internal operasional</td>
+                </tr>
+                <tr>
+                    <td><strong>2. Alih Peran (Switch)</strong></td>
+                    <td>TES BOD</td>
+                    <td><span class="badge-step badge-info">In-Session Switch Assignment</span></td>
+                    <td>Beralih peran tanpa logout dari aplikasi</td>
+                </tr>
+                <tr>
+                    <td><strong>3. Pengesahan (Signing)</strong></td>
+                    <td>TES BOD</td>
+                    <td><span class="badge-step badge-success">Direktur Utama (Definitif)</span></td>
+                    <td>Pembubuhan TTD digital & penerbitan nomor sah</td>
+                </tr>
+                <tr>
+                    <td><strong>4. Penerimaan & Disposisi</strong></td>
+                    <td>TES BOD</td>
+                    <td><span class="badge-step badge-warning">Plh. Direktur Operasi & Komersial</span></td>
+                    <td>Mendelegasikan instruksi pimpinan ke VP National Operation</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Step 1 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">1</div>
+                <div class="step-title">Membuka Daftar Antrean Persetujuan Memorandum sebagai Plh</div>
+            </div>
+            <div class="step-content">
+                <p>1. Pastikan Anda telah masuk (login) ke SIPADI dan mengaktifkan peran <strong>Plh. Direktur Operasi & Komersial</strong>.</p>
+                <p>2. Pada bilah navigasi utama di sebelah kiri, buka menu <strong>Kotak Proses &rarr; Memorandum &rarr; Persetujuan</strong>.</p>
+                <p>3. Pada tabel antrean, dokumen memorandum kiriman konseptor (<strong>ID 6585</strong>) tampil dengan status <strong>Menunggu Persetujuan</strong>.</p>
+                
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_1_daftar_persetujuan_pemeriksa_plh.png" alt="Daftar Persetujuan Pemeriksa Memorandum">
+                    <span class="screenshot-caption">Gambar 2.1: Meja Kerja Pemeriksa menyajikan draf Memorandum sampel ID 6585 yang memerlukan persetujuan Plh.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">2</div>
+                <div class="step-title">Menelaah Draf Memorandum & Validasi Jabatan Aktif</div>
+            </div>
+            <div class="step-content">
+                <p>1. Klik tombol <strong>Aksi / Detail</strong> (ikon mata) pada baris memorandum untuk membuka lembar telaahan komprehensif.</p>
+                <p>2. Periksa rincian dokumen pada tab <strong>Informasi Memo</strong>:</p>
+                <ul>
+                    <li><strong>Nomor Memorandum Sementara</strong>: <code>[No]/MM/HKP.00/SHS.01/16/XI/2026</code>.</li>
+                    <li><strong>Status</strong>: <code>Menunggu Persetujuan</code>.</li>
+                    <li><strong>Pemeriksa</strong>: <code>1. Plh. Direktur Operasi & Komersial - TES BOD (Menunggu Persetujuan)</code>.</li>
+                    <li><strong>Penandatangan</strong>: <code>Direktur Utama - TES BOD</code>.</li>
+                </ul>
+                <p>3. Buka tab <strong>Isi Memo</strong> untuk meneliti telaahan staf, pertimbangan operasional, dan lampiran pendukung.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_2_detail_memorandum_pemeriksa_plh.png" alt="Detail Lembar Draf Memorandum Sebelum Disetujui">
+                    <span class="screenshot-caption">Gambar 2.2: Lembar rincian draf memorandum memperlihatkan status penugasan pemeriksa pada kapasitas Plh.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">3</div>
+                <div class="step-title">Mengeksekusi Persetujuan Draf Memorandum (Pemeriksa / Plh)</div>
+            </div>
+            <div class="step-content">
+                <p>1. Apabila seluruh substansi draf memorandum telah diteliti dan sesuai, klik tombol hijau <strong>Setujui</strong> pada tabel antrean atau lembar rincian draf.</p>
+                <p>2. Kotak dialog konfirmasi <strong>Setujui Memorandum</strong> akan tampil di layar untuk memvalidasi keabsahan delegasi wewenang pimpinan:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_3_modal_setuju_pemeriksa.png" alt="Modal Konfirmasi Persetujuan Memorandum oleh Pemeriksa">
+                    <span class="screenshot-caption">Gambar 2.3: Kotak dialog konfirmasi persetujuan draf memorandum saat bertindak dalam kapasitas Plh. Direktur Operasi &amp; Komersial.</span>
+                </div>
+
+                <p>3. Klik tombol hijau <strong>Ya, Setujui Memorandum</strong>. Sistem langsung memproses verifikasi transaksi:</p>
+                <ul>
+                    <li>Status pemeriksa Plh resmi tercatat <strong>Disetujui</strong> (centang hijau) secara permanen.</li>
+                    <li>Antrean persetujuan Anda kini tuntas dan dokumen berpindah ke antrean penandatanganan definitif (<strong>Finalisasi / Menunggu TTD</strong>).</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_4_persetujuan_sukses_berpindah.png" alt="Persetujuan Pemeriksa Berhasil">
+                    <span class="screenshot-caption">Gambar 2.4: Konfirmasi tuntas persetujuan pemeriksa dan perpindahan otomatis berkas memorandum ke meja finalisasi Direktur Utama.</span>
+                </div>
+
+                <div class="callout-box info" style="margin-top: 16px;">
+                    <div class="callout-icon"><i class="fas fa-undo"></i></div>
+                    <div>
+                        <strong>OPSI PENGEMBALIAN DOKUMEN KE KONSEPTOR (REVISI):</strong><br>
+                        Apabila naskah draf memerlukan perbaikan substansi materiil atau penyesuaian lampiran, pemeriksa dapat mengklik tombol kuning <strong>Kembali ke Konseptor</strong> untuk mencantumkan catatan perbaikan sebelum naskah diajukan ulang.
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 10</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 8: BAGIAN II (TAHAP 2) ==================== -->
+        
+<div class="book-page" id="page-11">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-signature mr-1"></i> SIPADI USER MANUAL &bull; Bagian III: Memorandum Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #064e3b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85;">BAGIAN III: TAHAP 2 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Switch ke Pejabat Definitif, Pengesahan TTD Digital, &amp; Terbit Nomor Sah</h2>
+                    <p style="color: #a7f3d0; margin: 4px 0 0 0; font-size: 0.88rem;">Penerbitan Nomor Resmi: 1/MM/HKP.00/SHS.01/16/XI/2026</p>
+                </div>
+
+                <!-- Step 4 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">4</div>
+                <div class="step-title">Berkas Berpindah ke Antrean Penandatanganan (Finalisasi)</div>
+            </div>
+            <div class="step-content">
+                <p>1. Buka menu <strong>Kotak Proses &rarr; Memorandum &rarr; Finalisasi</strong>.</p>
+                <p>2. Dokumen memorandum kini tercatat di daftar antrean dengan status <strong>Menunggu Penandatanganan</strong>.</p>
+                
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_5_daftar_menunggu_penandatanganan.png" alt="Daftar Menunggu Penandatanganan Memorandum">
+                    <span class="screenshot-caption">Gambar 2.5: Meja Finalisasi menampilkan dokumen memorandum yang siap ditandatangani.</span>
+                </div>
+
+                <p>3. Buka lembar rincian dokumen (klik tombol ikon aksi pada baris dokumen). Perhatikan riwayat pemeriksaan:</p>
+                <ul>
+                    <li><code>Status Pemeriksa: 1. Plh. Direktur Operasi & Komersial - TES BOD</code> ➔ <strong>Sudah Disetujui</strong>.</li>
+                    <li><code>Penandatangan Dokumen</code>: <strong>Direktur Utama - TES BOD</strong>.</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_6_detail_menunggu_ttd_sebagai_plh.png" alt="Detail Memorandum Menunggu TTD">
+                    <span class="screenshot-caption">Gambar 2.6: Rincian memorandum finalisasi membuktikan persetujuan Plh telah tuntas.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">5</div>
+                <div class="step-title">Transisi Jabatan (Switch Assignment: Plh ➔ Direktur Utama)</div>
+            </div>
+            <div class="step-content">
+                <div class="alert-box warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>PENEGASAN INTEGRITAS TATA KELOLA DIREKSI:</strong><br>
+                        Dokumen memorandum ini mensyaratkan penandatanganan definitif oleh <strong>Direktur Utama</strong>. Apabila Anda masih berada dalam sesi operasional Plh, sistem akan menolak transaksi pengesahan untuk melindungi legalitas titel jabatan pimpinan. Anda harus beralih peran ke jabatan Direktur Utama terlebih dahulu.
+                    </div>
+                </div>
+
+                <p>1. Klik foto / nama profil Anda di pojok kanan atas navbar.</p>
+                <p>2. Pilih menu <strong>Ganti Jabatan</strong> (<code>#modalGantiJabatan</code>).</p>
+                <p>3. Pada dialog yang muncul, pilih radio button <strong>Direktur Utama (Utama)</strong>.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_7_switch_assignment_ke_direktur_utama.png" alt="Switch Assignment ke Direktur Utama">
+                    <span class="screenshot-caption">Gambar 2.7: Memilih penugasan definitif Direktur Utama pada dialog in-session switch.</span>
+                </div>
+
+                <p>4. Klik tombol <strong>Gunakan Assignment</strong>. Halaman memuat ulang seketika dengan alert hijau: <em>"Sukses: Assignment aktif berhasil diganti."</em> Anda kini resmi aktif dalam kapasitas <strong>Direktur Utama</strong>.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_8_detail_memorandum_sebagai_dirut.png" alt="Detail Memorandum Siap Ditandatangani oleh Dirut">
+                    <span class="screenshot-caption">Gambar 2.8: Meja kerja aktif sebagai Direktur Utama siap mengeksekusi tanda tangan digital.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">6</div>
+                <div class="step-title">Eksekusi Tanda Tangan Digital & Penerbitan Nomor Resmi</div>
+            </div>
+            <div class="step-content">
+                <p>1. Pada lembar detail finalisasi, klik tombol hijau <strong>Setujui</strong> (berikon pena tanda tangan).</p>
+                <p>2. Kotak dialog pop-up <strong>Tanda Tangani Memorandum</strong> (<code>#modalTtdPenandatangan</code>) akan muncul di layar.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_9_modal_tanda_tangan_dirut.png" alt="Modal Tanda Tangan Digital Memorandum">
+                    <span class="screenshot-caption">Gambar 2.9: Dialog konfirmasi pengesahan digital resmi Direktur Utama.</span>
+                </div>
+
+                <p>3. Klik tombol hijau <strong>Setujui & Tanda Tangani</strong>. Sistem secara otomatis:</p>
+                <ul>
+                    <li>Mengesahkan dokumen memorandum secara permanen.</li>
+                    <li>Menerbitkan <strong>Nomor Memorandum Resmi Otomatis</strong>: <code>1/MM/HKP.00/SHS.01/16/XI/2026</code>.</li>
+                    <li>Menampilkan notifikasi: <em>"Sukses! Memorandum berhasil ditandatangani dan nomor resmi diterbitkan."</em></li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_10_penandatanganan_sukses_terbit_nomor.png" alt="Konfirmasi Sukses Tanda Tangan dan Terbit Nomor">
+                    <span class="screenshot-caption">Gambar 2.10: Notifikasi resmi penerbitan nomor dinas memorandum otomatis.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">7</div>
+                <div class="step-title">Lembar Memorandum Resmi Terbit (Status Selesai & Terdistribusi)</div>
+            </div>
+            <div class="step-content">
+                <p>Buka menu <strong>Kotak Proses &rarr; Memorandum &rarr; Status</strong> untuk meninjau metadata resmi dokumen memorandum yang telah disahkan:</p>
+                <ul>
+                    <li><strong>Nomor Memorandum</strong>: <code>1/MM/HKP.00/SHS.01/16/XI/2026</code>.</li>
+                    <li><strong>Status Dokumen</strong>: <strong>Selesai</strong>.</li>
+                    <li><strong>Tanggal Pengesahan</strong>: <code>16/11/2026</code>.</li>
+                    <li><strong>Distribusi Dokumen</strong>: <strong>Terdistribusi</strong> — tersalurkan secara otomatis ke 2 penerima utama (Direktur Utama dan Plh. Direktur Operasi & Komersial).</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_11_detail_memorandum_resmi_terbit.png" alt="Detail Memorandum Resmi Terbit">
+                    <span class="screenshot-caption">Gambar 2.11: Lembar status memorandum membuktikan penerbitan nomor resmi dan penyaluran distribusi otomatis.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 8: Cetak Memorandum PDF Asli -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">8</div>
+                <div class="step-title">Pratinjau Dokumen Memorandum Resmi Terbit (Hasil Cetak PDF Standar Asli SIPADI)</div>
+            </div>
+            <div class="step-content">
+                <p>Klik tombol <strong>Cetak</strong> pada sudut kanan atas lembar kerja memorandum untuk mengunduh atau mencetak berkas resmi berformat PDF standar SIPADI:</p>
+                <ul>
+                    <li>Dokumen memuat kop resmi <strong>MEMORANDUM</strong> dengan nomor sah: <code>1/MM/HKP.00/SHS.01/16/XI/2026</code>.</li>
+                    <li>Memuat matriks tujuan surat (Kepada Yth: Direktur Utama &amp; Plh. Direktur Operasi &amp; Komersial).</li>
+                    <li>Substansi arahan kerja korporat dan konsiderans tindak lanjut Dewan Direksi.</li>
+                    <li>Membubuhkan <strong>QR Code Sertifikasi Tanda Tangan Digital</strong> resmi Direktur Utama (TES BOD).</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/cetak_memorandum_6585_pdf.png" alt="Pratinjau Cetak Memorandum Resmi Terbit Nomor 1/MM/HKP.00/SHS.01/16/XI/2026" style="width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+                    <span class="screenshot-caption">Gambar 2.12: Lembar Dokumen Asli Cetak Memorandum resmi terbit dengan nomor sah <code>1/MM/HKP.00/SHS.01/16/XI/2026</code> dan perihal <em>tes alur untuk PLH</em> berstempel QR Code tanda tangan digital Direktur Utama.</span>
+                </div>
+            </div>
+        </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 11</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 9: BAGIAN II (TAHAP 3) ==================== -->
+        
+<div class="book-page" id="page-12">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-signature mr-1"></i> SIPADI USER MANUAL &bull; Bagian III: Memorandum Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #064e3b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85;">BAGIAN III: TAHAP 3 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Penanganan Memo Masuk &amp; Tata Kelola Disposisi Eksekutif</h2>
+                    <p style="color: #a7f3d0; margin: 4px 0 0 0; font-size: 0.88rem;">Instruksi Tindak Lanjut ke Meja Struktural &amp; Audit Trail Landscape</p>
+                </div>
+
+                <!-- Step 8 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">8</div>
+                <div class="step-title">Penanganan Dokumen di Meja Masuk (Tampilan A vs Tampilan B)</div>
+            </div>
+            <div class="step-content">
+                <p><strong>A. Meja Kerja Direktur Utama (Tampilan A):</strong></p>
+                <p>Saat aktif sebagai <strong>Direktur Utama</strong>, buka menu <strong>Memorandum ➔ Memorandum Masuk</strong>. Dokumen memorandum disajikan di inbox utama korporat untuk fungsi monitoring pengawasan makro.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_12_memorandum_masuk_sebagai_dirut.png" alt="Memorandum Masuk sebagai Direktur Utama">
+                    <span class="screenshot-caption">Gambar 2.13: Meja Memorandum Masuk saat aktif sebagai Direktur Utama (Tampilan A).</span>
+                </div>
+
+                <p><strong>B. Beralih ke Plh. Direktur Operasi & Komersial (Tampilan B):</strong></p>
+                <p>Lakukan <em>Switch Assignment</em> ke <strong>Plh. Direktur Operasi & Komersial</strong>, lalu buka menu <strong>Memorandum ➔ Memorandum Masuk</strong>. Di meja kerja operasional Plh ini, dokumen memorandum dilengkapi tombol aksi eksekusi:</p>
+                <ul>
+                    <li><i class="fas fa-eye text-primary"></i> <strong>Lihat dan tandai dibaca</strong>.</li>
+                    <li><i class="fas fa-share text-warning"></i> <strong>Buat disposisi</strong>.</li>
+                    <li><i class="fas fa-download text-success"></i> <strong>Unduh PDF memorandum</strong>.</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_13_memorandum_masuk_sebagai_plh.png" alt="Memorandum Masuk sebagai Plh Direktur Operasi">
+                    <span class="screenshot-caption">Gambar 2.14: Meja Memorandum Masuk saat aktif sebagai Plh (Tampilan B) menyajikan tombol aksi Buat Disposisi.</span>
+                </div>
+
+                <p>Rincian dokumen pada meja kerja Plh siap untuk didelegasikan:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_14_detail_memorandum_masuk_penerima_plh.png" alt="Detail Memorandum Masuk Penerima Plh">
+                    <span class="screenshot-caption">Gambar 2.15: Rincian dokumen memorandum pada meja Plh siap untuk didelegasikan melalui tombol Buat Disposisi.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 9 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">9</div>
+                <div class="step-title">Pembuatan Disposisi Memorandum oleh Plh ke Jajaran VP</div>
+            </div>
+            <div class="step-content">
+                <p>1. Pada baris memorandum masuk (atau di lembar detail), klik tombol <strong>Buat disposisi</strong>.</p>
+                <p>2. Formulir resmi penerbitan disposisi memorandum akan terbuka di layar:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_15_form_disposisi_plh_terisi.png" alt="Formulir Disposisi Memorandum Terisi Lengkap">
+                    <span class="screenshot-caption">Gambar 2.16: Formulir Disposisi Memorandum diisi lengkap dengan penugasan ke VP National Operation.</span>
+                </div>
+
+                <p>3. <strong>Pengisian Komponen Kunci Disposisi</strong>:</p>
+                <ul>
+                    <li><strong>Urgensi Disposisi</strong>: Ditentukan pada tingkat <code>Umum</code> (atau <code>Segera</code>).</li>
+                    <li><strong>Penerima Disposisi Memo</strong>: Dipilih dari daftar pejabat operasional, misalnya: <code>VP National Operation - Ema Kusumahwati, S.P.</code></li>
+                    <li><strong>Perintah Disposisi</strong>: Dicentang instruksi pimpinan:
+                        <ul>
+                            <li>☑ <em>Mohon tindak lanjut</em></li>
+                            <li>☑ <em>Segera koordinasi</em></li>
+                        </ul>
+                    </li>
+                    <li><strong>Catatan Disposisi</strong>: Tuliskan instruksi arahan: <em>"Segera tindak lanjuti arahan memorandum terkait koordinasi operasional wilayah triwulan IV 2026."</em></li>
+                </ul>
+                <p>4. Klik tombol hijau <strong>Kirim Disposisi</strong>. Sistem secara otomatis menyalurkan lembar disposisi elektronik ke meja kerja VP National Operation.</p>
+            </div>
+        </div>
+
+        <!-- Step 10 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">10</div>
+                <div class="step-title">Monitoring Disposisi Keluar & Audit Trail Riwayat</div>
+            </div>
+            <div class="step-content">
+                <p><strong>A. Monitoring Meja Disposisi Memo Keluar:</strong></p>
+                <p>Buka menu <strong>Memorandum &rarr; Disposisi Keluar</strong> untuk mengawasi status seluruh instruksi memorandum yang pernah diterbitkan.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_16_daftar_disposisi_memo_keluar.png" alt="Daftar Disposisi Memo Keluar">
+                    <span class="screenshot-caption">Gambar 2.17: Meja Monitoring Disposisi Keluar menyajikan status keterbacaan instruksi oleh pejabat bawahan.</span>
+                </div>
+
+                <p><strong>B. Lembar Detail Disposisi Memo Keluar:</strong></p>
+                <p>Buka rincian disposisi untuk memeriksa ringkasan arahan dan memantau respons pejabat penerima:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_17_detail_disposisi_keluar_plh.png" alt="Detail Disposisi Keluar Plh">
+                    <span class="screenshot-caption">Gambar 2.18: Lembar rincian disposisi keluar memuat catatan instruksi dan status tanggapan bawahan.</span>
+                </div>
+
+                <p><strong>C. Riwayat & Audit Trail Disposisi (Format Landscape Utuh):</strong></p>
+                <p>Klik tombol hijau <strong>Riwayat Disposisi</strong> untuk menampilkan visualisasi alur instruksi secara transparan dan utuh:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_18_modal_riwayat_disposisi_landscape.png" alt="Riwayat Disposisi Format Landscape Utuh">
+                    <span class="screenshot-caption">Gambar 2.19: Audit trail transparansi instruksi berjenjang, catatan perintah, tanggal penyampaian, dan laporan tindak lanjut bawahan.</span>
+                </div>
+
+                <p><strong>D. Lembar Cetak Dokumen Riwayat Disposisi Memorandum (Format PDF Asli SIPADI):</strong></p>
+                <p>Klik tombol <strong>Cetak Disposisi</strong> untuk mengunduh dokumen resmi riwayat disposisi memorandum berformat standar PDF:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/cetak_riwayat_disposisi_memo_6585.png" alt="Cetak Riwayat Disposisi PDF Asli SIPADI untuk Memorandum 1/MM/HKP.00/SHS.01/16/XI/2026" style="width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+                    <span class="screenshot-caption">Gambar 2.20: Lembar Asli Cetak Riwayat Disposisi Memorandum PDF dari SIPADI untuk memorandum nomor <code>1/MM/HKP.00/SHS.01/16/XI/2026</code> (Perihal: <em>tes alur untuk PLH</em>) memuat identitas surat, instruksi Plh. Direktur Operasi & Komersial, penugasan ke VP National Operation, tanggal, dan status tindak lanjut.</span>
+                </div>
+            </div>
+        </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 12</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 10: BAGIAN III (FAQ & GCG) ==================== -->
+            </div>
+
+    <script>
+        // Progress bar indicator
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("reading-progress").style.width = scrolled + "%";
+        };
+
+        // Switcher View Mode (Booklet Mode vs Full Scroll Mode)
+        function setViewMode(mode) {
+            var body = document.body;
+            var btnBooklet = document.getElementById("btn-booklet");
+            var btnScroll = document.getElementById("btn-scroll");
+
+            if (mode === 'scroll') {
+                body.classList.add('mode-scroll');
+                btnScroll.classList.add('active');
+                btnBooklet.classList.remove('active');
+            } else {
+                body.classList.remove('mode-scroll');
+                btnBooklet.classList.add('active');
+                btnScroll.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

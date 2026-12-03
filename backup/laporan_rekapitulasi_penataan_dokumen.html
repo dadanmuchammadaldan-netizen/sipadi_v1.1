@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Laporan Rekapitulasi Perbaikan Sistem dan Dokumen Historis SIPADI</title>
+    <style>
+        @page {
+            margin: 1.5cm;
+            footer: page-footer;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #2b2b2b;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 15pt;
+            margin: 0;
+            color: #0b5ed7;
+            text-transform: uppercase;
+        }
+        .header p {
+            font-size: 9pt;
+            margin: 4px 0 0 0;
+            color: #6c757d;
+        }
+        .section-title {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #0b5ed7;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 4px;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .sub-title {
+            font-size: 10pt;
+            font-weight: bold;
+            color: #333;
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+            font-size: 8.5pt;
+        }
+        th, td {
+            border: 1px solid #ced4da;
+            padding: 5px 7px;
+            text-align: left;
+        }
+        th {
+            background-color: #f1f4f9;
+            color: #212529;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #fdfdfd;
+        }
+        .badge-role {
+            display: inline-block;
+            padding: 2px 5px;
+            font-size: 7.5pt;
+            background-color: #e9ecef;
+            border-radius: 3px;
+        }
+        .badge-status {
+            display: inline-block;
+            padding: 2px 5px;
+            font-size: 7.5pt;
+            color: #fff;
+            background-color: #198754;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+        .summary-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-left: 4px solid #0d6efd;
+            padding: 10px 14px;
+            margin-bottom: 15px;
+            font-size: 9pt;
+        }
+        .summary-box ul {
+            margin: 5px 0 0 15px;
+            padding: 0;
+        }
+        .summary-box li {
+            margin-bottom: 4px;
+        }
+        .footer-note {
+            margin-top: 25px;
+            font-size: 8.5pt;
+            color: #6c757d;
+            text-align: right;
+            border-top: 1px solid #dee2e6;
+            padding-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Laporan Rekapitulasi Perbaikan Sistem &amp; Dokumen Historis</h1>
+        <p>Sistem Informasi Pengarsipan Digital (SIPADI) - PT Sang Hyang Seri</p>
+        <p>Tanggal Laporan: 14 Oktober 2026 | Database Target: Port 3308 (Staging Sync)</p>
+    </div>
+
+    <div class="summary-box">
+        <strong>Ringkasan Eksekutif &amp; Komitmen Keamanan:</strong>
+        <ul>
+            <li><strong>Port Database Utama (3306)</strong>: 100% terlindungi dan tidak tersentuh.</li>
+            <li><strong>Port Staging (3308)</strong>: Seluruh perbaikan struktur data dan riwayat penugasan dilakukan secara transaksional tanpa kehilangan data dokumen.</li>
+            <li><strong>Engine Waktu (TimeAwareAssignmentResolver)</strong>: Menghubungkan metadata tanggal memo dengan riwayat penugasan karyawan yang sah pada saat dokumen diterbitkan (definitif lama &rarr; Plh masa transisi &rarr; definitif SK Restrukturisasi 28 Agustus 2026).</li>
+            <li><strong>Konsistensi Multi-Kanal</strong>: Tampilan Kotak Proses, Cetak PDF, dan Halaman Verifikasi Dokumen Digital kini 100% sinkron.</li>
+        </ul>
+    </div>
+
+    <div class="section-title">1. Penyelarasan Fondasi Sistem &amp; Arsitektur Dokumen</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 25%;">Area Perbaikan</th>
+                <th style="width: 35%;">Kondisi Sebelumnya</th>
+                <th style="width: 40%;">Tindakan &amp; Hasil Penataan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Nomenklatur VP Finance (ID 43)</strong></td>
+                <td>Nama jabatan berubah tidak standar di master tb_jabatan.</td>
+                <td>Dipulihkan ke nama resmi perseroan: <em>VP Finance &amp; Strategy merangkap Koordinator Finance,Strategy,HR,GA,TI &amp; Aset</em>.</td>
+            </tr>
+            <tr>
+                <td><strong>Pembersihan Data Anomali &amp; Duplikasi</strong></td>
+                <td>Terdapat akun dummy Ratih (ID 813) dan duplikasi 18 assignment lama.</td>
+                <td>Akun dummy dinonaktifkan, penandatangan memo dipindahkan ke akun sah (ID 77), dan penugasan lama dimasukkan rapi ke tb_jabatan_assignment (ID 878, 1030, dll).</td>
+            </tr>
+            <tr>
+                <td><strong>Pegawai Mutasi Divisi (Rika, Dian, Kusniadi)</strong></td>
+                <td>Dokumen Juni–Agustus 2026 salah menampilkan divisi baru hasil restrukturisasi.</td>
+                <td>Dibuatkan assignment historis dengan divisi asalnya <em>Divisi Corporate Secretary &amp; Risk Management</em> sehingga dokumen lampau tetap otentik.</td>
+            </tr>
+            <tr>
+                <td><strong>Modul Verifikasi Dokumen Final</strong></td>
+                <td>Error 500: <em>Call to a member function getKey() on string</em> saat memproses tembusan memo.</td>
+                <td>Bug merge array/collection telah diperbaiki dan controller terintegrasi penuh dengan <em>TimeAwareAssignmentResolver</em>.</td>
+            </tr>
+            <tr>
+                <td><strong>Sinkronisasi Cetak PDF</strong></td>
+                <td>PDF cetak memo menampilkan nama &amp; jabatan definitif yang tidak sinkron dengan detail web.</td>
+                <td>Standardisasi template PDF; hanya mencetak nama jabatan yang aktif pada tanggal dokumen bersangkutan, sinkron dengan web.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-title">2. Sampel Verifikasi UAT: Fani Dwi Sepnita (ID Karyawan: 61)</div>
+    <p style="margin: 0 0 6px 0; font-size: 8.5pt;">Total Dokumen Terkait: <strong>661 Memo</strong> (Mengalami 3 fase jabatan yang telah terverifikasi sinkron):</p>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 8%;">ID</th>
+                <th style="width: 28%;">Nomor Dokumen</th>
+                <th style="width: 14%;">Tanggal Memo</th>
+                <th style="width: 16%;">Peran</th>
+                <th style="width: 34%;">Nomenklatur Jabatan yang Sah</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="5" style="background-color: #eef2f7; font-weight: bold; color: #0b5ed7;">Fase 1: Definitif Lama (02 Juni – 13 Juli 2026)</td>
+            </tr>
+            <tr>
+                <td>86</td>
+                <td>078/MM/SDM.100/SHS.02.03.03/04/VI/2026</td>
+                <td>04-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Human Resources Strategy &amp; Development</td>
+            </tr>
+            <tr>
+                <td>235</td>
+                <td>001/MM/SDM.100/SHS.02.03.03/09/VI/2026</td>
+                <td>09-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Human Resources Strategy &amp; Development</td>
+            </tr>
+            <tr>
+                <td>711</td>
+                <td>002/MM/SDM.90/SHS.02.03.03/29/VI/2026</td>
+                <td>29-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Human Resources Strategy &amp; Development</td>
+            </tr>
+            <tr>
+                <td>938</td>
+                <td>009/MM/SDM.50.0/SHS.02.03.03/01/VII/2026</td>
+                <td>01-07-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Human Resources Strategy &amp; Development</td>
+            </tr>
+            <tr>
+                <td>1200</td>
+                <td>1/MM/SDM.100/SHS.02.03/06/VII/2026</td>
+                <td>06-07-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Human Resources Strategy &amp; Development</td>
+            </tr>
+            <tr>
+                <td>1207</td>
+                <td>1/MM/SDM.40.0/SHS.02.03.03/07/VII/2026</td>
+                <td>07-07-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Human Resources Strategy &amp; Development</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="background-color: #eef2f7; font-weight: bold; color: #0b5ed7;">Fase 2: Masa Penugasan Plh (14 Juli – 28 Agustus 2026)</td>
+            </tr>
+            <tr>
+                <td>1437</td>
+                <td>1/MM/SDM.100/SHS.02.03/14/VII/2026</td>
+                <td>14-07-2026</td>
+                <td>Penandatangan</td>
+                <td><strong>Plh. Vice President Human Resources &amp; General Affair</strong></td>
+            </tr>
+            <tr>
+                <td>1444</td>
+                <td>4/MM/SDM.100/SHS.02.03/14/VII/2026</td>
+                <td>14-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td>1532</td>
+                <td>1/MM/RTK.20/SHS.02.03/15/VII/2026</td>
+                <td>15-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td>1556</td>
+                <td>4/MM/SDM.100/SHS.02.03/16/VII/2026</td>
+                <td>16-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td>1758</td>
+                <td>1/MM/SDM.100/SHS.02.03/22/VII/2026</td>
+                <td>22-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td>2116</td>
+                <td>1/MM/SDM.100/SHS.02.03/30/VII/2026</td>
+                <td>30-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td>3413</td>
+                <td>1/MM/SDM.20/SHS.02.03.03/28/VIII/2026</td>
+                <td>28-08-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="background-color: #eef2f7; font-weight: bold; color: #0b5ed7;">Fase 3: Definitif Baru SK Restrukturisasi (Mulai 31 Agustus 2026)</td>
+            </tr>
+            <tr>
+                <td>3500</td>
+                <td>1/MM/SDM.100/SHS.02.03/01/IX/2026</td>
+                <td>01-09-2026</td>
+                <td>Penandatangan</td>
+                <td><strong>Vice President Human Resources &amp; General Affair</strong></td>
+            </tr>
+            <tr>
+                <td>3604</td>
+                <td>1/MM/SDM.100/SHS.02.03/02/IX/2026</td>
+                <td>02-09-2026</td>
+                <td>Penandatangan</td>
+                <td>Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td>3668</td>
+                <td>1/MM/SDM.100/SHS.02.03/03/IX/2026</td>
+                <td>03-09-2026</td>
+                <td>Penandatangan</td>
+                <td>Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td>3730</td>
+                <td>1/MM/RTK.20/SHS.02.03/04/IX/2026</td>
+                <td>04-09-2026</td>
+                <td>Penandatangan</td>
+                <td>Vice President Human Resources &amp; General Affair</td>
+            </tr>
+            <tr>
+                <td>5566</td>
+                <td>4/MM/SDM.100/SHS.02.03/09/X/2026</td>
+                <td>09-10-2026</td>
+                <td>Penandatangan</td>
+                <td>Vice President Human Resources &amp; General Affair</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-title">3. Sampel Verifikasi UAT: Yuris Satria Herlambang, SH (ID Karyawan: 34)</div>
+    <p style="margin: 0 0 6px 0; font-size: 8.5pt;">Total Dokumen Terkait: <strong>397 Memo</strong> (Mengalami 3 fase jabatan yang telah terverifikasi sinkron):</p>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 8%;">ID</th>
+                <th style="width: 28%;">Nomor Dokumen</th>
+                <th style="width: 14%;">Tanggal Memo</th>
+                <th style="width: 16%;">Peran</th>
+                <th style="width: 34%;">Nomenklatur Jabatan yang Sah</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="5" style="background-color: #eef2f7; font-weight: bold; color: #0b5ed7;">Fase 1: Definitif Lama (02 Juni – 02 Juli 2026)</td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>016/MM/ORG.20/SHS.01.02.04/02/VI/2026</td>
+                <td>02-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>21</td>
+                <td>017/MM/HKP.70/SHS.01.02.04/02/VI/2026</td>
+                <td>02-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>73</td>
+                <td>062/MM/ORG.20/SHS.01.02.04/03/VI/2026</td>
+                <td>03-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>168</td>
+                <td>148/MM/ORG.20/SHS.01.02.04/08/VI/2026</td>
+                <td>08-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>505</td>
+                <td>042/MM/HKP.70/SHS.01.02.04/17/VI/2026</td>
+                <td>17-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>964</td>
+                <td>035/MM/HKP.70/SHS.01.02.04/30/VI/2026</td>
+                <td>30-06-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="background-color: #eef2f7; font-weight: bold; color: #0b5ed7;">Fase 2: Masa Penugasan Plh Corsec (03 Juli – 13 Juli 2026)</td>
+            </tr>
+            <tr>
+                <td>1120</td>
+                <td>011/MM/ORG.00.0/SHS.01.02/06/VII/2026</td>
+                <td>06-07-2026</td>
+                <td>Penandatangan</td>
+                <td><strong>Plh. Corporate Secretary &amp; Risk Management</strong></td>
+            </tr>
+            <tr>
+                <td>1123</td>
+                <td>010/MM/ORG.00.0/SHS.01.02/06/VII/2026</td>
+                <td>06-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>1138</td>
+                <td>012/MM/HKP.70/SHS.01.02/06/VII/2026</td>
+                <td>06-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>1142</td>
+                <td>001/MM/HKP.70/SHS.01.02.04/06/VII/2026</td>
+                <td>06-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>1232</td>
+                <td>2/MM/ORG.70/SHS.01.02/07/VII/2026</td>
+                <td>07-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>1252</td>
+                <td>1/MM/HKP.70/SHS.01.02/07/VII/2026</td>
+                <td>07-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>1261</td>
+                <td>1/MM/HKP.70/SHS.01.02/08/VII/2026</td>
+                <td>08-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>1332</td>
+                <td>1/MM/ORG.00.0/SHS.01.02.04/10/VII/2026</td>
+                <td>10-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td>1413</td>
+                <td>1/MM/HKP.70/SHS.01.02/13/VII/2026</td>
+                <td>13-07-2026</td>
+                <td>Penandatangan</td>
+                <td>Plh. Corporate Secretary &amp; Risk Management</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="background-color: #eef2f7; font-weight: bold; color: #0b5ed7;">Fase 3: Definitif Baru SK Restrukturisasi (Mulai 28 Agustus 2026)</td>
+            </tr>
+            <tr>
+                <td>4956</td>
+                <td>1/MM/HKP.70/SHS.01.02.04/29/IX/2026</td>
+                <td>29-09-2026</td>
+                <td>Penandatangan</td>
+                <td><strong>AVP Legal pada Divisi Corporate Secretary</strong></td>
+            </tr>
+            <tr>
+                <td>5012</td>
+                <td>2/MM/HKP.70/SHS.01.02.04/29/IX/2026</td>
+                <td>29-09-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary</td>
+            </tr>
+            <tr>
+                <td>5261</td>
+                <td>2/MM/HKP.70/SHS.01.02.04/05/X/2026</td>
+                <td>05-10-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary</td>
+            </tr>
+            <tr>
+                <td>5266</td>
+                <td>1/MM/HKP.70/SHS.01.02.04/05/X/2026</td>
+                <td>05-10-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary</td>
+            </tr>
+            <tr>
+                <td>5407</td>
+                <td>1/MM/HKP.70/SHS.01.02.04/07/X/2026</td>
+                <td>07-10-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary</td>
+            </tr>
+            <tr>
+                <td>5687</td>
+                <td>1/MM/HKP.70/SHS.01.02.04/13/X/2026</td>
+                <td>13-10-2026</td>
+                <td>Penandatangan</td>
+                <td>AVP Legal pada Divisi Corporate Secretary</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer-note">
+        Dokumen ini diterbitkan secara otomatis oleh SIPADI Engine sebagai bukti audit dan rekapitulasi penataan dokumen historis.
+    </div>
+
+</body>
+</html>

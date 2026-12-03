@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PANDUAN OPERASIONAL SIPADI: TATA KELOLA MULTI-ASSIGNMENT &amp; PELAKSANA HARIAN (PLH)</title>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #005691;
+            --primary-dark: #003e6b;
+            --primary-accent: #0284c7;
+            --primary-light: #f0f9ff;
+            --secondary: #64748b;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --dark: #0f172a;
+            --border: #e2e8f0;
+            --desk-bg: #cbd5e1;
+            --book-page-shadow: 0 15px 35px rgba(15, 23, 42, 0.12), 0 3px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--desk-bg);
+            background-image: 
+                radial-gradient(circle at 50% 30%, rgba(255,255,255,0.4) 0%, transparent 70%),
+                linear-gradient(to right, #cbd5e1 0%, #94a3b8 100%);
+            color: #334155;
+            line-height: 1.74;
+            padding-bottom: 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Reading Progress Bar */
+        #reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #005691, #0284c7, #10b981);
+            width: 0%;
+            z-index: 10000;
+            transition: width 0.1s ease;
+        }
+
+        /* Sticky Executive Navbar */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 999;
+            padding: 10px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .sticky-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .sticky-brand img.nav-sipadi-logo {
+            height: 38px;
+            width: auto;
+            display: block;
+        }
+
+        .sticky-brand .brand-badge {
+            background: #e0f2fe;
+            color: #005691;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .view-mode-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-view-toggle {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-view-toggle:hover {
+            background: #e2e8f0;
+            color: var(--dark);
+        }
+
+        .btn-view-toggle.active {
+            background: #005691;
+            color: #ffffff;
+            border-color: #005691;
+        }
+
+        .btn-print-action {
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-print-action:hover {
+            background: #047857;
+        }
+
+        /* Booklet Outer Container (The Reading Desk) */
+        .book-desk {
+            max-width: 1040px;
+            margin: 30px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            position: relative;
+        }
+
+        /* Mode Buka Buku: Lembaran Kertas Buku Bernomor */
+        .book-page {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: var(--book-page-shadow);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            background-image: linear-gradient(to right, rgba(0,0,0,0.015) 0%, transparent 1.5%, transparent 98.5%, rgba(0,0,0,0.015) 100%);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .book-page:hover {
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Running Header Buku */
+        .page-running-header {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .page-running-header .doc-id {
+            font-family: 'JetBrains Mono', monospace;
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #334155;
+            font-size: 0.72rem;
+        }
+
+        /* Inner Page Content */
+        .page-inner-content {
+            padding: 40px 48px;
+            flex-grow: 1;
+        }
+
+        /* Running Footer Buku */
+        .page-running-footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            padding: 14px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+
+        .page-running-footer .footer-left {
+            font-weight: 600;
+        }
+
+        .page-number-pill {
+            background: #f0f9ff;
+            color: #005691;
+            border: 1px solid #bae6fd;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Headings & Texts */
+        h1, h2, h3, h4 {
+            color: var(--dark);
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            margin: 32px 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--primary-accent);
+        }
+
+        /* Clean Circular Action Pins (Bulat Merah 3D) */
+        .action-pin {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 3px #ffffff, 0 3px 8px rgba(0,0,0,0.4);
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            user-select: none;
+        }
+
+        /* Clean Step Legend Under Mockups */
+        .pin-legend-grid {
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .pin-legend-header {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pin-legend-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .pin-legend-num {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            margin-top: 1px;
+        }
+
+        .pin-legend-text {
+            flex-grow: 1;
+        }
+
+        /* Mockup Cards */
+        .mockup-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 24px 0;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+        }
+
+        .mockup-header {
+            background: #f8fafc;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #475569;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mockup-header .tag {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .mockup-body {
+            padding: 18px;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        .mockup-body img {
+            max-width: 100%;
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            background: #ffffff;
+        }
+
+        .mockup-caption {
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* Callout Boxes */
+        .callout-box, .alert-box {
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 20px 0;
+            display: flex;
+            gap: 14px;
+            font-size: 0.92rem;
+            align-items: flex-start;
+        }
+
+        .callout-box.tip, .alert-box.info {
+            background: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            color: #166534;
+        }
+
+        .callout-box.important, .callout-box.danger {
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+        }
+
+        .callout-box.warning {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .callout-box.note {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            color: #075985;
+        }
+
+        .callout-icon, .alert-box i {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #f1f5f9;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        /* Step Badges */
+        .badge-step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-info { background: #e0f2fe; color: #005691; }
+
+        /* Step Card (Bagian II) */
+        .step-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin: 24px 0;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        .step-header {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #047857;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #064e3b;
+        }
+
+        .step-content {
+            padding: 20px;
+        }
+
+        .screenshot-wrap {
+            margin: 16px 0 8px 0;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .screenshot-wrap img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .screenshot-caption {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* FAQ Card Styling */
+        .faq-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            overflow: hidden;
+            border-left: 4px solid var(--primary);
+        }
+
+        .faq-question {
+            padding: 16px 20px;
+            background: #f8fafc;
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .faq-question i {
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        .faq-answer {
+            padding: 18px 20px;
+            background: #ffffff;
+            font-size: 0.95rem;
+            color: #475569;
+            border-top: 1px solid var(--border);
+            line-height: 1.65;
+        }
+
+        .faq-answer ol, .faq-answer ul {
+            margin: 10px 0 10px 24px;
+        }
+
+        .gcg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .gcg-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .gcg-card h4 {
+            color: var(--primary);
+            font-size: 0.98rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .contact-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .contact-item h5 {
+            color: var(--primary);
+            font-size: 0.96rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Continuous Scroll View Modifier */
+        body.mode-scroll {
+            background-color: #f1f5f9;
+            background-image: none;
+            padding-bottom: 40px;
+        }
+
+        body.mode-scroll .book-desk {
+            gap: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid var(--border);
+        }
+
+        body.mode-scroll .book-page {
+            box-shadow: none;
+            border: none;
+            border-radius: 0;
+            border-bottom: 2px dashed #e2e8f0;
+            background-image: none;
+        }
+
+        body.mode-scroll .book-page:hover {
+            box-shadow: none;
+        }
+
+        /* Print Style (A4 Executive Book) */
+        @media print {
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                padding: 0 !important;
+                font-size: 11pt;
+            }
+
+            .sticky-nav, #reading-progress, .print-toolbar {
+                display: none !important;
+            }
+
+            .book-desk {
+                max-width: 100% !important;
+                margin: 0 !important;
+                gap: 0 !important;
+            }
+
+            .book-page {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 100vh !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                background-image: none !important;
+            }
+
+            .page-inner-content {
+                padding: 24px 30px !important;
+            }
+
+            .mockup-card, .step-card, .data-table, .callout-box {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            img {
+                max-width: 100% !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="reading-progress"></div>
+
+    <!-- Sticky Executive Navigation Bar -->
+    <header class="sticky-nav">
+        <a href="#page-1" class="sticky-brand">
+            <img src="assets/SIPadi_Logo_TextOnly.png" alt="Logo SIPADI" class="nav-sipadi-logo" style="height: 36px;">
+            <span class="brand-badge">Manual Book Edition</span>
+        </a>
+        <div class="view-mode-controls">
+            <button class="btn-print-action" onclick="window.print()">
+                <i class="fas fa-file-pdf"></i> Cetak PDF (A4 Buku)
+            </button>
+        </div>
+    </header>
+
+    <div class="book-desk">
+
+        <!-- ==================== HALAMAN 1: COVER BUKU EKSEKUTIF ==================== -->
+        <div class="book-page" id="page-1">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-book mr-1"></i> BUKU PANDUAN PENGGUNA RESMI</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content" style="padding: 50px 48px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 850px;">
+                <div style="margin-bottom: 24px;">
+                    <span style="background: rgba(0, 86, 145, 0.08); color: var(--primary); border: 1px solid rgba(0, 86, 145, 0.25); padding: 6px 18px; border-radius: 20px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;">
+                        SIPADI ENTERPRISE &bull; STANDAR OPERASIONAL MULTI-ASSIGNMENT
+                    </span>
+                </div>
+
+                <!-- Official SiPadi Sidebar Header Box (Matches Real Application Exactly) -->
+                <div style="width: 290px; margin: 0 auto 28px auto; background: #005691; border-radius: 12px; padding: 14px 20px; box-shadow: 0 10px 25px rgba(0, 86, 145, 0.25); text-align: center;">
+                    <img src="assets/SiPadi_Normal_Fonts.png" alt="Logo SiPadi Asli Sidebar" style="max-width: 100%; height: auto; display: block; margin: 0 auto;">
+                </div>
+
+                <h1 style="font-size: 2.15rem; font-weight: 900; color: #003e6b; line-height: 1.3; margin-bottom: 16px; letter-spacing: -0.02em;">
+                    PANDUAN OPERASIONAL SIPADI:<br>
+                    <span style="color: #0284c7;">TATA KELOLA MULTI-ASSIGNMENT JABATAN DEFINITIF &amp; PELAKSANA HARIAN (PLH)</span>
+                </h1>
+
+                <p style="font-size: 1.05rem; color: #64748b; max-width: 780px; margin: 0 auto 36px auto; font-weight: 500; line-height: 1.6;">
+                    Standar Pengelolaan Siklus Surat & Memorandum Elektronik &amp; Pendelegasian Wewenang bagi Pejabat Definitif dan Pelaksana Harian (Plh) Seluruh Jenjang Jabatan (Direksi, Vice President, &amp; Pejabat Struktural Lainnya) PT Sang Hyang Seri
+                </p>
+
+                <div style="max-width: 720px; margin: 0 auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px 28px; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 0.88rem;">
+                    <div>
+                        <span style="color: #64748b; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">Institusi Korporasi</span>
+                        <strong style="color: #0f172a; font-size: 0.95rem;">PT Sang Hyang Seri (Persero)</strong>
+                    </div>
+                    <div>
+                        <span style="color: #64748b; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">Cakupan Pengguna</span>
+                        <strong style="color: #0f172a; font-size: 0.95rem;">Direksi, Vice President, &amp; Pejabat Struktural Lainnya</strong>
+                    </div>
+                    <div>
+                        <span style="color: #64748b; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">Akun Model Sampel</span>
+                        <span style="color: #005691; font-weight: 700;">TES BOD (NIK: 999001)</span>
+                    </div>
+                    <div>
+                        <span style="color: #64748b; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">Standar Kepatuhan</span>
+                        <span style="color: #059669; font-weight: 700;"><i class="fas fa-shield-alt mr-1"></i> GCG &amp; 4-Eyes Principle</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 36px; font-size: 0.82rem; color: #94a3b8;">
+                    Hak Cipta &copy; 2026 PT Sang Hyang Seri (Persero). Dokumen Resmi Sistem Informasi Pengarsipan Digital (SIPADI).
+                </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 1</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 2: DAFTAR ISI & PETA TATA KELOLA ==================== -->
+        <!-- ==================== HALAMAN 2: DAFTAR ISI & PETA TATA KELOLA ==================== -->
+        <div class="book-page" id="page-2">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-list-ul mr-1"></i> DAFTAR ISI &amp; PETA TATA KELOLA</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <h2 style="font-size: 1.55rem; color: var(--primary-dark); margin-bottom: 6px;">Daftar Isi &amp; Sistematika Panduan</h2>
+                <p style="color: #64748b; margin-bottom: 24px;">Panduan ini disusun secara runtut dan sistematis dalam 4 bagian utama untuk memastikan kemudahan pemahaman operasional.</p>
+
+                <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px;">
+                    
+                    <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 14px 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <a href="#page-3" style="text-decoration: none; color: #005691; font-size: 0.95rem; font-weight: 700;"><i class="fas fa-envelope-open-text mr-2"></i>BAGIAN I: SIKLUS LENGKAP SURAT KELUAR EKSTERNAL</a>
+                            <a href="#page-3" class="badge-step badge-info" style="text-decoration: none;">Halaman 3 &ndash; 6</a>
+                        </div>
+                        <ul style="margin: 8px 0 0 24px; font-size: 0.88rem; color: #475569; line-height: 1.8;">
+                            <li><a href="#page-3" style="color: #0369a1; text-decoration: none;"><strong>Bab 1:</strong> Identitas Akun, Login NIK, Pemilihan Peran Awal, &amp; Switch Assignment (Hal. 3)</a></li>
+                            <li><a href="#page-4" style="color: #0369a1; text-decoration: none;"><strong>Bab 2:</strong> Pemeriksaan Draf, Approval Plh, &amp; Tanda Tangan Digital Pejabat Definitif (Hal. 4)</a></li>
+                            <li><a href="#page-5" style="color: #0369a1; text-decoration: none;"><strong>Bab 3:</strong> Penanganan Surat Masuk: Meja Definitif (A) vs Meja Plh (B) (Hal. 5)</a></li>
+                            <li><a href="#page-6" style="color: #0369a1; text-decoration: none;"><strong>Bab 4:</strong> Tata Kelola Disposisi Eksekutif &amp; Cetak Riwayat Disposisi Asli (Hal. 6)</a></li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 14px 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <a href="#page-7" style="text-decoration: none; color: #6b21a8; font-size: 0.95rem; font-weight: 700;"><i class="fas fa-file-invoice mr-2"></i>BAGIAN II: SIKLUS LENGKAP SURAT KELUAR INTERNAL</a>
+                            <a href="#page-7" class="badge-step" style="background: #7e22ce; color: #ffffff; text-decoration: none;">Halaman 7 &ndash; 9</a>
+                        </div>
+                        <ul style="margin: 8px 0 0 24px; font-size: 0.88rem; color: #475569; line-height: 1.8;">
+                            <li><a href="#page-7" style="color: #7e22ce; text-decoration: none;"><strong>Tahap 1:</strong> Penelaahan Draf Surat Keluar Internal &amp; Persetujuan Pejabat Plh (Hal. 7)</a></li>
+                            <li><a href="#page-8" style="color: #7e22ce; text-decoration: none;"><strong>Tahap 2:</strong> Beralih Peran (Switch Assignment) &amp; Pengesahan Tanda Tangan Digital Sah (Hal. 8)</a></li>
+                            <li><a href="#page-9" style="color: #7e22ce; text-decoration: none;"><strong>Tahap 3:</strong> Penerimaan Surat Masuk Internal &amp; Tata Kelola Disposisi Instruksi Pimpinan (Hal. 9)</a></li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #f0fdf4; border: 1px solid #a7f3d0; border-radius: 8px; padding: 14px 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <a href="#page-10" style="text-decoration: none; color: #065f46; font-size: 0.95rem; font-weight: 700;"><i class="fas fa-file-signature mr-2"></i>BAGIAN III: SIKLUS HIDUP LENGKAP MEMORANDUM INTERNAL</a>
+                            <a href="#page-10" class="badge-step badge-success" style="text-decoration: none;">Halaman 10 &ndash; 12</a>
+                        </div>
+                        <ul style="margin: 8px 0 0 24px; font-size: 0.88rem; color: #475569; line-height: 1.8;">
+                            <li><a href="#page-10" style="color: #047857; text-decoration: none;"><strong>Tahap 1:</strong> Penerimaan Draf Memo Sampel ID 6585 &amp; Persetujuan Plh (Hal. 10)</a></li>
+                            <li><a href="#page-11" style="color: #047857; text-decoration: none;"><strong>Tahap 2:</strong> Alih Peran Penugasan, Pengesahan Tanda Tangan Digital, &amp; Terbit Nomor Sah (Hal. 11)</a></li>
+                            <li><a href="#page-12" style="color: #047857; text-decoration: none;"><strong>Tahap 3:</strong> Penerimaan Memo Masuk &amp; Tata Kelola Disposisi Internal (Hal. 12)</a></li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <a href="#page-13" style="text-decoration: none; color: #92400e; font-size: 0.95rem; font-weight: 700;"><i class="fas fa-shield-alt mr-2"></i>BAGIAN IV: PANDUAN KEPATUHAN GCG &amp; TANYA JAWAB (FAQ)</a>
+                            <a href="#page-13" class="badge-step badge-warning" style="text-decoration: none;">Halaman 13</a>
+                        </div>
+                        <ul style="margin: 8px 0 0 24px; font-size: 0.88rem; color: #475569; line-height: 1.8;">
+                            <li><a href="#page-13" style="color: #b45309; text-decoration: none;"><strong>Bab 5.1:</strong> Tanya Jawab Operasional Multi-Assignment &amp; Pelaksana Harian (Hal. 13)</a></li>
+                            <li><a href="#page-13" style="color: #b45309; text-decoration: none;"><strong>Bab 5.2:</strong> Prinsip 4-Eyes Governance &amp; Saluran Koordinasi Corporate Secretary (Hal. 13)</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 12px;"><i class="fas fa-project-diagram mr-2 text-primary"></i>Diagram Peta Alur Multi-Assignment (Dual-Role)</h3>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; font-size: 0.84rem; line-height: 1.6;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; text-align: center; gap: 8px;">
+                        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; flex: 1;">
+                            <strong style="color: var(--primary); display: block;">1. Konseptor</strong>
+                            <span style="font-size: 0.76rem; color: #64748b;">Membuat Draf</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-muted"></i>
+                        <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 8px 12px; flex: 1;">
+                            <strong style="color: #92400e; display: block;">2. Pejabat Plh</strong>
+                            <span style="font-size: 0.76rem; color: #92400e;">Telaah &amp; Setuju</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-muted"></i>
+                        <div style="background: #e0f2fe; border: 1px solid #0284c7; border-radius: 6px; padding: 8px 12px; flex: 1;">
+                            <strong style="color: #005691; display: block;">3. Switch Peran</strong>
+                            <span style="font-size: 0.76rem; color: #005691;">In-Session</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-muted"></i>
+                        <div style="background: #dcfce7; border: 1px solid #10b981; border-radius: 6px; padding: 8px 12px; flex: 1;">
+                            <strong style="color: #166534; display: block;">4. Pejabat Definitif</strong>
+                            <span style="font-size: 0.76rem; color: #166534;">TTD Digital Sah</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-muted"></i>
+                        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; flex: 1;">
+                            <strong style="color: #475569; display: block;">5. Disposisi</strong>
+                            <span style="font-size: 0.76rem; color: #64748b;">Instruksi Kerja</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 2</span>
+            </div>
+        </div>
+        <div class="book-page" id="page-3">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-book-reader mr-1"></i> SIPADI USER MANUAL &bull; Bagian I: Surat Eksternal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <!-- 1.1 Konsep -->
+            <div class="section-title">
+                <i class="fas fa-user-shield"></i> 1.1 Konsep Dual-Role Direksi: 1 Akun Tunggal
+            </div>
+            <p>
+                Sebagai anggota Dewan Direksi (<em>Board of Directors</em>), Anda dapat memiliki lebih dari satu penugasan aktif (misalnya: jabatan definitif sebagai <strong>Direktur Utama</strong>, dan penugasan mandat sebagai <strong>Pelaksana Harian / Plh. Direktur Operasi & Komersial</strong>).
+            </p>
+            <p>
+                Pada sistem <strong>SIPADI</strong>, Anda <strong>cukup menggunakan 1 akun login tunggal</strong> (menggunakan NIK / Username dan Password pribadi Anda). Sistem secara cerdas menyediakan <strong>Layar Pemilihan Jabatan Awal</strong> setelah login, dan menyediakan menu <strong>Ganti Jabatan</strong> di dalam dropdown profil jika ingin berganti meja kerja tanpa perlu logout.
+            </p>
+
+            <!-- 1.2 Langkah 1: Login -->
+            <div class="section-title">
+                <i class="fas fa-sign-in-alt"></i> 1.2 Langkah 1: Login pada Halaman Masuk SIPADI
+            </div>
+            <p>
+                Buka aplikasi SIPADI pada browser Anda. Pada halaman masuk, masukkan NIK <strong>999001</strong> dan Kata Sandi akun Anda:
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-desktop mr-1"></i> Tangkapan Layar Asli Halaman Login SIPADI</span>
+                    <span class="text-primary font-weight-bold">Tampilan Asli Aplikasi</span>
+                </div>
+                <div class="mockup-body" style="padding: 16px; background: #f8fafc; text-align: center;">
+                    <div style="position: relative; width: 100%; max-width: 980px; margin: 0 auto; overflow: hidden; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.06); background: #ffffff;">
+                        <img src="assets/login_tes_bod.png" alt="Halaman Login Asli SIPADI - Akun TES BOD" style="width: 100%; height: auto; display: block;">
+                    </div>
+                </div>
+                <div class="pin-legend-grid">
+                    <div class="pin-legend-header"><i class="fas fa-list-ol mr-1"></i> Panduan Langkah Tindakan (Halaman Masuk SIPADI):</div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">1</span>
+                        <div class="pin-legend-text"><strong>Kolom NIK / Username:</strong> Masukkan NIK resmi Anda (<code>999001</code>).</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">2</span>
+                        <div class="pin-legend-text"><strong>Kolom Kata Sandi:</strong> Masukkan kata sandi rahasia akun Anda.</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">3</span>
+                        <div class="pin-legend-text"><strong>Tombol Masuk:</strong> Klik tombol biru untuk memverifikasi kredensial dan melanjutkan ke layar pemilihan peran.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.3 Langkah 2: Layar Pemilihan Awal -->
+            <div class="section-title">
+                <i class="fas fa-users-cog"></i> 1.3 Langkah 2: Layar Transisi "Pilih Jabatan Aktif" (Tepat Setelah Login)
+            </div>
+            <p>
+                Karena sistem mendeteksi Anda memegang <strong>lebih dari satu penugasan aktif</strong>, sistem SIPADI <strong>tidak langsung membuka dashboard</strong>, melainkan menampilkan layar pemilihan peran awal:
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-layer-group mr-1"></i> Tangkapan Layar Asli: Layar Pilih Jabatan Aktif (/pilih-assignment)</span>
+                    <span class="text-primary font-weight-bold">Tampilan Asli Aplikasi</span>
+                </div>
+                <div class="mockup-body" style="padding: 16px; background: #f8fafc; text-align: center;">
+                    <div style="position: relative; width: 100%; max-width: 980px; margin: 0 auto; overflow: hidden; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.06); background: #ffffff;">
+                        <img src="assets/pilih_assignment_tes_bod.png" alt="Layar Pilih Jabatan Aktif Asli SIPADI" style="width: 100%; height: auto; display: block;">
+                    </div>
+                </div>
+                <div class="pin-legend-grid">
+                    <div class="pin-legend-header"><i class="fas fa-list-ol mr-1"></i> Panduan Langkah Tindakan (Layar Transisi Pilih Assignment):</div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">1</span>
+                        <div class="pin-legend-text"><strong>Pilih Peran Penugasan:</strong> Klik radio button jabatan yang ingin dijalankan (misal: <em>Plh. Direktur Operasi & Komersial</em>).</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">2</span>
+                        <div class="pin-legend-text"><strong>Tombol Gunakan Assignment:</strong> Klik tombol biru untuk mengonfirmasi pilihan dan masuk ke Meja Kerja Dashboard.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.4 Langkah 3: Memeriksa Jabatan Aktif & Membuka Menu Ganti Jabatan -->
+            <div class="section-title">
+                <i class="fas fa-user-circle"></i> 1.4 Langkah 3: Memeriksa Jabatan Aktif & Membuka Menu Ganti Jabatan
+            </div>
+            <p>
+                Setelah masuk ke Dashboard, bilah atas (Top Navbar) asli SIPADI menampilkan avatar dan nama pejabat. 
+                Untuk melihat status penugasan yang sedang berjalan atau hendak beralih meja kerja, klik pada foto/nama Anda:
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-desktop mr-1"></i> Tangkapan Layar Asli Top Navbar & Dropdown Menu Profil SIPADI</span>
+                    <span class="text-success font-weight-bold">Tampilan Asli Aplikasi</span>
+                </div>
+                <div class="mockup-body" style="padding: 16px; background: #f8fafc; text-align: center;">
+                    <div style="position: relative; width: 100%; max-width: 980px; margin: 0 auto; overflow: hidden; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.06); background: #ffffff;">
+                        <img src="assets/dashboard_tes_bod.png" alt="Tangkapan Layar Asli Dashboard SIPADI & Menu Dropdown Profil TES BOD" style="width: 100%; height: auto; display: block;">
+                    </div>
+                </div>
+                <div class="pin-legend-grid">
+                    <div class="pin-legend-header"><i class="fas fa-list-ol mr-1"></i> Panduan Langkah Tindakan (Top Navbar & Dropdown Profil):</div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">1</span>
+                        <div class="pin-legend-text"><strong>Foto & Profil Pengguna:</strong> Klik pada foto atau nama <em>TES BOD</em> di navbar kanan atas untuk membuka menu konteks akun.</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">2</span>
+                        <div class="pin-legend-text"><strong>Menu Ganti Jabatan:</strong> Pilih opsi menu ke-5 untuk memunculkan modal dialog pergantian peran antar-penugasan tanpa perlu keluar (logout) dari sistem.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.5 Langkah 4: Modal Dialog Konfirmasi Pergantian Jabatan -->
+            <div class="section-title">
+                <i class="fas fa-exchange-alt"></i> 1.5 Langkah 4: Modal Dialog Konfirmasi & Eksekusi Pergantian Jabatan
+            </div>
+            <p>
+                Setelah menu <strong>"Ganti Jabatan"</strong> diklik, sistem menampilkan kotak dialog pop-up konfirmasi. 
+                Pilih peran yang ingin Anda gunakan lalu lakukan konfirmasi:
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-window-restore mr-1"></i> Tangkapan Layar Asli Modal Dialog Ganti Jabatan (#modalGantiJabatan)</span>
+                    <span class="text-primary font-weight-bold">Tampilan Asli Aplikasi</span>
+                </div>
+                <div class="mockup-body" style="padding: 16px; background: #f8fafc; text-align: center;">
+                    <div style="position: relative; width: 100%; max-width: 980px; margin: 0 auto; overflow: hidden; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.06); background: #ffffff;">
+                        <img src="assets/modal_ganti_jabatan_tes_bod.png" alt="Tangkapan Layar Asli Modal Ganti Jabatan SIPADI" style="width: 100%; height: auto; display: block;">
+                    </div>
+                </div>
+                <div class="pin-legend-grid">
+                    <div class="pin-legend-header"><i class="fas fa-list-ol mr-1"></i> Panduan Langkah Tindakan (Modal Konfirmasi Ganti Jabatan):</div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">1</span>
+                        <div class="pin-legend-text"><strong>Pilih Jabatan Tujuan:</strong> Tandai radio button penugasan yang ingin Anda aktifkan saat ini (misalnya beralih kembali ke <strong>Direktur Utama</strong>).</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">2</span>
+                        <div class="pin-legend-text"><strong>Konfirmasi Pergantian:</strong> Klik tombol biru <strong>Gunakan Assignment</strong> untuk menerapkan peran baru. Sistem akan me-refresh halaman secara otomatis dan memindahkan meja kerja Anda dalam hitungan detik.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout-box tip">
+                <div class="callout-icon"><i class="fas fa-lightbulb"></i></div>
+                <div>
+                    <strong>TIPS MENGETAHUI JABATAN AKTIF:</strong><br>
+                    Untuk memastikan jabatan apa yang sedang aktif saat ini, cukup klik nama Anda di Top Navbar. Pada baris kedua di dalam kotak popup akan tertera nama jabatan yang sedang berlaku (misal: <em>Plh. Direktur Operasi & Komersial</em>).
+                </div>
+            </div>
+
+            <div class="callout-box important">
+                <div class="callout-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div>
+                    <strong>PANDUAN KESELAMATAN TANDA TANGAN ELEKTRONIK DIREKSI:</strong><br>
+                    Seluruh dokumen yang Anda tandatangani secara digital akan mencantumkan titel jabatan sesuai penugasan yang aktif di dropdown profil saat tombol TTD ditekan.
+                </div>
+            </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 3</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 4: BAB 2 ==================== -->
+        <div class="book-page" id="page-4">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-book-reader mr-1"></i> SIPADI USER MANUAL &bull; Bagian I: Surat Eksternal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <!-- Parameter Dokumen Sampel -->
+            <div class="sample-doc-box">
+                <div class="doc-item">
+                    <span>Dokumen Sampel Uji Coba</span>
+                    <strong>Surat Keluar ID: 3227</strong>
+                </div>
+                <div class="doc-item">
+                    <span>Perihal Dokumen</span>
+                    <strong>Koordinasi Penyaluran Cadangan Benih Nasional</strong>
+                </div>
+                <div class="doc-item">
+                    <span>Pemeriksa Urutan 1</span>
+                    <strong>Plh. Direktur Operasi & Komersial (TES BOD)</strong>
+                </div>
+                <div class="doc-item">
+                    <span>Penandatangan Akhir</span>
+                    <strong>Direktur Utama (TES BOD)</strong>
+                </div>
+            </div>
+
+            <!-- Bagian 2.1 -->
+            <div class="section-title">
+                <i class="fas fa-route"></i>
+                <span>2.1 Alur Transaksi Berjenjang Multi-Jabatan Direksi</span>
+            </div>
+
+            <p>
+                Dokumen sampel ini merefleksikan tata kelola PT Sang Hyang Seri secara nyata: draf surat disusun oleh konseptor, diperiksa dan disetujui oleh <strong>Plh. Direktur Operasi & Komersial</strong>, kemudian disahkan serta ditandatangani oleh <strong>Direktur Utama</strong>.
+            </p>
+
+            <div class="workflow-box">
+                <div class="wf-step">
+                    <div class="wf-role">Tahap 1: Konseptor</div>
+                    <div class="wf-title">Draf Disusun & Dikirim</div>
+                </div>
+                <div class="wf-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="wf-step active">
+                    <div class="wf-role">Tahap 2: Pemeriksa</div>
+                    <div class="wf-title">Plh. Direktur Operasi (Setuju)</div>
+                </div>
+                <div class="wf-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="wf-step">
+                    <div class="wf-role">Tahap 3: Switch Peran</div>
+                    <div class="wf-title">Beralih ke Direktur Utama</div>
+                </div>
+                <div class="wf-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="wf-step">
+                    <div class="wf-role">Tahap 4: Pengesahan</div>
+                    <div class="wf-title">TTD Digital Direktur Utama</div>
+                </div>
+            </div>
+
+            <!-- Bagian 2.2 -->
+            <div class="section-title">
+                <i class="fas fa-inbox"></i>
+                <span>2.2 Langkah 1: Membuka Antrean Persetujuan sebagai Plh</span>
+            </div>
+
+            <p>
+                Masuk ke menu <strong>Kotak Proses &rarr; Surat Keluar &rarr; Perlu Persetujuan</strong>. Dokumen sampel ID 3227 kiriman konseptor telah tersedia di antrean Anda dengan status <em>Menunggu Persetujuan</em>.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-tasks mr-2 text-primary"></i> Meja Kerja Pemeriksa: Antrean Surat Keluar Perlu Persetujuan</span>
+                    <span class="tag"><i class="fas fa-sitemap mr-1"></i> Kotak Proses &rarr; Surat Keluar &rarr; Perlu Persetujuan</span>
+                </div>
+                <div class="mockup-body" style="padding: 16px; background: #f8fafc; text-align: center;">
+                    <div style="position: relative; width: 100%; max-width: 980px; margin: 0 auto; overflow: hidden; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.06); background: #ffffff;">
+                        <img src="assets/1_daftar_persetujuan_plh.png" alt="Daftar Antrean Persetujuan Surat Keluar" style="width: 100%; height: auto; display: block;">
+                        
+                        <!-- Pin 1: Menu Sidebar Kotak Proses -> Persetujuan -->
+                    </div>
+                </div>
+                <div class="pin-legend-grid">
+                    <div class="pin-legend-header"><i class="fas fa-list-ol mr-1"></i> Panduan Langkah Tindakan (Antrean Persetujuan Surat Keluar):</div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">1</span>
+                        <div class="pin-legend-text"><strong>Menu Navigasi Persetujuan:</strong> Buka sidebar menu <em>Kotak Proses &rarr; Surat Keluar &rarr; Perlu Persetujuan</em> (terdapat badge merah notifikasi surat masuk).</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">2</span>
+                        <div class="pin-legend-text"><strong>Draf Dokumen Sampel (ID 3227):</strong> Verifikasi dokumen koordinasi berstatus cyan <em>Menunggu Persetujuan</em> dari konseptor.</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">3</span>
+                        <div class="pin-legend-text"><strong>Tombol Aksi Detail:</strong> Klik tombol ikon mata biru di kolom Aksi untuk membuka lembar telaah dan memberikan persetujuan.</div>
+                    </div>
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.1: Tabel Persetujuan Surat Keluar menampilkan draf kiriman konseptor yang menunggu persetujuan Plh.
+                </div>
+            </div>
+
+            <!-- Bagian 2.3 -->
+            <div class="section-title">
+                <i class="fas fa-search"></i>
+                <span>2.3 Langkah 2: Menelaah Draf Surat Keluar & Validasi Jabatan Aktif</span>
+            </div>
+
+            <p>
+                Klik tombol detail pada baris surat untuk membuka lembar pemeriksaan. Perhatikan kolom <strong>Status Pemeriksa</strong> yang tertulis <code>1. Plh. Direktur Operasi & Komersial - TES BOD Menunggu Persetujuan</code>.
+            </p>
+
+            <div class="callout-box warning">
+                <div class="callout-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div>
+                    <strong>VALIDASI PERAN SEBELUM APPROVAL:</strong><br>
+                    Periksa badge profil di pojok kanan atas navbar. Pastikan Anda sedang aktif pada jabatan <strong>Plh. Direktur Operasi & Komersial</strong>. Bila Anda berada pada jabatan yang keliru, tombol aksi persetujuan tidak akan dapat difungsikan oleh sistem.
+                </div>
+            </div>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-file-contract mr-2 text-primary"></i> Lembar Penelaahan Draf Surat Keluar</span>
+                    <span class="tag">/kotakproses/suratkeluar/draft/3227?workflow=persetujuan</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/2_detail_surat_keluar_sebelum_setuju.png" alt="Detail Surat Keluar Sebelum Disetujui">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.2: Rincian draf surat keluar memperlihatkan status penugasan pemeriksa pada Plh. Direktur Operasi & Komersial.
+                </div>
+            </div>
+
+            <!-- Bagian 2.4 -->
+            <div class="section-title">
+                <i class="fas fa-check-circle"></i>
+                <span>2.4 Langkah 3: Memberikan Persetujuan Dokumen (Approval Riil)</span>
+            </div>
+
+            <p>
+                Klik tombol hijau <strong>Setuju</strong> di sudut kanan bawah. Jendela modal konfirmasi <code>#modalSetujuSuratKeluar</code> akan muncul di tengah layar.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-check-double mr-2 text-primary"></i> Modal Konfirmasi Persetujuan Surat Keluar</span>
+                    <span class="tag">#modalSetujuSuratKeluar</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/3_modal_setuju_surat_keluar.png" alt="Modal Konfirmasi Setuju Surat Keluar">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.3: Jendela konfirmasi eksekusi persetujuan draf surat keluar.
+                </div>
+            </div>
+
+            <p>
+                Klik tombol hijau <strong>Setujui</strong> di dalam modal. Sistem secara instan memproses persetujuan Anda:
+                status pemeriksa Plh berubah menjadi <strong>Disetujui</strong>, antrean persetujuan menjadi kosong, dan berkas secara otomatis bergeser ke meja <strong>Finalisasi / Menunggu TTD</strong>.
+            </p>
+
+            <!-- Bagian 2.5 -->
+            <div class="section-title">
+                <i class="fas fa-file-signature"></i>
+                <span>2.5 Langkah 4: Berkas Berpindah ke Antrean Penandatanganan (Menunggu TTD)</span>
+            </div>
+
+            <p>
+                Buka menu <strong>Kotak Proses &rarr; Surat Keluar &rarr; Finalisasi</strong>. Antrean ini sekarang memuat 1 surat keluar yang berstatus <em>Menunggu TTD</em>.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-clock mr-2 text-primary"></i> Antrean Finalisasi: Menunggu Tanda Tangan</span>
+                    <span class="tag"><i class="fas fa-sitemap mr-1"></i> Kotak Proses &rarr; Surat Keluar &rarr; Finalisasi</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/4_daftar_menunggu_ttd.png" alt="Daftar Menunggu TTD">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.4: Dokumen sampel 3227 berpindah ke antrean Finalisasi menunggu tanda tangan Direktur Utama.
+                </div>
+            </div>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-clipboard-check mr-2 text-primary"></i> Lembar Verifikasi: Status Pemeriksa Disetujui</span>
+                    <span class="tag">/kotakproses/suratkeluar/draft/3227?workflow=finalisasi</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/5_detail_surat_keluar_menunggu_ttd.png" alt="Detail Surat Menunggu TTD">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.5: Status Pemeriksa Plh telah berstatus "Disetujui" (centang hijau) dan wewenang pengesahan berpindah ke Direktur Utama.
+                </div>
+            </div>
+
+            <!-- Bagian 2.6 -->
+            <div class="section-title">
+                <i class="fas fa-exchange-alt"></i>
+                <span>2.6 Langkah 5: Transisi Jabatan (Switch Assignment: Plh &rarr; Direktur Utama)</span>
+            </div>
+
+            <p>
+                Karena dokumen ini mensyaratkan tanda tangan resmi dari <strong>Direktur Utama</strong>, Anda harus melakukan *Switch Assignment* dari Plh kembali ke Direktur Utama:
+            </p>
+
+            <ol style="margin: 0 0 16px 24px; font-size: 0.95rem; color: #475569;">
+                <li>Klik nama profil Anda di pojok kanan atas &rarr; Pilih <strong>Ganti Jabatan</strong>.</li>
+                <li>Pada modal <code>#modalGantiJabatan</code>, pilih radio button <strong>Direktur Utama (Utama)</strong>.</li>
+                <li>Klik tombol <strong>Gunakan Assignment</strong>.</li>
+            </ol>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-user-cog mr-2 text-primary"></i> Modal Ganti Jabatan: Memilih Direktur Utama</span>
+                    <span class="tag">#modalGantiJabatan</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/6_switch_ke_direktur_utama.png" alt="Switch ke Direktur Utama">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.6: Memilih penugasan definitif Direktur Utama untuk melakukan penandatanganan.
+                </div>
+            </div>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-check mr-2 text-success"></i> Sesi Aktif Berhasil Beralih ke Direktur Utama</span>
+                    <span class="tag">Alert Sukses Pergantian Peran</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/7_detail_surat_keluar_sebagai_dirut.png" alt="Detail Surat Sebagai Dirut">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.7: Halaman memuat alert hijau sukses pergantian assignment, dan Anda kini siap menandatangani sebagai Direktur Utama.
+                </div>
+            </div>
+
+            <!-- Bagian 2.7 -->
+            <div class="section-title">
+                <i class="fas fa-stamp"></i>
+                <span>2.7 Langkah 6: Eksekusi Tanda Tangan Digital & Penerbitan Surat Resmi</span>
+            </div>
+
+            <p>
+                Klik tombol hijau <strong>Setuju</strong> untuk membuka modal pengesahan tanda tangan digital (<code>#modalTtdPenandatanganSuratKeluar</code>).
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-signature mr-2 text-primary"></i> Pernyataan Pengesahan & Tanda Tangan Digital</span>
+                    <span class="tag">#modalTtdPenandatanganSuratKeluar</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/8_modal_tanda_tangan_dirut.png" alt="Modal Tanda Tangan Dirut">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.8: Pernyataan integritas dan konfirmasi pembubuhan tanda tangan resmi Direktur Utama.
+                </div>
+            </div>
+
+            <p>
+                Klik tombol <strong>Setujui & Tanda Tangani</strong>. Sistem langsung mengeksekusi penerbitan nomor surat resmi secara otomatis:  
+                <strong style="color: #0d8bfd; font-family: 'JetBrains Mono', monospace; font-size: 1.05rem;">1/SKL/HKP.10.2/SHS.01/16/XI/2026</strong>.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-archive mr-2 text-primary"></i> Status Surat Selesai Terbit</span>
+                    <span class="tag">/kotakproses/suratkeluar/status?stage=selesai</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/9_daftar_surat_keluar_selesai.png" alt="Daftar Surat Selesai">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.9: Surat Keluar ID 3227 telah resmi berstatus Selesai dengan Nomor Surat Otomatis.
+                </div>
+            </div>
+
+            <!-- Bagian 2.8 -->
+            <div class="section-title">
+                <i class="fas fa-print"></i>
+                <span>2.8 Langkah 7: Pratinjau Surat Resmi Terbit (Hasil Cetak PDF)</span>
+            </div>
+
+            <p>
+                Dokumen resmi yang terbit memiliki kop resmi PT Sang Hyang Seri, nomor surat resmi berformat kearsipan PT Sang Hyang Seri, dan barcode QR Code sertifikasi digital.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-file-pdf mr-2 text-danger"></i> Surat Keluar Resmi Terbit</span>
+                    <span class="tag">Pratinjau Cetak Surat Resmi</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/10_cetak_surat_keluar_resmi_terbit.png" alt="Cetak Surat Keluar Resmi Terbit">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 2.10: Surat resmi hasil terbitan sistem SIPADI dengan Nomor 1/SKL/HKP.10.2/SHS.01/16/XI/2026.
+                </div>
+            </div>
+
+            <div class="callout-box tip">
+                <div class="callout-icon"><i class="fas fa-arrow-circle-right"></i></div>
+                <div>
+                    <strong>LANJUTAN ALUR DOKUMEN KE PENERIMA:</strong><br>
+                    Surat resmi yang baru saja terbit ini secara otomatis masuk ke meja penerima dan tembusan (ID Surat Masuk: 3537). Pada <strong>Bab 3</strong> dan <strong>Bab 4</strong>, kita akan menelusuri bagaimana dokumen ini tampak di meja kerja penerima (Jabatan A vs Jabatan B) dan bagaimana Plh menerbitkan <strong>Disposisi Instruksi</strong> kepada jajaran bawahan.
+                </div>
+            </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 4</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 5: BAB 3 ==================== -->
+        <div class="book-page" id="page-5">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-book-reader mr-1"></i> SIPADI USER MANUAL &bull; Bagian I: Surat Eksternal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <!-- Bagian 3.1 -->
+            <div class="section-title">
+                <i class="fas fa-network-wired"></i>
+                <span>3.1 Skenario Nyata: Distribusi Dokumen Terbit ke Dua Meja Kerja Sekaligus</span>
+            </div>
+
+            <p>
+                Setelah surat resmi nomor <strong>1/SKL/HKP.10.2/SHS.01/16/XI/2026</strong> disahkan oleh Direktur Utama, sistem SIPADI secara otomatis mendistribusikan surat tersebut ke unit kearsipan dan penerima tembusan:
+            </p>
+            <ul style="margin: 0 0 16px 24px; font-size: 0.95rem; color: #475569;">
+                <li><strong>Tembusan Direktur Utama</strong> (Assignment 930 - Definitif) untuk pengawasan makro korporasi.</li>
+                <li><strong>Tembusan Plh. Direktur Operasi & Komersial</strong> (Assignment 931 - Mandat) untuk eksekusi operasional dan penerbitan disposisi.</li>
+            </ul>
+
+            <!-- Bagian 3.2 -->
+            <div class="section-title">
+                <i class="fas fa-desktop"></i>
+                <span>3.2 Menelaah Dokumen saat Aktif sebagai Direktur Utama (Tampilan A)</span>
+            </div>
+
+            <p>
+                Saat Anda sedang aktif dalam sesi jabatan <strong>Direktur Utama</strong>, buka menu <strong>Surat &rarr; Tembusan Surat Masuk</strong>. Dokumen terbit muncul dengan kolom Tujuan Tembusan: <code>Direktur Utama</code>.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-inbox mr-2 text-primary"></i> Meja Kerja Tembusan Masuk: Sesi Direktur Utama (Tampilan A)</span>
+                    <span class="tag"><i class="fas fa-sitemap mr-1"></i> Surat &rarr; Tembusan Surat Masuk</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/12_tembusan_masuk_sebagai_dirut.png" alt="Tembusan Masuk Sebagai Direktur Utama">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 3.1: Meja Kerja Tembusan Masuk menyajikan surat terbit dengan identitas penerima Direktur Utama.
+                </div>
+            </div>
+
+            <!-- Bagian 3.3 -->
+            <div class="section-title">
+                <i class="fas fa-exchange-alt"></i>
+                <span>3.3 Menelaah Dokumen saat Beralih ke Plh. Direktur Operasi & Komersial (Tampilan B)</span>
+            </div>
+
+            <p>
+                Lakukan *Switch Assignment* ke <strong>Plh. Direktur Operasi & Komersial</strong>. Saat membuka menu <strong>Surat &rarr; Tembusan Surat Masuk</strong>, dokumen yang sama kini memiliki tombol aksi operasional cepat: <strong>Buat Tembusan Disposisi</strong>.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-user-tag mr-2 text-primary"></i> Meja Kerja Tembusan Masuk: Sesi Plh. Direktur Operasi (Tampilan B)</span>
+                    <span class="tag"><i class="fas fa-sitemap mr-1"></i> Surat &rarr; Tembusan Surat Masuk</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/13_tembusan_masuk_sebagai_plh.png" alt="Tembusan Masuk Sebagai Plh">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 3.2: Meja Kerja Tembusan Masuk menyajikan surat dengan hak aksi "Buat Tembusan Disposisi" untuk Plh.
+                </div>
+            </div>
+
+            <!-- Bagian 3.4 -->
+            <div class="section-title">
+                <i class="fas fa-file-invoice"></i>
+                <span>3.4 Membuka Lembar Rincian Surat Penerima Plh</span>
+            </div>
+
+            <p>
+                Klik pada nomor surat untuk membuka lembar kerja lengkap. Di sudut kanan atas bilah aksi surat, tombol kuning <strong>Buat Tembusan Disposisi</strong> siap digunakan untuk memberikan instruksi kepada divisi bawahan.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-file-alt mr-2 text-primary"></i> Lembar Rincian Surat Penerima Plh</span>
+                    <span class="tag"><i class="fas fa-sitemap mr-1"></i> Surat &rarr; Tembusan Surat Masuk &rarr; Detail Surat</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/14_detail_surat_penerima_plh.png" alt="Detail Surat Penerima Plh">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 3.3: Lembar rincian surat pada meja kerja Plh siap untuk didelegasikan melalui tombol Buat Tembusan Disposisi.
+                </div>
+            </div>
+
+            <div class="callout-box tip">
+                <div class="callout-icon"><i class="fas fa-arrow-circle-right"></i></div>
+                <div>
+                    <strong>MELANJUTKAN KE ALUR DISPOSISI:</strong><br>
+                    Pada <strong>Bab 4</strong>, kita akan mengeksekusi tombol <em>Buat Tembusan Disposisi</em> tersebut untuk merumuskan instruksi direksi kepada Vice President bawahan dan memantau responsnya hingga tuntas.
+                </div>
+            </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 5</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 6: BAB 4 ==================== -->
+        <div class="book-page" id="page-6">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-book-reader mr-1"></i> SIPADI USER MANUAL &bull; Bagian I: Surat Eksternal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <!-- Bagian 4.1 -->
+            <div class="section-title">
+                <i class="fas fa-bullhorn"></i>
+                <span>4.1 Konsep Disposisi Eksekutif bagi Pejabat Plh Direktur</span>
+            </div>
+
+            <p>
+                Instruksi yang diterbitkan oleh Anggota Direksi saat aktif dalam assignment <strong>Plh. Direktur Operasi & Komersial</strong> memiliki kekuatan hukum manajerial penuh dan mengikat seluruh jajaran divisi operasional di bawah naungan Direktorat Operasi & Komersial (seperti Divisi National Operation, Divisi Supply Chain Management, Divisi Seed Production, dan Divisi Retail Market).
+            </p>
+
+            <!-- Bagian 4.2 -->
+            <div class="section-title">
+                <i class="fas fa-edit"></i>
+                <span>4.2 Prosedur Membuat Disposisi Baru dari Dokumen Masuk</span>
+            </div>
+
+            <p>
+                Pada lembar rincian surat nomor <code>1/SKL/HKP.10.2/SHS.01/16/XI/2026</code>, klik tombol kuning <strong>Buat Tembusan Disposisi</strong>. Lengkapi parameter instruksi pimpinan:
+            </p>
+
+            <ul style="margin: 0 0 16px 24px; font-size: 0.95rem; color: #475569;">
+                <li><strong>Urgensi Disposisi:</strong> Pilih derajat penanganan <code>Biasa</code>.</li>
+                <li><strong>Penerima Disposisi:</strong> Pilih pejabat operasional yang membidangi, yaitu: <code>VP National Operation - Ema Kusumahwati, S.P.</code></li>
+                <li><strong>Perintah Disposisi:</strong> Beri centang pada opsi <code>Mohon tindak lanjut</code> dan <code>Segera koordinasi</code>.</li>
+                <li><strong>Catatan Disposisi:</strong> Tuliskan arahan tegas: <em>"Segera koordinasikan dengan cabang wilayah terkait jadwal distribusi benih nasional triwulan IV 2026."</em></li>
+            </ul>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-clipboard-list mr-2 text-primary"></i> Formulir Disposisi Terisi Lengkap</span>
+                    <span class="tag">Formulir Disposisi Masuk Riil</span>
+                </div>
+                <div class="mockup-body" style="padding: 16px; background: #f8fafc; text-align: center;">
+                    <div style="position: relative; width: 100%; max-width: 980px; margin: 0 auto; overflow: hidden; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.06); background: #ffffff;">
+                        <img src="assets/15_form_disposisi_plh_terisi.png" alt="Formulir Disposisi Terisi Lengkap" style="width: 100%; height: auto; display: block;">
+                    </div>
+                </div>
+                <div class="pin-legend-grid">
+                    <div class="pin-legend-header"><i class="fas fa-list-ol mr-1"></i> Panduan Langkah Tindakan (Formulir Disposisi Eksekutif):</div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">1</span>
+                        <div class="pin-legend-text"><strong>Pejabat Penerima Disposisi:</strong> Pilih pejabat operasional yang membidangi (<em>VP National Operation &ndash; Ema Kusumahwati, S.P.</em>) beserta instruksi tindak lanjut.</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">2</span>
+                        <div class="pin-legend-text"><strong>Tombol Simpan:</strong> Klik tombol untuk menerbitkan lembar disposisi instruksi resmi secara langsung ke meja kerja bawahan.</div>
+                    </div>
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 4.1: Formulir Disposisi Eksekutif diisi lengkap dengan penugasan ke VP National Operation.
+                </div>
+            </div>
+
+            <p>
+                Klik tombol <strong>Simpan</strong> di bagian bawah form. Sistem langsung menerbitkan lembar instruksi resmi dan menyampaikannya ke meja kerja VP National Operation.
+            </p>
+
+            <!-- Bagian 4.3 -->
+            <div class="section-title">
+                <i class="fas fa-desktop"></i>
+                <span>4.3 Monitoring Meja Disposisi Keluar</span>
+            </div>
+
+            <p>
+                Melalui menu <strong>Surat &rarr; Disposisi Keluar</strong>, Direksi dapat memantau seluruh lembar instruksi yang telah diterbitkan kepada jajaran bawahan secara berkala.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-paper-plane mr-2 text-primary"></i> Meja Kerja Monitoring Disposisi Keluar</span>
+                    <span class="tag"><i class="fas fa-sitemap mr-1"></i> Surat &rarr; Disposisi Keluar</span>
+                </div>
+                <div class="mockup-body" style="padding: 16px; background: #f8fafc; text-align: center;">
+                    <div style="position: relative; width: 100%; max-width: 980px; margin: 0 auto; overflow: hidden; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.06); background: #ffffff;">
+                        <img src="assets/16_daftar_disposisi_surat_keluar.png" alt="Daftar Disposisi Keluar" style="width: 100%; height: auto; display: block;">
+                    </div>
+                </div>
+                <div class="pin-legend-grid">
+                    <div class="pin-legend-header"><i class="fas fa-list-ol mr-1"></i> Panduan Langkah Tindakan (Monitoring Disposisi Keluar):</div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">1</span>
+                        <div class="pin-legend-text"><strong>Daftar Lembar Disposisi Keluar:</strong> Pantau ringkasan surat yang telah didisposisikan ke divisi operasional (ID 8473).</div>
+                    </div>
+                    <div class="pin-legend-item">
+                        <span class="pin-legend-num">2</span>
+                        <div class="pin-legend-text"><strong>Tombol Aksi Detail &amp; Riwayat:</strong> Klik tombol aksi detail (ikon mata merah) untuk menelaah lembar detail disposisi keluar surat (pembahasan Subbab 4.4) dan mengakses jendela audit trail pelacakan respons.</div>
+                    </div>
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 4.2: Meja Kerja Disposisi Keluar menyajikan status keterbacaan instruksi oleh pejabat bawahan.
+                </div>
+            </div>
+
+            <!-- Bagian 4.4 -->
+            <div class="section-title">
+                <i class="fas fa-file-invoice"></i>
+                <span>4.4 Menelaah Lembar Detail Disposisi Keluar Surat</span>
+            </div>
+
+            <p>
+                Klik ikon mata pada baris disposisi untuk membuka lembar kerja rincian lengkap (<code>/surat/disposisi/keluar/detail/8473</code>). Lembar ini memuat ringkasan instruksi pimpinan, tanggal keluar, perihal surat, serta tautan ke riwayat disposisi.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-info-circle mr-2 text-primary"></i> Lembar Rincian Disposisi Keluar Surat</span>
+                    <span class="tag">Detail Disposisi Keluar</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/17_detail_disposisi_surat_keluar.png" alt="Detail Disposisi Keluar Surat">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 4.3: Rincian disposisi keluar memuat catatan instruksi pimpinan dan keterkaitan dengan surat resmi.
+                </div>
+            </div>
+
+            <!-- Bagian 4.5 -->
+            <div class="section-title">
+                <i class="fas fa-stream"></i>
+                <span>4.5 Memeriksa Riwayat & Audit Trail Disposisi (Format Landscape Utuh)</span>
+            </div>
+
+            <p>
+                Untuk memantau apakah pejabat bawahan telah membaca arahan dan bagaimana progres tindak lanjutnya, klik tombol <strong>Riwayat Disposisi</strong>.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-history mr-2 text-primary"></i> Jendela Modal Riwayat Disposisi (Format Landscape Utuh)</span>
+                    <span class="tag">#modalHistoryDisposisi</span>
+                </div>
+                <div class="mockup-body">
+                    <img src="assets/18_modal_riwayat_disposisi_surat_landscape.png" alt="Riwayat Disposisi Landscape">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 4.4: Audit trail riwayat disposisi berformat landscape desktop utuh menyajikan alur instruksi berjenjang, status keterbacaan, status tindak lanjut, dan tanggapan bawahan.
+                </div>
+            </div>
+
+            <!-- Bagian 4.6 -->
+            <div class="section-title">
+                <i class="fas fa-file-pdf"></i>
+                <span>4.6 Lembar Cetak Riwayat Disposisi (Format Standar PDF)</span>
+            </div>
+
+            <p>
+                Untuk keperluan pengarsipan fisik, audit kepatuhan, atau lampiran tindak lanjut rapat kerja, pejabat pimpinan dapat mengunduh atau mencetak lembar riwayat disposisi resmi berformat PDF. Dokumen ini memuat identitas lengkap surat, klasifikasi surat, ringkasan perihal, matriks pejabat tujuan instruksi, batas waktu penyelesaian, dan riwayat delegasi wewenang yang sah.
+            </p>
+
+            <div class="mockup-card">
+                <div class="mockup-header">
+                    <span><i class="fas fa-print mr-2 text-primary"></i> Pratinjau Dokumen Cetak Riwayat Disposisi (Format PDF Standar Asli SIPADI)</span>
+                    <span class="tag"><i class="fas fa-file-alt mr-1"></i> Format Arsip Digital</span>
+                </div>
+                <div class="mockup-body" style="padding: 18px; background: #f8fafc; text-align: center;">
+                    <img src="assets/cetak_riwayat_disposisi_eksternal_3227.png" alt="Lembar Cetak Riwayat Disposisi Asli SIPADI untuk Surat Eksternal 1/SKL/HKP.10.2/SHS.01/16/XI/2026" style="width: 100%; max-width: 740px; height: auto; display: block; margin: 0 auto; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 4px 16px rgba(0,0,0,0.08);">
+                </div>
+                <div class="mockup-caption">
+                    <i class="fas fa-info-circle mr-1"></i> Tangkapan Layar 4.5: Lembar Cetak Riwayat Disposisi asli SIPADI untuk Surat Keluar Eksternal nomor <code>1/SKL/HKP.10.2/SHS.01/16/XI/2026</code> (Perihal: <em>Koordinasi Penyaluran Cadangan Benih Nasional...</em>) — menyajikan identitas surat, pejabat pengirim Plh, tujuan penugasan VP National Operation, tanggal, dan riwayat instruksi lengkap.
+                </div>
+            </div>
+
+            <div class="callout-box tip">
+                <div class="callout-icon"><i class="fas fa-check-double"></i></div>
+                <div>
+                    <strong>SIKLUS ALUR SURAT SELESAI TUNTAS:</strong><br>
+                    Dengan selesainya Bab 4, seluruh siklus hidup persuratan resmi—mulai dari penerimaan draf konseptor, persetujuan Plh, peralihan peran, tanda tangan Direktur Utama, penerimaan surat resmi, hingga penerbitan disposisi, audit trail, dan pencetakan lembar riwayat disposisi—telah selesai tuntas 100% menggunakan 1 rangkaian dokumen sampel riil yang sama.
+                </div>
+            </div>
+
+            <h3 style="font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-top: 28px; margin-bottom: 12px;">Ringkasan Prosedur Bab 4</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tahap</th>
+                        <th>Tindakan Direksi</th>
+                        <th>Fitur / Halaman SIPADI</th>
+                        <th>Hasil Tata Kelola</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1. Penerbitan</strong></td>
+                        <td>Mengisi arahan & penugasan ke VP</td>
+                        <td>Tombol <code>Buat Tembusan Disposisi</code></td>
+                        <td>Pendelegasian tugas resmi dan cepat</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Monitoring</strong></td>
+                        <td>Mengawasi daftar instruksi terbit</td>
+                        <td>Menu <code>Surat &rarr; Disposisi Keluar</code></td>
+                        <td>Pemantauan keterbacaan tugas divisi</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. Telaahan Detail</strong></td>
+                        <td>Meninjau ringkasan arahan keluar</td>
+                        <td>Halaman <code>Detail Disposisi Keluar</code></td>
+                        <td>Validasi kepatuhan dokumen surat</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4. Audit Trail</strong></td>
+                        <td>Memantau respons & laporan balik</td>
+                        <td>Modal <code>Riwayat Disposisi</code> (Landscape)</td>
+                        <td>Akuntabilitas transparansi komando</td>
+                    </tr>
+                    <tr>
+                        <td><strong>5. Cetak Disposisi</strong></td>
+                        <td>Mencetak lembar instruksi resmi PDF</td>
+                        <td>Tombol <code>Cetak Disposisi / Unduh PDF</code></td>
+                        <td>Kelengkapan arsip fisik & rapat dinas</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 6</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 7: BAGIAN II (TAHAP 1) ==================== -->
+
+        <!-- ==================== HALAMAN 7: BAGIAN II (TAHAP 1 SURAT INTERNAL) ==================== -->
+        <div class="book-page" id="page-7">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-invoice mr-1"></i> SIPADI USER MANUAL &bull; Bagian II: Surat Keluar Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #1e1b4b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; color: #a5b4fc;">BAGIAN II: TAHAP 1 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Pemeriksaan Draf &amp; Persetujuan (Approval) Surat Keluar Internal Plh</h2>
+                    <p style="color: #c7d2fe; margin: 4px 0 0 0; font-size: 0.88rem;">Skenario Dokumen: Surat Keluar Antar Unit Kerja / Direktorat Internal Perusahaan</p>
+                </div>
+
+                <div class="alert-box info">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Ringkasan Eksekutif Bagian II:</strong> Modul ini memandu Pejabat Eksekutif dalam mengelola <strong>Surat Keluar Internal</strong> (surat resmi antar unit kerja/direktorat di internal PT Sang Hyang Seri). Dimulai dari penelaahan draf staf oleh <strong>Plh. Direktur Operasi &amp; Komersial</strong>, pembubuhan persetujuan (approval), prosedur <strong>Switch Assignment</strong> ke <strong>Direktur Utama</strong>, pengesahan Tanda Tangan Digital ber-QR Code sah, penerbitan nomor otomatis surat internal, penerimaan pada meja unit penerima internal, hingga penerbitan dan pemantauan lembar Disposisi Instruksi Pimpinan.
+                    </div>
+                </div>
+
+                <h2 class="section-title"><i class="fas fa-project-diagram"></i> 1. Rantai Alur Koordinasi Surat Keluar Internal</h2>
+                <p style="margin-bottom: 24px;">Pengelolaan surat internal dikelola secara akuntabel dengan pembagian peran yang tegas antara konseptor, pemeriksa mandat (Plh), dan penandatangan definitif:</p>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tahap Transaksi</th>
+                            <th>Pejabat Bertindak</th>
+                            <th>Kapasitas Jabatan</th>
+                            <th>Tujuan Tata Kelola</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. Penelaahan Draf</strong></td>
+                            <td>TES BOD</td>
+                            <td><span class="badge-step badge-warning">Plh. Direktur Operasi &amp; Komersial</span></td>
+                            <td>Telaah substansi teknis &amp; persetujuan draf surat internal</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Alih Peran (Switch)</strong></td>
+                            <td>TES BOD</td>
+                            <td><span class="badge-step badge-info">In-Session Switch Assignment</span></td>
+                            <td>Beralih peran ke penandatangan definitif tanpa logout</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Pengesahan (Signing)</strong></td>
+                            <td>TES BOD</td>
+                            <td><span class="badge-step badge-success">Direktur Utama (Definitif)</span></td>
+                            <td>Tanda tangan digital resmi, segel QR, &amp; terbit nomor sah</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. Penerimaan &amp; Disposisi</strong></td>
+                            <td>TES BOD / VP Terkait</td>
+                            <td><span class="badge-step badge-warning">Plh. Direktur Operasi / VP Struktural</span></td>
+                            <td>Penerimaan surat masuk &amp; pendelegasian lembar disposisi</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Step 1 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">1</div>
+                        <div class="step-title">Mengakses Meja Kerja Persetujuan Surat Keluar sebagai Plh</div>
+                    </div>
+                    <div class="step-content">
+                        <p>1. Masuk ke aplikasi SIPADI dan pastikan sesi penugasan aktif Anda berada pada peran <strong>Plh. Direktur Operasi &amp; Komersial</strong>.</p>
+                        <p>2. Pada bilah menu utama di sisi kiri, klik menu <strong>Kotak Proses &rarr; Perlu Persetujuan &rarr; Surat Keluar</strong>.</p>
+                        <p>3. Meja kerja akan menyajikan daftar antrean surat keluar internal kiriman konseptor dengan status <strong>Menunggu Persetujuan</strong>.</p>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_1_daftar_persetujuan_plh.png" alt="Daftar Antrean Persetujuan Surat Keluar Internal – ID 3228">
+                            <span class="screenshot-caption">Gambar 1.1: Meja Antrean Perlu Persetujuan Surat Keluar menampilkan draf surat internal ID 3228 (<code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code>) yang memerlukan telaahan pejabat Plh.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">2</div>
+                        <div class="step-title">Menelaah Draf Surat Internal, Nomor Sementara, &amp; Tujuan Unit Kerja</div>
+                    </div>
+                    <div class="step-content">
+                        <p>1. Klik tombol <strong>Aksi / Detail</strong> (ikon mata atau ikon kertas) pada baris surat untuk membuka lembar telaah komprehensif.</p>
+                        <p>2. Periksa rincian metadata surat internal secara teliti:</p>
+                        <ul>
+                            <li><strong>Nomor Surat Sementara</strong>: Sebelum disahkan, dokumen terdaftar dengan status draf menunggu persetujuan.</li>
+                            <li><strong>Sifat Surat</strong>: Ditetapkan klasifikasi urgensi (<em>Biasa / Segera / Amat Segera / Rahasia</em>).</li>
+                            <li><strong>Perihal Dokumen</strong>: Sampel riil: <em>"UJI COBA UAT 1 SURAT PLH"</em> (ID: 3228).</li>
+                            <li><strong>Tujuan Unit Kerja Internal</strong>: Distribusi ke unit kerja internal PT SHS — tanpa alamat fisik atau kota eksternal.</li>
+                            <li><strong>Riwayat Pemeriksa &amp; Penandatangan</strong>: Memverifikasi nama pejabat pemeriksa (Plh) serta penandatangan akhir (Direktur Utama).</li>
+                        </ul>
+                        <p>3. Telaah isi surat pada tab preview surat beserta dokumen lampiran teknis pendukung.</p>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_2_detail_draf_plh.png" alt="Lembar Detail Draf Surat Keluar Internal ID 3228">
+                            <span class="screenshot-caption">Gambar 1.2: Lembar rincian draf surat keluar internal ID 3228 (<em>UJI COBA UAT 1 SURAT PLH</em>) memperlihatkan hierarki pemeriksa Plh dan tujuan unit kerja internal.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">3</div>
+                        <div class="step-title">Eksekusi Persetujuan (Approval) bertindak atas nama Plh</div>
+                    </div>
+                    <div class="step-content">
+                        <p>1. Apabila draf telah memenuhi standar tata kelola surat, klik tombol hijau <strong>Setujui</strong> di pojok kanan bawah lembar telaahan.</p>
+                        <p>2. Dialog modal konfirmasi persetujuan (<code>#modalSetujuSuratKeluar</code>) akan muncul. Masukkan catatan persetujuan verifikasi:</p>
+                        <div style="background: #f8fafc; border-left: 3px solid #10b981; padding: 10px 14px; border-radius: 4px; font-size: 0.85rem; color: #334155; margin: 10px 0;">
+                            <em>"Draf surat internal telah ditelaah dan disetujui atas nama Plh. Direktur Operasi &amp; Komersial. Teruskan ke Penandatangan Definitif."</em>
+                        </div>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_3_modal_setuju_plh.png" alt="Modal Konfirmasi Persetujuan Surat Keluar Internal oleh Plh">
+                            <span class="screenshot-caption">Gambar 1.3: Kotak dialog persetujuan surat internal ID 3228 dengan penyertaan catatan verifikasi pemeriksa Plh. Direktur Operasi &amp; Komersial.</span>
+                        </div>
+
+                        <p>3. Klik <strong>Konfirmasi Setuju</strong>. Sistem secara otomatis memperbarui status surat:</p>
+                        <ul>
+                            <li>Pemeriksa urutan 1 berstatus <strong>Disetujui (Centang Hijau)</strong> bertindak atas nama <em>Plh. Direktur Operasi &amp; Komersial</em>.</li>
+                            <li>Surat keluar dari antrean meja Plh dan diteruskan secara otomatis ke meja penandatanganan definitif (<em>Perlu Tanda Tangan</em>).</li>
+                        </ul>
+
+                        <div class="callout-box tip">
+                            <div class="callout-icon"><i class="fas fa-undo-alt"></i></div>
+                            <div>
+                                <strong>PILIHAN REVISI KE KONSEPTOR:</strong><br>
+                                Apabila draf surat internal memerlukan perbaikan redaksi atau lampiran tambahan, gunakan tombol <strong>Kembalikan ke Konseptor</strong>. Isikan catatan koreksi secara spesifik agar staf konseptor dapat segera melakukan revisi draf surat.
+                            </div>
+                        </div>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_4_persetujuan_sukses_pindah.png" alt="Persetujuan Plh Sukses, Surat Berpindah ke Antrean Tanda Tangan">
+                            <span class="screenshot-caption">Gambar 1.4: Konfirmasi persetujuan Plh sukses — surat internal ID 3228 berpindah otomatis ke antrean meja Penandatanganan Direktur Utama. Tombol kembalikan tersedia jika draf perlu direvisi.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 7</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 8: BAGIAN II (TAHAP 2 SURAT INTERNAL) ==================== -->
+        <div class="book-page" id="page-8">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-invoice mr-1"></i> SIPADI USER MANUAL &bull; Bagian II: Surat Keluar Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #1e1b4b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; color: #a5b4fc;">BAGIAN II: TAHAP 2 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Beralih Peran (Switch Assignment) &amp; Pengesahan Tanda Tangan Digital Sah</h2>
+                    <p style="color: #c7d2fe; margin: 4px 0 0 0; font-size: 0.88rem;">Penerbitan Nomor Surat Keluar Internal Resmi &amp; Pengesahan Digital Direktur Utama</p>
+                </div>
+
+                <div class="alert-box warning">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <strong>INTEGRITAS KEWENANGAN PENGESAHAN SURAT:</strong><br>
+                        Surat Keluar Internal dengan hierarki pimpinan korporat mensyaratkan tanda tangan sah pejabat definitif (<strong>Direktur Utama</strong>). Sistem SIPADI secara ketat mengunci wewenang penandatanganan: tombol tanda tangan hanya dapat diaktifkan jika sesi Anda telah beralih ke peran Direktur Utama guna memastikan legalitas dan kepatuhan persuratan BUMN.
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">4</div>
+                        <div class="step-title">Beralih Peran Penugasan (In-Session Switch ke Direktur Utama)</div>
+                    </div>
+                    <div class="step-content">
+                        <p>1. Klik foto atau nama profil Anda di pojok kanan atas bilah navigasi utama (Top Navbar).</p>
+                        <p>2. Pilih menu <strong>Ganti Jabatan</strong> untuk memunculkan modal pergantian peran (<code>#modalGantiJabatan</code>).</p>
+                        <p>3. Tandai opsi radio button <strong>Direktur Utama (Utama)</strong>.</p>
+                        <p>4. Klik tombol biru <strong>Gunakan Assignment</strong>. Sesi kerja langsung berpindah ke kapasitas <strong>Direktur Utama</strong> tanpa perlu keluar (logout) dari aplikasi SIPADI.</p>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_5_modal_switch_dirut.png" alt="Prosedur Switch Assignment ke Direktur Utama untuk Surat Internal">
+                            <span class="screenshot-caption">Gambar 1.5: Memilih penugasan definitif Direktur Utama melalui fitur in-session switch assignment untuk menandatangani surat internal ID 3228.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">5</div>
+                        <div class="step-title">Mengakses Antrean Surat pada Meja Penandatanganan (Finalisasi)</div>
+                    </div>
+                    <div class="step-content">
+                        <p>1. Buka menu <strong>Kotak Proses &rarr; Perlu Tanda Tangan &rarr; Surat Keluar</strong>.</p>
+                        <p>2. Surat Keluar Internal yang sebelumnya telah disetujui oleh Plh kini tampil di daftar antrean siap ditandatangani.</p>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_9_antrean_ttd_dirut.png" alt="Daftar Antrean Perlu Tanda Tangan Surat Keluar Internal ID 3228">
+                            <span class="screenshot-caption">Gambar 1.6: Meja Perlu Tanda Tangan menyajikan surat internal ID 3228 (<code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code>) yang telah melewati tahap telaah Plh dan siap ditandatangani Direktur Utama.</span>
+                        </div>
+
+                        <p>3. Buka lembar rincian final dengan mengklik ikon aksi pada baris surat. Perhatikan ringkasan riwayat persetujuan:</p>
+                        <ul>
+                            <li><code>Pemeriksa 1: Plh. Direktur Operasi &amp; Komersial - TES BOD</code> ➔ <strong>Disetujui</strong>.</li>
+                            <li><code>Penandatangan Dokumen</code>: <strong>Direktur Utama - TES BOD (Menunggu Tanda Tangan)</strong>.</li>
+                        </ul>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_10_detail_finalisasi_dirut.png" alt="Lembar Detail Surat Keluar Internal Siap Ditandatangani Direktur Utama">
+                            <span class="screenshot-caption">Gambar 1.7: Lembar rincian surat internal ID 3228 final siap disahkan — riwayat persetujuan Plh telah tercatat &amp; penandatanganan oleh Direktur Utama menunggu eksekusi.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">6</div>
+                        <div class="step-title">Eksekusi Tanda Tangan Digital Resmi &amp; Penerbitan Nomor Sah Otomatis</div>
+                    </div>
+                    <div class="step-content">
+                        <p>1. Pada lembar detail surat, klik tombol hijau <strong>Tanda Tangani Surat</strong> berikon pena resmi.</p>
+                        <p>2. Modal verifikasi tanda tangan digital (<code>#modalTtdDirut</code>) akan terbuka di layar. Masukkan <strong>Passphrase / PIN Pengaman Digital</strong> Anda:</p>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_11_modal_ttd_dirut.png" alt="Modal Konfirmasi Tanda Tangan Digital Direktur Utama untuk Surat Internal ID 3228">
+                            <span class="screenshot-caption">Gambar 1.8: Kotak dialog pengesahan tanda tangan digital terenkripsi dengan proteksi passphrase pejabat definitif Direktur Utama untuk surat internal ID 3228.</span>
+                        </div>
+
+                        <p>3. Klik tombol <strong>Setujui &amp; Tanda Tangani</strong>. Sistem SIPADI secara otomatis:</p>
+                        <ul>
+                            <li>Mengenkripsi dokumen dan membubuhkan <strong>QR Code Sertifikasi Digital</strong> bertitel resmi <em>Direktur Utama</em>.</li>
+                            <li>Menerbitkan <strong>Nomor Surat Keluar Internal Sah</strong> secara otomatis: <code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code> (ID: 3228).</li>
+                            <li>Menetapkan Tanggal Sah dokumen surat resmi dan mengunci integritas berkas secara permanen.</li>
+                            <li>Mengubah status dokumen menjadi <strong>Selesai &amp; Terdistribusi</strong>, serta menyalurkannya langsung ke seluruh unit penerima internal yang dituju.</li>
+                        </ul>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/cetak_surat_internal_3228_pdf.png" alt="Pratinjau Cetak Surat Keluar Internal Resmi Terbit Nomor 1/SE/HKP.10.1/SHS.01/17/XI/2026" style="width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+                            <span class="screenshot-caption">Gambar 1.9: Dokumen Asli Cetak Surat Keluar Internal resmi terbit dengan nomor sah <code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code> dan perihal <em>UJI COBA UAT 1 SURAT PLH</em> berstempel QR Code tanda tangan digital Direktur Utama.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 8</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 9: BAGIAN II (TAHAP 3 SURAT INTERNAL) ==================== -->
+        <div class="book-page" id="page-9">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-invoice mr-1"></i> SIPADI USER MANUAL &bull; Bagian II: Surat Keluar Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #1e1b4b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; color: #a5b4fc;">BAGIAN II: TAHAP 3 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Penerimaan Surat Masuk Internal &amp; Tata Kelola Disposisi Instruksi Pimpinan</h2>
+                    <p style="color: #c7d2fe; margin: 4px 0 0 0; font-size: 0.88rem;">Pemisahan Meja Kerja Unit Penerima &amp; Pendelegasian Arahan Struktural Berjenjang</p>
+                </div>
+
+                <div class="alert-box info">
+                    <i class="fas fa-inbox"></i>
+                    <div>
+                        <strong>PRINSIP MULTI-INBOX ISOLATION PADA SURAT MASUK INTERNAL:</strong><br>
+                        Surat internal yang telah disahkan dan terbit akan didistribusikan secara otomatis oleh sistem ke inbox unit kerja yang dituju. Pejabat yang merangkap jabatan definitif dan Plh menikmati pemisahan meja kerja otomatis: surat tujuan korporat masuk ke meja Direktur Utama, sedangkan surat tugas operasional masuk ke meja Direktorat Operasi &amp; Komersial.
+                    </div>
+                </div>
+
+                <!-- Step 7 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">7</div>
+                        <div class="step-title">Penerimaan Dokumen pada Meja Surat Masuk Internal (Meja Dirut vs Meja Plh)</div>
+                    </div>
+                    <div class="step-content">
+                        <p><strong>A. Meja Kerja Direktur Utama:</strong></p>
+                        <p>Saat aktif sebagai <strong>Direktur Utama</strong>, surat internal yang masuk ke pimpinan korporat dapat diakses melalui menu <strong>Surat &rarr; Surat Masuk</strong> untuk fungsi monitoring dan pengawasan kebijakan makro.</p>
+
+                        <p><strong>B. Meja Kerja Operasional Plh. Direktur Operasi &amp; Komersial:</strong></p>
+                        <p>Lakukan <em>Switch Assignment</em> ke <strong>Plh. Direktur Operasi &amp; Komersial</strong>. Buka menu <strong>Surat &rarr; Surat Masuk</strong>. Pada meja kerja operasional ini, surat masuk internal yang dialamatkan ke direktorat Anda siap ditindaklanjuti secara teknis.</p>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_surat_masuk_daftar_single.png" alt="Daftar Surat Masuk Internal pada Meja Kerja SIPADI (Nomor 1/SE/HKP.10.1/SHS.01/17/XI/2026)">
+                            <span class="screenshot-caption">Gambar 1.10: Meja Surat Masuk menyajikan surat keluar internal resmi <code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code> (No. Agenda: 3430) yang telah otomatis terdistribusi ke unit penerima.</span>
+                        </div>
+
+                        <p>Klik tombol aksi detail untuk meninjau surat masuk. Pada lembar detail, sistem menyediakan informasi naskah lengkap serta tombol tindakan operasional:</p>
+                        <ul>
+                            <li><i class="fas fa-print text-success"></i> <strong>Cetak</strong>: Menampilkan atau mencetak naskah surat internal resmi ber-QR Code.</li>
+                            <li><i class="fas fa-share text-warning"></i> <strong>Buat Disposisi Masuk</strong>: Menerbitkan instruksi tindak lanjut surat internal kepada jajaran bawahan/VP operasional.</li>
+                        </ul>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_surat_masuk_detail_3539.png" alt="Detail Surat Masuk Internal Nomor 1/SE/HKP.10.1/SHS.01/17/XI/2026 dengan Tombol Buat Disposisi Masuk">
+                            <span class="screenshot-caption">Gambar 1.11: Lembar rincian Surat Masuk (Surat Keluar Internal) Nomor <code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code> pada meja Plh siap didelegasikan melalui tombol Buat Disposisi Masuk.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 8 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">8</div>
+                        <div class="step-title">Penerbitan Disposisi Instruksi Surat Internal kepada Jajaran VP</div>
+                    </div>
+                    <div class="step-content">
+                        <p>1. Pada lembar surat masuk internal, klik tombol kuning <strong>Buat Disposisi Masuk</strong>.</p>
+                        <p>2. Formulir resmi <strong>Buat Disposisi Masuk</strong> akan terbuka di layar dengan ringkasan surat nomor <code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code>:</p>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/internal_form_buat_disposisi_3539.png" alt="Formulir Buat Disposisi Masuk Surat Internal Nomor 1/SE/HKP.10.1/SHS.01/17/XI/2026">
+                            <span class="screenshot-caption">Gambar 1.12: Formulir Buat Disposisi Masuk menampilkan ringkasan dokumen Surat Internal nomor <code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code> siap diinstruksikan ke unit kerja bawahan.</span>
+                        </div>
+
+                        <p>3. <strong>Lengkapi Parameter Kunci Lembar Disposisi</strong>:</p>
+                        <ul>
+                            <li><strong>Tingkat Urgensi</strong>: Pilih klasifikasi kecepatan respon (<em>Sangat Segera / Segera / Biasa</em>).</li>
+                            <li><strong>Penerima Disposisi</strong>: Pilih satu atau beberapa pejabat struktural bawahan, contoh: <code>VP Operasi &amp; Pasokan Pangan</code> atau <code>VP Komersial &amp; Pemasaran</code>.</li>
+                            <li><strong>Perintah Disposisi</strong>: Tandai klausul instruksi pimpinan yang diwajibkan:
+                                <ul>
+                                    <li>☑ <em>Tindak lanjuti segera sesuai SOP</em></li>
+                                    <li>☑ <em>Koordinasikan dengan divisi regional terkait</em></li>
+                                    <li>☑ <em>Siapkan laporan pelaksanaan teknis</em></li>
+                                </ul>
+                            </li>
+                            <li><strong>Catatan Arahan Pimpinan</strong>: Masukkan catatan instruksi spesifik: <em>"Harap lakukan percepatan distribusi logistik ke wilayah target triwulan berjalan dan laporkan progres mingguan."</em></li>
+                        </ul>
+                        <p>4. Klik tombol hijau <strong>Kirim Disposisi</strong>. Lembar instruksi langsung tersalurkan secara elektronik ke meja kerja pejabat penerima disposisi.</p>
+                    </div>
+                </div>
+
+                <!-- Step 9 -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num">9</div>
+                        <div class="step-title">Lembar Cetak Riwayat Disposisi Resmi (Format Standar PDF Asli SIPADI)</div>
+                    </div>
+                    <div class="step-content">
+                        <p>Setelah instruksi disposisi selesai diterbitkan dan dikirimkan oleh pejabat pimpinan (Plh), lembar riwayat disposisi resmi dapat langsung diunduh atau dicetak berformat PDF sebagai dokumen arsip fisik otentik pembuktian koordinasi kerja:</p>
+
+                        <div class="screenshot-wrap">
+                            <img src="assets/cetak_riwayat_disposisi_internal_3228.png" alt="Cetak Riwayat Disposisi PDF Asli SIPADI untuk Surat Internal 1/SE/HKP.10.1/SHS.01/17/XI/2026" style="width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+                            <span class="screenshot-caption">Gambar 1.13: Lembar Asli Cetak Riwayat Disposisi PDF dari SIPADI untuk Surat Keluar Internal nomor <code>1/SE/HKP.10.1/SHS.01/17/XI/2026</code> (Perihal: <em>UJI COBA UAT 1 SURAT PLH</em>) dengan printed date, tabel instruksi pimpinan, dan status disposisi.</span>
+                        </div>
+
+                        <div class="callout-box tip">
+                            <div class="callout-icon"><i class="fas fa-check-double"></i></div>
+                            <div>
+                                <strong>AKUNTABILITAS TATA KELOLA DISPOSISI INTERNAL:</strong><br>
+                                Seluruh pencatatan disposisi surat internal bersifat permanen dan memiliki nilai audit kepatuhan korporat. Melalui lembar riwayat disposisi resmi, pimpinan memastikan setiap surat internal yang beredar telah diinstruksikan secara transparan dan akuntabel kepada jajaran operasional.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 9</span>
+            </div>
+        </div>
+        <div class="book-page" id="page-10">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-signature mr-1"></i> SIPADI USER MANUAL &bull; Bagian III: Memorandum Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #064e3b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85;">BAGIAN III: TAHAP 1 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Pemeriksaan Draf &amp; Persetujuan (Approval) Memorandum Plh</h2>
+                    <p style="color: #a7f3d0; margin: 4px 0 0 0; font-size: 0.88rem;">Skenario Dokumen Sampel Riil: Memorandum ID 6585 ("tes alur untuk PLH")</p>
+                </div>
+
+                <div class="alert-box info">
+            <i class="fas fa-check-circle"></i>
+            <div>
+                <strong>Ringkasan Eksekutif Bagian II:</strong> Modul ini memandu Anggota Direksi dalam menjalankan siklus utuh surat internal (Memorandum). Dimulai dari penelaahan draf sebagai <strong>Plh. Direktur Operasi & Komersial</strong>, persetujuan, proses <strong>Switch Assignment</strong> ke <strong>Direktur Utama</strong>, eksekusi tanda tangan digital, penerbitan nomor otomatis, telaahan Memorandum Masuk (Meja Dirut vs Meja Plh), hingga pembuatan Disposisi Memorandum kepada jajaran Vice President.
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fas fa-project-diagram"></i> 1. Rantai Alur Koordinasi Multi-Jabatan Direksi</h2>
+        <p style="margin-bottom: 24px;">Pada dokumen memorandum sampel ini, peran didelegasikan secara silang antara jabatan mandat (Plh) dan definitif:</p>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tahap Transaksi</th>
+                    <th>Pejabat yang Bertindak</th>
+                    <th>Kapasitas Jabatan</th>
+                    <th>Tujuan Tata Kelola</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1. Pemeriksaan (Review)</strong></td>
+                    <td>TES BOD</td>
+                    <td><span class="badge-step badge-warning">Plh. Direktur Operasi & Komersial</span></td>
+                    <td>Verifikasi teknis draf internal operasional</td>
+                </tr>
+                <tr>
+                    <td><strong>2. Alih Peran (Switch)</strong></td>
+                    <td>TES BOD</td>
+                    <td><span class="badge-step badge-info">In-Session Switch Assignment</span></td>
+                    <td>Beralih peran tanpa logout dari aplikasi</td>
+                </tr>
+                <tr>
+                    <td><strong>3. Pengesahan (Signing)</strong></td>
+                    <td>TES BOD</td>
+                    <td><span class="badge-step badge-success">Direktur Utama (Definitif)</span></td>
+                    <td>Pembubuhan TTD digital & penerbitan nomor sah</td>
+                </tr>
+                <tr>
+                    <td><strong>4. Penerimaan & Disposisi</strong></td>
+                    <td>TES BOD</td>
+                    <td><span class="badge-step badge-warning">Plh. Direktur Operasi & Komersial</span></td>
+                    <td>Mendelegasikan instruksi pimpinan ke VP National Operation</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Step 1 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">1</div>
+                <div class="step-title">Membuka Daftar Antrean Persetujuan Memorandum sebagai Plh</div>
+            </div>
+            <div class="step-content">
+                <p>1. Pastikan Anda telah masuk (login) ke SIPADI dan mengaktifkan peran <strong>Plh. Direktur Operasi & Komersial</strong>.</p>
+                <p>2. Pada bilah navigasi utama di sebelah kiri, buka menu <strong>Kotak Proses &rarr; Memorandum &rarr; Persetujuan</strong>.</p>
+                <p>3. Pada tabel antrean, dokumen memorandum kiriman konseptor (<strong>ID 6585</strong>) tampil dengan status <strong>Menunggu Persetujuan</strong>.</p>
+                
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_1_daftar_persetujuan_pemeriksa_plh.png" alt="Daftar Persetujuan Pemeriksa Memorandum">
+                    <span class="screenshot-caption">Gambar 2.1: Meja Kerja Pemeriksa menyajikan draf Memorandum sampel ID 6585 yang memerlukan persetujuan Plh.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">2</div>
+                <div class="step-title">Menelaah Draf Memorandum & Validasi Jabatan Aktif</div>
+            </div>
+            <div class="step-content">
+                <p>1. Klik tombol <strong>Aksi / Detail</strong> (ikon mata) pada baris memorandum untuk membuka lembar telaahan komprehensif.</p>
+                <p>2. Periksa rincian dokumen pada tab <strong>Informasi Memo</strong>:</p>
+                <ul>
+                    <li><strong>Nomor Memorandum Sementara</strong>: <code>[No]/MM/HKP.00/SHS.01/16/XI/2026</code>.</li>
+                    <li><strong>Status</strong>: <code>Menunggu Persetujuan</code>.</li>
+                    <li><strong>Pemeriksa</strong>: <code>1. Plh. Direktur Operasi & Komersial - TES BOD (Menunggu Persetujuan)</code>.</li>
+                    <li><strong>Penandatangan</strong>: <code>Direktur Utama - TES BOD</code>.</li>
+                </ul>
+                <p>3. Buka tab <strong>Isi Memo</strong> untuk meneliti telaahan staf, pertimbangan operasional, dan lampiran pendukung.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_2_detail_memorandum_pemeriksa_plh.png" alt="Detail Lembar Draf Memorandum Sebelum Disetujui">
+                    <span class="screenshot-caption">Gambar 2.2: Lembar rincian draf memorandum memperlihatkan status penugasan pemeriksa pada kapasitas Plh.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">3</div>
+                <div class="step-title">Mengeksekusi Persetujuan Draf Memorandum (Pemeriksa / Plh)</div>
+            </div>
+            <div class="step-content">
+                <p>1. Apabila seluruh substansi draf memorandum telah diteliti dan sesuai, klik tombol hijau <strong>Setujui</strong> pada tabel antrean atau lembar rincian draf.</p>
+                <p>2. Kotak dialog konfirmasi <strong>Setujui Memorandum</strong> akan tampil di layar untuk memvalidasi keabsahan delegasi wewenang pimpinan:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_3_modal_setuju_pemeriksa.png" alt="Modal Konfirmasi Persetujuan Memorandum oleh Pemeriksa">
+                    <span class="screenshot-caption">Gambar 2.3: Kotak dialog konfirmasi persetujuan draf memorandum saat bertindak dalam kapasitas Plh. Direktur Operasi &amp; Komersial.</span>
+                </div>
+
+                <p>3. Klik tombol hijau <strong>Ya, Setujui Memorandum</strong>. Sistem langsung memproses verifikasi transaksi:</p>
+                <ul>
+                    <li>Status pemeriksa Plh resmi tercatat <strong>Disetujui</strong> (centang hijau) secara permanen.</li>
+                    <li>Antrean persetujuan Anda kini tuntas dan dokumen berpindah ke antrean penandatanganan definitif (<strong>Finalisasi / Menunggu TTD</strong>).</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_4_persetujuan_sukses_berpindah.png" alt="Persetujuan Pemeriksa Berhasil">
+                    <span class="screenshot-caption">Gambar 2.4: Konfirmasi tuntas persetujuan pemeriksa dan perpindahan otomatis berkas memorandum ke meja finalisasi Direktur Utama.</span>
+                </div>
+
+                <div class="callout-box info" style="margin-top: 16px;">
+                    <div class="callout-icon"><i class="fas fa-undo"></i></div>
+                    <div>
+                        <strong>OPSI PENGEMBALIAN DOKUMEN KE KONSEPTOR (REVISI):</strong><br>
+                        Apabila naskah draf memerlukan perbaikan substansi materiil atau penyesuaian lampiran, pemeriksa dapat mengklik tombol kuning <strong>Kembali ke Konseptor</strong> untuk mencantumkan catatan perbaikan sebelum naskah diajukan ulang.
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 10</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 8: BAGIAN II (TAHAP 2) ==================== -->
+        <div class="book-page" id="page-11">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-signature mr-1"></i> SIPADI USER MANUAL &bull; Bagian III: Memorandum Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #064e3b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85;">BAGIAN III: TAHAP 2 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Switch ke Pejabat Definitif, Pengesahan TTD Digital, &amp; Terbit Nomor Sah</h2>
+                    <p style="color: #a7f3d0; margin: 4px 0 0 0; font-size: 0.88rem;">Penerbitan Nomor Resmi: 1/MM/HKP.00/SHS.01/16/XI/2026</p>
+                </div>
+
+                <!-- Step 4 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">4</div>
+                <div class="step-title">Berkas Berpindah ke Antrean Penandatanganan (Finalisasi)</div>
+            </div>
+            <div class="step-content">
+                <p>1. Buka menu <strong>Kotak Proses &rarr; Memorandum &rarr; Finalisasi</strong>.</p>
+                <p>2. Dokumen memorandum kini tercatat di daftar antrean dengan status <strong>Menunggu Penandatanganan</strong>.</p>
+                
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_5_daftar_menunggu_penandatanganan.png" alt="Daftar Menunggu Penandatanganan Memorandum">
+                    <span class="screenshot-caption">Gambar 2.5: Meja Finalisasi menampilkan dokumen memorandum yang siap ditandatangani.</span>
+                </div>
+
+                <p>3. Buka lembar rincian dokumen (klik tombol ikon aksi pada baris dokumen). Perhatikan riwayat pemeriksaan:</p>
+                <ul>
+                    <li><code>Status Pemeriksa: 1. Plh. Direktur Operasi & Komersial - TES BOD</code> ➔ <strong>Sudah Disetujui</strong>.</li>
+                    <li><code>Penandatangan Dokumen</code>: <strong>Direktur Utama - TES BOD</strong>.</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_6_detail_menunggu_ttd_sebagai_plh.png" alt="Detail Memorandum Menunggu TTD">
+                    <span class="screenshot-caption">Gambar 2.6: Rincian memorandum finalisasi membuktikan persetujuan Plh telah tuntas.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">5</div>
+                <div class="step-title">Transisi Jabatan (Switch Assignment: Plh ➔ Direktur Utama)</div>
+            </div>
+            <div class="step-content">
+                <div class="alert-box warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>PENEGASAN INTEGRITAS TATA KELOLA DIREKSI:</strong><br>
+                        Dokumen memorandum ini mensyaratkan penandatanganan definitif oleh <strong>Direktur Utama</strong>. Apabila Anda masih berada dalam sesi operasional Plh, sistem akan menolak transaksi pengesahan untuk melindungi legalitas titel jabatan pimpinan. Anda harus beralih peran ke jabatan Direktur Utama terlebih dahulu.
+                    </div>
+                </div>
+
+                <p>1. Klik foto / nama profil Anda di pojok kanan atas navbar.</p>
+                <p>2. Pilih menu <strong>Ganti Jabatan</strong> (<code>#modalGantiJabatan</code>).</p>
+                <p>3. Pada dialog yang muncul, pilih radio button <strong>Direktur Utama (Utama)</strong>.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_7_switch_assignment_ke_direktur_utama.png" alt="Switch Assignment ke Direktur Utama">
+                    <span class="screenshot-caption">Gambar 2.7: Memilih penugasan definitif Direktur Utama pada dialog in-session switch.</span>
+                </div>
+
+                <p>4. Klik tombol <strong>Gunakan Assignment</strong>. Halaman memuat ulang seketika dengan alert hijau: <em>"Sukses: Assignment aktif berhasil diganti."</em> Anda kini resmi aktif dalam kapasitas <strong>Direktur Utama</strong>.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_8_detail_memorandum_sebagai_dirut.png" alt="Detail Memorandum Siap Ditandatangani oleh Dirut">
+                    <span class="screenshot-caption">Gambar 2.8: Meja kerja aktif sebagai Direktur Utama siap mengeksekusi tanda tangan digital.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">6</div>
+                <div class="step-title">Eksekusi Tanda Tangan Digital & Penerbitan Nomor Resmi</div>
+            </div>
+            <div class="step-content">
+                <p>1. Pada lembar detail finalisasi, klik tombol hijau <strong>Setujui</strong> (berikon pena tanda tangan).</p>
+                <p>2. Kotak dialog pop-up <strong>Tanda Tangani Memorandum</strong> (<code>#modalTtdPenandatangan</code>) akan muncul di layar.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_9_modal_tanda_tangan_dirut.png" alt="Modal Tanda Tangan Digital Memorandum">
+                    <span class="screenshot-caption">Gambar 2.9: Dialog konfirmasi pengesahan digital resmi Direktur Utama.</span>
+                </div>
+
+                <p>3. Klik tombol hijau <strong>Setujui & Tanda Tangani</strong>. Sistem secara otomatis:</p>
+                <ul>
+                    <li>Mengesahkan dokumen memorandum secara permanen.</li>
+                    <li>Menerbitkan <strong>Nomor Memorandum Resmi Otomatis</strong>: <code>1/MM/HKP.00/SHS.01/16/XI/2026</code>.</li>
+                    <li>Menampilkan notifikasi: <em>"Sukses! Memorandum berhasil ditandatangani dan nomor resmi diterbitkan."</em></li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_10_penandatanganan_sukses_terbit_nomor.png" alt="Konfirmasi Sukses Tanda Tangan dan Terbit Nomor">
+                    <span class="screenshot-caption">Gambar 2.10: Notifikasi resmi penerbitan nomor dinas memorandum otomatis.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">7</div>
+                <div class="step-title">Lembar Memorandum Resmi Terbit (Status Selesai & Terdistribusi)</div>
+            </div>
+            <div class="step-content">
+                <p>Buka menu <strong>Kotak Proses &rarr; Memorandum &rarr; Status</strong> untuk meninjau metadata resmi dokumen memorandum yang telah disahkan:</p>
+                <ul>
+                    <li><strong>Nomor Memorandum</strong>: <code>1/MM/HKP.00/SHS.01/16/XI/2026</code>.</li>
+                    <li><strong>Status Dokumen</strong>: <strong>Selesai</strong>.</li>
+                    <li><strong>Tanggal Pengesahan</strong>: <code>16/11/2026</code>.</li>
+                    <li><strong>Distribusi Dokumen</strong>: <strong>Terdistribusi</strong> — tersalurkan secara otomatis ke 2 penerima utama (Direktur Utama dan Plh. Direktur Operasi & Komersial).</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_11_detail_memorandum_resmi_terbit.png" alt="Detail Memorandum Resmi Terbit">
+                    <span class="screenshot-caption">Gambar 2.11: Lembar status memorandum membuktikan penerbitan nomor resmi dan penyaluran distribusi otomatis.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 8: Cetak Memorandum PDF Asli -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">8</div>
+                <div class="step-title">Pratinjau Dokumen Memorandum Resmi Terbit (Hasil Cetak PDF Standar Asli SIPADI)</div>
+            </div>
+            <div class="step-content">
+                <p>Klik tombol <strong>Cetak</strong> pada sudut kanan atas lembar kerja memorandum untuk mengunduh atau mencetak berkas resmi berformat PDF standar SIPADI:</p>
+                <ul>
+                    <li>Dokumen memuat kop resmi <strong>MEMORANDUM</strong> dengan nomor sah: <code>1/MM/HKP.00/SHS.01/16/XI/2026</code>.</li>
+                    <li>Memuat matriks tujuan surat (Kepada Yth: Direktur Utama &amp; Plh. Direktur Operasi &amp; Komersial).</li>
+                    <li>Substansi arahan kerja korporat dan konsiderans tindak lanjut Dewan Direksi.</li>
+                    <li>Membubuhkan <strong>QR Code Sertifikasi Tanda Tangan Digital</strong> resmi Direktur Utama (TES BOD).</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/cetak_memorandum_6585_pdf.png" alt="Pratinjau Cetak Memorandum Resmi Terbit Nomor 1/MM/HKP.00/SHS.01/16/XI/2026" style="width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+                    <span class="screenshot-caption">Gambar 2.12: Lembar Dokumen Asli Cetak Memorandum resmi terbit dengan nomor sah <code>1/MM/HKP.00/SHS.01/16/XI/2026</code> dan perihal <em>tes alur untuk PLH</em> berstempel QR Code tanda tangan digital Direktur Utama.</span>
+                </div>
+            </div>
+        </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 11</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 9: BAGIAN II (TAHAP 3) ==================== -->
+        <div class="book-page" id="page-12">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-file-signature mr-1"></i> SIPADI USER MANUAL &bull; Bagian III: Memorandum Internal</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <div style="background: #064e3b; color: #ffffff; padding: 18px 24px; border-radius: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85;">BAGIAN III: TAHAP 3 DARI 3</span>
+                    <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 4px;">Penanganan Memo Masuk &amp; Tata Kelola Disposisi Eksekutif</h2>
+                    <p style="color: #a7f3d0; margin: 4px 0 0 0; font-size: 0.88rem;">Instruksi Tindak Lanjut ke Meja Struktural &amp; Audit Trail Landscape</p>
+                </div>
+
+                <!-- Step 8 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">8</div>
+                <div class="step-title">Penanganan Dokumen di Meja Masuk (Tampilan A vs Tampilan B)</div>
+            </div>
+            <div class="step-content">
+                <p><strong>A. Meja Kerja Direktur Utama (Tampilan A):</strong></p>
+                <p>Saat aktif sebagai <strong>Direktur Utama</strong>, buka menu <strong>Memorandum ➔ Memorandum Masuk</strong>. Dokumen memorandum disajikan di inbox utama korporat untuk fungsi monitoring pengawasan makro.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_12_memorandum_masuk_sebagai_dirut.png" alt="Memorandum Masuk sebagai Direktur Utama">
+                    <span class="screenshot-caption">Gambar 2.13: Meja Memorandum Masuk saat aktif sebagai Direktur Utama (Tampilan A).</span>
+                </div>
+
+                <p><strong>B. Beralih ke Plh. Direktur Operasi & Komersial (Tampilan B):</strong></p>
+                <p>Lakukan <em>Switch Assignment</em> ke <strong>Plh. Direktur Operasi & Komersial</strong>, lalu buka menu <strong>Memorandum ➔ Memorandum Masuk</strong>. Di meja kerja operasional Plh ini, dokumen memorandum dilengkapi tombol aksi eksekusi:</p>
+                <ul>
+                    <li><i class="fas fa-eye text-primary"></i> <strong>Lihat dan tandai dibaca</strong>.</li>
+                    <li><i class="fas fa-share text-warning"></i> <strong>Buat disposisi</strong>.</li>
+                    <li><i class="fas fa-download text-success"></i> <strong>Unduh PDF memorandum</strong>.</li>
+                </ul>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_13_memorandum_masuk_sebagai_plh.png" alt="Memorandum Masuk sebagai Plh Direktur Operasi">
+                    <span class="screenshot-caption">Gambar 2.14: Meja Memorandum Masuk saat aktif sebagai Plh (Tampilan B) menyajikan tombol aksi Buat Disposisi.</span>
+                </div>
+
+                <p>Rincian dokumen pada meja kerja Plh siap untuk didelegasikan:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_14_detail_memorandum_masuk_penerima_plh.png" alt="Detail Memorandum Masuk Penerima Plh">
+                    <span class="screenshot-caption">Gambar 2.15: Rincian dokumen memorandum pada meja Plh siap untuk didelegasikan melalui tombol Buat Disposisi.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 9 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">9</div>
+                <div class="step-title">Pembuatan Disposisi Memorandum oleh Plh ke Jajaran VP</div>
+            </div>
+            <div class="step-content">
+                <p>1. Pada baris memorandum masuk (atau di lembar detail), klik tombol <strong>Buat disposisi</strong>.</p>
+                <p>2. Formulir resmi penerbitan disposisi memorandum akan terbuka di layar:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_15_form_disposisi_plh_terisi.png" alt="Formulir Disposisi Memorandum Terisi Lengkap">
+                    <span class="screenshot-caption">Gambar 2.16: Formulir Disposisi Memorandum diisi lengkap dengan penugasan ke VP National Operation.</span>
+                </div>
+
+                <p>3. <strong>Pengisian Komponen Kunci Disposisi</strong>:</p>
+                <ul>
+                    <li><strong>Urgensi Disposisi</strong>: Ditentukan pada tingkat <code>Umum</code> (atau <code>Segera</code>).</li>
+                    <li><strong>Penerima Disposisi Memo</strong>: Dipilih dari daftar pejabat operasional, misalnya: <code>VP National Operation - Ema Kusumahwati, S.P.</code></li>
+                    <li><strong>Perintah Disposisi</strong>: Dicentang instruksi pimpinan:
+                        <ul>
+                            <li>☑ <em>Mohon tindak lanjut</em></li>
+                            <li>☑ <em>Segera koordinasi</em></li>
+                        </ul>
+                    </li>
+                    <li><strong>Catatan Disposisi</strong>: Tuliskan instruksi arahan: <em>"Segera tindak lanjuti arahan memorandum terkait koordinasi operasional wilayah triwulan IV 2026."</em></li>
+                </ul>
+                <p>4. Klik tombol hijau <strong>Kirim Disposisi</strong>. Sistem secara otomatis menyalurkan lembar disposisi elektronik ke meja kerja VP National Operation.</p>
+            </div>
+        </div>
+
+        <!-- Step 10 -->
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-num">10</div>
+                <div class="step-title">Monitoring Disposisi Keluar & Audit Trail Riwayat</div>
+            </div>
+            <div class="step-content">
+                <p><strong>A. Monitoring Meja Disposisi Memo Keluar:</strong></p>
+                <p>Buka menu <strong>Memorandum &rarr; Disposisi Keluar</strong> untuk mengawasi status seluruh instruksi memorandum yang pernah diterbitkan.</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_16_daftar_disposisi_memo_keluar.png" alt="Daftar Disposisi Memo Keluar">
+                    <span class="screenshot-caption">Gambar 2.17: Meja Monitoring Disposisi Keluar menyajikan status keterbacaan instruksi oleh pejabat bawahan.</span>
+                </div>
+
+                <p><strong>B. Lembar Detail Disposisi Memo Keluar:</strong></p>
+                <p>Buka rincian disposisi untuk memeriksa ringkasan arahan dan memantau respons pejabat penerima:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_17_detail_disposisi_keluar_plh.png" alt="Detail Disposisi Keluar Plh">
+                    <span class="screenshot-caption">Gambar 2.18: Lembar rincian disposisi keluar memuat catatan instruksi dan status tanggapan bawahan.</span>
+                </div>
+
+                <p><strong>C. Riwayat & Audit Trail Disposisi (Format Landscape Utuh):</strong></p>
+                <p>Klik tombol hijau <strong>Riwayat Disposisi</strong> untuk menampilkan visualisasi alur instruksi secara transparan dan utuh:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/memo_18_modal_riwayat_disposisi_landscape.png" alt="Riwayat Disposisi Format Landscape Utuh">
+                    <span class="screenshot-caption">Gambar 2.19: Audit trail transparansi instruksi berjenjang, catatan perintah, tanggal penyampaian, dan laporan tindak lanjut bawahan.</span>
+                </div>
+
+                <p><strong>D. Lembar Cetak Dokumen Riwayat Disposisi Memorandum (Format PDF Asli SIPADI):</strong></p>
+                <p>Klik tombol <strong>Cetak Disposisi</strong> untuk mengunduh dokumen resmi riwayat disposisi memorandum berformat standar PDF:</p>
+
+                <div class="screenshot-wrap">
+                    <img src="assets/cetak_riwayat_disposisi_memo_6585.png" alt="Cetak Riwayat Disposisi PDF Asli SIPADI untuk Memorandum 1/MM/HKP.00/SHS.01/16/XI/2026" style="width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+                    <span class="screenshot-caption">Gambar 2.20: Lembar Asli Cetak Riwayat Disposisi Memorandum PDF dari SIPADI untuk memorandum nomor <code>1/MM/HKP.00/SHS.01/16/XI/2026</code> (Perihal: <em>tes alur untuk PLH</em>) memuat identitas surat, instruksi Plh. Direktur Operasi & Komersial, penugasan ke VP National Operation, tanggal, dan status tindak lanjut.</span>
+                </div>
+            </div>
+        </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 12</span>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 10: BAGIAN III (FAQ & GCG) ==================== -->
+        <div class="book-page" id="page-13">
+            <div class="page-running-header">
+                <span class="header-left"><i class="fas fa-shield-alt mr-1"></i> SIPADI USER MANUAL &bull; Bagian IV: Kepatuhan GCG &amp; FAQ</span>
+                <span class="header-right doc-id">SIPADI-UM-MULTI-PLH-2026</span>
+            </div>
+
+            <div class="page-inner-content">
+                <!-- Bagian 5.1 -->
+            <div class="section-title">
+                <i class="fas fa-question-circle"></i>
+                <span>5.1 Tanya Jawab Operasional Multi-Assignment & Pelaksana Harian (FAQ)</span>
+            </div>
+
+            <!-- FAQ 1 -->
+            <div class="faq-card">
+                <div class="faq-question">
+                    <i class="fas fa-signature"></i>
+                    <span>Q1: Bagaimana memastikan tanda tangan digital sah dan berlabel jabatan Pelaksana Harian (Plh), bukan jabatan definitif?</span>
+                </div>
+                <div class="faq-answer">
+                    <strong>Jawaban:</strong><br>
+                    Sistem <strong>SIPADI</strong> secara otomatis mengikat wewenang pengesahan dan titel jabatan berdasarkan <strong>assignment aktif pada sesi yang sedang Anda gunakan</strong>. Sebelum mengklik tombol tanda tangan digital, pastikan badge profil di bilah atas (Top Navbar) telah menampilkan status penugasan Plh yang bersangkutan.<br><br>
+                    Saat tombol tanda tangan diklik, sertifikat elektronik dan visual penanda tanganan otomatis memuat titel resmi:
+                    <div style="background: #f1f5f9; padding: 10px 14px; border-radius: 6px; font-weight: 700; color: #1e293b; margin: 10px 0; border-left: 3px solid #0d8bfd;">
+                        Plh. [Nama Jabatan Mandat] &mdash; [Nama Pejabat]
+                    </div>
+                    lengkap dengan pengamanan QR Code verifikasi dokumen resmi secara terpadu.
+                </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div class="faq-card">
+                <div class="faq-question">
+                    <i class="fas fa-inbox"></i>
+                    <span>Q2: Mengapa surat masuk yang ditujukan kepada jabatan definitif saya tidak muncul saat saya membuka meja kerja Plh?</span>
+                </div>
+                <div class="faq-answer">
+                    <strong>Jawaban:</strong><br>
+                    Hal ini merupakan penerapan prinsip <em>Role-Based Inbox Isolation</em> agar persuratan antar-direktorat atau antar-divisi tetap terpisah rapi dan tidak saling tumpang tindih.<br><br>
+                    <strong>Langkah Beralih Meja Kerja:</strong>
+                    <ol>
+                        <li>Klik foto atau nama profil Anda di pojok kanan atas bilah navigasi.</li>
+                        <li>Pilih menu <strong>Ganti Jabatan</strong> (urutan ke-5).</li>
+                        <li>Tandai radio button peran jabatan definitif Anda, lalu klik tombol biru <strong>Gunakan Assignment</strong>.</li>
+                    </ol>
+                    Dalam hitungan detik, antrean surat masuk jabatan definitif Anda akan langsung tampil penuh tanpa perlu keluar (logout) dari aplikasi.
+                </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div class="faq-card">
+                <div class="faq-question">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Q3: Apakah Sekretaris / Personal Assistant dapat membantu memantau surat masuk dan draf dokumen?</span>
+                </div>
+                <div class="faq-answer">
+                    <strong>Jawaban:</strong><br>
+                    <strong>Ya.</strong> Sekretaris atau staf sekretariat / pendukung administrasi memiliki hak akses administratif untuk memantau agenda surat masuk, membantu menyusun draf surat pengantar, serta menginput arahan verbal pimpinan.<br><br>
+                    Namun demikian, <strong>kewenangan eksekusi persetujuan dokumen (approval), penolakan revisi, dan pembubuhan Tanda Tangan Digital adalah hak mutlak dan eksklusif pejabat yang ditugaskan</strong> guna menjamin integritas hukum dan asas akuntabilitas korporasi.
+                </div>
+            </div>
+
+            <!-- FAQ 4 -->
+            <div class="faq-card">
+                <div class="faq-question">
+                    <i class="fas fa-calendar-times"></i>
+                    <span>Q4: Apa yang terjadi pada dokumen di SIPADI jika masa berlaku penugasan Plh telah selesai?</span>
+                </div>
+                <div class="faq-answer">
+                    <strong>Jawaban:</strong><br>
+                    Ketika masa penugasan Plh berakhir berdasarkan Surat Keputusan / Surat Tugas resmi:
+                    <ol>
+                        <li><strong>Corporate Secretary (Sekretariat Perusahaan)</strong> akan menonaktifkan status assignment Plh pada sistem SIPADI.</li>
+                        <li>Opsi jabatan Plh tidak lagi muncul saat login, dan Anda akan langsung masuk menggunakan peran jabatan definitif.</li>
+                        <li><strong>Seluruh dokumen surat dan memorandum yang pernah disetujui, ditandatangani, atau didisposisikan selama masa aktif Plh tetap tersimpan abadi, sah secara hukum, dan dapat diaudit secara transparan melalui Modul Arsip SIPADI.</strong></li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- FAQ 5 -->
+            <div class="faq-card">
+                <div class="faq-question">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Q5: Apakah pejabat yang menyetujui dokumen boleh merangkap sebagai pembuat draf (konseptor)?</span>
+                </div>
+                <div class="faq-answer">
+                    <strong>Jawaban:</strong><br>
+                    <strong>Tidak diperkenankan.</strong> Sesuai prinsip <em>Segregation of Duties</em> (Pemisahan Fungsi) dalam Good Corporate Governance (GCG), draf surat dan memorandum dibuat oleh staf konseptor teknis, sedangkan pejabat struktural/Plh bertindak sebagai pemeriksa dan penandatangan guna menegakkan mekanisme <em>Four-Eyes Principle (Checks and Balances)</em>.
+                </div>
+            </div>
+
+            <!-- Bagian 5.2 -->
+            <div class="section-title">
+                <i class="fas fa-shield-alt"></i>
+                <span>5.2 Panduan Kepatuhan Tata Kelola PT Sang Hyang Seri (Good Corporate Governance)</span>
+            </div>
+
+            <p>
+                Pemanfaatan aplikasi SIPADI oleh seluruh jajaran pejabat mematuhi standar Good Corporate Governance (GCG) dan regulasi tata kelola persuratan digital elektronik:
+            </p>
+
+            <div class="gcg-grid">
+                <div class="gcg-card">
+                    <h4><i class="fas fa-file-contract"></i> 1. Akuntabilitas Hukum Digital</h4>
+                    <p>Mengacu pada regulasi Tata Kelola Persuratan Digital PT Sang Hyang Seri dan UU ITE, seluruh dokumen yang diterbitkan dan ditandatangani digital melalui SIPADI sah dan berkekuatan hukum penuh.</p>
+                </div>
+                <div class="gcg-card">
+                    <h4><i class="fas fa-crosshairs"></i> 2. Disposisi Terukur & Bertanggung Jawab</h4>
+                    <p>Disposisi elektronik mengikat struktural bawahan. Arahan instruksi pimpinan tercatat dalam jejak audit permanen yang menjamin transparansi rantai komando.</p>
+                </div>
+                <div class="gcg-card">
+                    <h4><i class="fas fa-key"></i> 3. Kerahasiaan Akun & Kredensial</h4>
+                    <p>Kredensial login pengguna bersifat pribadi dan rahasia. Dilarang memindahtangankan akun login kepada pihak lain guna menjaga keamanan data korporasi.</p>
+                </div>
+            </div>
+
+            <!-- Bagian 5.3 -->
+            <div class="section-title">
+                <i class="fas fa-headset"></i>
+                <span>5.3 Saluran Bantuan & Koordinasi Tata Kelola SIPADI</span>
+            </div>
+
+            <p>
+                Apabila Bapak/Ibu Pejabat memerlukan penyesuaian hak akses penugasan Plh, pembaruan data penugasan, atau mengalami kendala operasional pada sistem SIPADI, silakan berkoordinasi melalui unit kerja terkait:
+            </p>
+
+            <div class="contact-box">
+                <div class="contact-item">
+                    <h5><i class="fas fa-building"></i> Sekretariat Perusahaan (Corporate Secretary)</h5>
+                    <p>Divisi Tata Persuratan, Tata Kelola & Kearsipan Kantor Pusat<br><strong>Gedung Graha Gabah PT Sang Hyang Seri</strong><br>Pelayanan Jam Kerja: Senin &ndash; Jumat, 08.00 &ndash; 17.00 WIB</p>
+                </div>
+                <div class="contact-item">
+                    <h5><i class="fas fa-laptop-code"></i> Tim Dukungan Teknologi Informasi (IT Support SIPADI)</h5>
+                    <p>Divisi Asset & Technology Information<br><strong>Gedung Graha Gabah PT Sang Hyang Seri</strong><br>Dukungan Operasional & Infrastruktur Sistem SIPADI</p>
+                </div>
+            </div>
+
+            <div class="callout-box tip">
+                <div class="callout-icon"><i class="fas fa-award"></i></div>
+                <div>
+                    <strong>SELAMAT MENGGUNAKAN SIPADI:</strong><br>
+                    Dengan pemahaman menyeluruh atas panduan ini, seluruh Pejabat Definitif dan Pelaksana Harian (Plh) siap mengoptimalkan kecepatan, keamanan, dan kepatuhan dalam menjalankan roda tata kelola organisasi melalui ekosistem digital <strong>SIPADI Enterprise</strong>.
+                </div>
+            </div>
+            </div>
+
+            <div class="page-running-footer">
+                <span class="footer-left">PT SANG HYANG SERI (PERSERO) &bull; Enterprise Edition 2026</span>
+                <span class="footer-center">Pedoman Multi-Assignment &amp; Plh</span>
+                <span class="page-number-pill">Hal. 13</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Progress bar indicator
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("reading-progress").style.width = scrolled + "%";
+        };
+
+        // Switcher View Mode (Booklet Mode vs Full Scroll Mode)
+        function setViewMode(mode) {
+            var body = document.body;
+            var btnBooklet = document.getElementById("btn-booklet");
+            var btnScroll = document.getElementById("btn-scroll");
+
+            if (mode === 'scroll') {
+                body.classList.add('mode-scroll');
+                btnScroll.classList.add('active');
+                btnBooklet.classList.remove('active');
+            } else {
+                body.classList.remove('mode-scroll');
+                btnBooklet.classList.add('active');
+                btnScroll.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

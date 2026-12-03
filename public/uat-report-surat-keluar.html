@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembar Verifikasi Lengkap UAT Multi-Fase: Kotak Proses Surat Keluar - SIPADI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bumn-blue: #0067AC;
+            --bumn-green: #84C725;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: var(--slate-900);
+            line-height: 1.5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1650px;
+            margin: 0 auto;
+        }
+
+        /* Header BUMN Card */
+        .header-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 247, 255, 0.95) 50%, rgba(235, 245, 255, 0.95) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 103, 172, 0.2);
+            border-left: 6px solid var(--bumn-blue);
+            border-radius: 14px;
+            padding: 22px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 103, 172, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title-wrap h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title-wrap h1 i {
+            color: var(--bumn-blue);
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            color: var(--slate-600);
+            margin-top: 4px;
+        }
+
+        /* Stats Counter Bar */
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-badge {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 10px 18px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            min-width: 110px;
+        }
+
+        .stat-num {
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: block;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 0.725rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--slate-600);
+            margin-top: 4px;
+        }
+
+        .stat-total .stat-num { color: var(--bumn-blue); }
+        .stat-ok .stat-num { color: var(--success); }
+        .stat-not-ok .stat-num { color: var(--danger); }
+        .stat-pending .stat-num { color: var(--warning); }
+
+        /* Actions & Filter Toolbar */
+        .toolbar {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--slate-700);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--bumn-blue);
+            color: #ffffff;
+            border-color: var(--bumn-blue);
+        }
+
+        .search-box {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--slate-200);
+            font-size: 0.85rem;
+            min-width: 220px;
+        }
+
+        .btn-action-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-custom {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-reset {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            color: var(--slate-700);
+        }
+
+        .btn-reset:hover {
+            background: var(--slate-100);
+        }
+
+        .btn-export {
+            background: var(--bumn-blue);
+            color: #ffffff;
+        }
+
+        .btn-export:hover {
+            background: #00528a;
+        }
+
+        /* Main Table Container */
+        .table-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .table-header-bumn {
+            background: var(--bumn-blue);
+            color: #ffffff;
+            padding: 14px 20px;
+            border-bottom: 4px solid var(--bumn-green);
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+        th {
+            background: var(--slate-50);
+            color: var(--slate-700);
+            padding: 12px 14px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--slate-200);
+            border-right: 1px solid var(--slate-200);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--slate-200);
+            border-right: 1px solid var(--slate-200);
+            vertical-align: middle;
+            background: #ffffff;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        tr.row-verified-ok td {
+            background: #f0fdf4 !important;
+        }
+
+        tr.row-verified-not-ok td {
+            background: #fef2f2 !important;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+
+        .badge-internal {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            font-weight: 700;
+        }
+
+        .badge-external {
+            background: #fdf2f8;
+            color: #9d174d;
+            border: 1px solid #fbcfe8;
+            font-weight: 700;
+        }
+
+        .badge-periode-sebelum {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .badge-periode-sesudah {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            font-weight: 700;
+        }
+
+        .badge-pos-penandatangan { background: #fdf2f8; color: #9d174d; border: 1px solid #fbcfe8; }
+        .badge-pos-konseptor { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .badge-pos-pemeriksa { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+        /* Verification Action Buttons */
+        .status-btn-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-status {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.775rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-status-ok {
+            background: #ffffff;
+            color: #16a34a;
+            border-color: #bbf7d0;
+        }
+
+        .btn-status-ok:hover, .btn-status-ok.active {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #16a34a;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-status-not {
+            background: #ffffff;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .btn-status-not:hover, .btn-status-not.active {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+        }
+
+        .notes-input {
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--slate-200);
+            font-size: 0.8rem;
+            font-family: inherit;
+            color: var(--slate-900);
+            background: #ffffff;
+            transition: border 0.15s ease;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: var(--bumn-blue);
+            box-shadow: 0 0 0 2px rgba(0, 103, 172, 0.15);
+        }
+
+        .surat-number-link {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            color: var(--bumn-blue);
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .surat-number-link:hover {
+            text-decoration: underline;
+        }
+
+        .expected-position {
+            font-weight: 700;
+            color: var(--slate-900);
+            line-height: 1.35;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.825rem;
+            color: var(--slate-600);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header Hero -->
+    <div class="header-card">
+        <div class="header-title-wrap">
+            <h1><i class="fas fa-envelope-open-text"></i> Lembar Verifikasi UAT: Kotak Proses Surat Keluar — SIPADI</h1>
+            <p class="header-subtitle">Pengujian Akurasi Penugasan & Rotasi SK (Internal & Eksternal) Termasuk 32 Pejabat SK 1/KEP/SHS.01/28/VIII/2026 & SK 2/KEP/SHS.01/28/VIII/2026 (Bpk. Yogi Hendaya)</p>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-badge stat-total">
+                <span class="stat-num" id="totalCount">0</span>
+                <span class="stat-label">Total Sampel UAT</span>
+            </div>
+            <div class="stat-badge stat-ok">
+                <span class="stat-num" id="okCount">0</span>
+                <span class="stat-label">Sesuai (OK)</span>
+            </div>
+            <div class="stat-badge stat-not-ok">
+                <span class="stat-num" id="notOkCount">0</span>
+                <span class="stat-label">Tidak OK</span>
+            </div>
+            <div class="stat-badge stat-pending">
+                <span class="stat-num" id="pendingCount">0</span>
+                <span class="stat-label">Belum Dicek</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar Filters -->
+    <div class="toolbar">
+        <div class="filter-group">
+            <span style="font-size: 0.825rem; font-weight: 700; color: var(--slate-600); margin-right: 4px;">
+                <i class="fas fa-filter mr-1"></i> Tipe Surat:
+            </span>
+            <button class="filter-btn active" id="btnTypeAll" onclick="filterType('all')">Semua Tipe</button>
+            <button class="filter-btn" id="btnTypeInternal" onclick="filterType('internal')">Internal</button>
+            <button class="filter-btn" id="btnTypeExternal" onclick="filterType('external')">Eksternal</button>
+
+            <span style="font-size: 0.825rem; font-weight: 700; color: var(--slate-600); margin-left: 12px; margin-right: 4px;">
+                <i class="fas fa-history mr-1"></i> Periode SK:
+            </span>
+            <button class="filter-btn active" id="btnFaseAll" onclick="filterFase('all')">Semua Periode</button>
+            <button class="filter-btn" id="btnFaseSebelum" onclick="filterFase('sebelum')">Sebelum SK</button>
+            <button class="filter-btn" id="btnFaseSesudah" onclick="filterFase('sesudah')">Sesudah SK</button>
+        </div>
+
+        <div class="filter-group">
+            <input type="text" id="searchInput" class="search-box" placeholder="Cari nama, NIK, no surat, jabatan..." oninput="handleSearch(this.value)">
+            <div class="btn-action-group">
+                <button class="btn-custom btn-reset" onclick="resetAllState()" title="Reset Status UAT ke awal">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+                <button class="btn-custom btn-export" onclick="exportReport()" title="Unduh Hasil Laporan Verifikasi UAT">
+                    <i class="fas fa-file-export"></i> Export JSON
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Container -->
+    <div class="table-card">
+        <div class="table-header-bumn">
+            <span><i class="fas fa-tasks mr-2"></i> Matriks Verifikasi Status Surat Keluar (Internal & Eksternal)</span>
+            <span style="font-size: 0.825rem; font-weight: 500; opacity: 0.9;">Modul: Kotak Proses / Surat Keluar / Status</span>
+        </div>
+        <div class="table-responsive">
+            <table id="uatTable">
+                <thead>
+                    <tr>
+                        <th style="width: 45px; text-align: center;">No</th>
+                        <th style="width: 190px;">Nama Karyawan & NIK</th>
+                        <th style="width: 100px; text-align: center;">Tipe Surat</th>
+                        <th style="width: 120px;">Periode SK</th>
+                        <th style="width: 110px;">Posisi Dokumen</th>
+                        <th style="width: 250px;">Nomor Surat Keluar Resmi</th>
+                        <th style="width: 95px;">Tgl Surat</th>
+                        <th style="width: 95px;">Status Surat</th>
+                        <th>Nomenklatur Jabatan yang Harus Tampil di Dokumen</th>
+                        <th style="width: 160px; text-align: center;">Status Verifikasi</th>
+                        <th style="width: 200px;">Catatan Penguji</th>
+                    </tr>
+                </thead>
+                <tbody id="uatTableBody">
+                    <!-- Dynamic rendering via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 PT Sang Hyang Seri — Sistem Informasi Pengarsipan Digital (SIPADI).
+    </div>
+</div>
+
+<script>
+    const uatData = [
+    {
+        "id": 1,
+        "karyawan": "Agus Suharjono S.E Msi.",
+        "nik": "9902021",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Penandatangan",
+        "idSurat": 1555,
+        "noSurat": "Draft (ID #1555)",
+        "tanggal": "27\/08\/2026",
+        "statusSurat": "Revisi",
+        "expectedJabatan": "VP Human Resources & General Affair",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 2,
+        "karyawan": "Agus Suharjono S.E Msi.",
+        "nik": "9902021",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1627,
+        "noSurat": "001\/SKL\/ORG.80\/SHS.01\/31\/VIII\/2026",
+        "tanggal": "31\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Corporate Secretary",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 3,
+        "karyawan": "Ajeng Wulan Lestari, A.Md",
+        "nik": "1012145",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1424,
+        "noSurat": "001\/SKL\/LOG.00\/SHS.03.03\/20\/VIII\/2026",
+        "tanggal": "20\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP General Affair & Security pada Divisi Seed Production",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 4,
+        "karyawan": "Ajeng Wulan Lestari, A.Md",
+        "nik": "1012145",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1944,
+        "noSurat": "001\/SKL\/LOG.00\/SHS.03.03\/17\/IX\/2026",
+        "tanggal": "17\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP General Affair & Security merangkap Anggota Tim Task Force Penertiban Rumah Dinas Sukamandi",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 5,
+        "karyawan": "Anna Maria Siti Affiah, S.E.",
+        "nik": "1304190",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1203,
+        "noSurat": "001\/SKL\/ORG.80\/SHS.01.02\/07\/VIII\/2026",
+        "tanggal": "07\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP Risk Management pada Divisi Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 6,
+        "karyawan": "Anna Maria Siti Affiah, S.E.",
+        "nik": "1304190",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1719,
+        "noSurat": "002\/SKL\/ORG.80\/SHS.02.02\/04\/IX\/2026",
+        "tanggal": "04\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP Risk Management pada Divisi Governance, Risk & Compliance",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 7,
+        "karyawan": "Arinita Utami, S.H.",
+        "nik": "1908361",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 1071,
+        "noSurat": "002\/SKL\/HKP.70\/SHS.01\/31\/VII\/2026",
+        "tanggal": "31\/07\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Spv Bussines Law Bagian Legal pada Divisi Corporate Secretary  & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 8,
+        "karyawan": "Arinita Utami, S.H.",
+        "nik": "1908361",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 1569,
+        "noSurat": "002\/SKL\/HKP.70\/SHS.01\/28\/VIII\/2026",
+        "tanggal": "28\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Spv Bussines Law Bagian Legal pada Divisi Corporate Secretary",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 9,
+        "karyawan": "Faisal Akbar A, S.P",
+        "nik": "1804349",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "internal",
+        "posisi": "Pemeriksa",
+        "idSurat": 2244,
+        "noSurat": "Draft (ID #2244)",
+        "tanggal": "30\/09\/2026",
+        "statusSurat": "Batal",
+        "expectedJabatan": "Spv ISO Bagian ISO & Quality Control pada Divisi Seed Production",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 10,
+        "karyawan": "Fani Dwi Sepnita, S.Psi, S.Pd",
+        "nik": "0901075",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "internal",
+        "posisi": "Pemeriksa",
+        "idSurat": 1513,
+        "noSurat": "001\/SE\/SDM.70\/SHS.02\/26\/VIII\/2026",
+        "tanggal": "26\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP Human Resources Strategy & Development pada Divisi Human Resources & General Affair",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 11,
+        "karyawan": "Fani Dwi Sepnita, S.Psi, S.Pd",
+        "nik": "0901075",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1682,
+        "noSurat": "001\/SKL\/ORG.80\/SHS.01\/03\/IX\/2026",
+        "tanggal": "03\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "VP Human Resources & General Affair",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 12,
+        "karyawan": "Fitri Yunita Lestiowati, A.Md",
+        "nik": "0712060",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "internal",
+        "posisi": "Konseptor",
+        "idSurat": 1062,
+        "noSurat": "003\/SE\/HKP.20.3\/SHS.01\/24\/VIII\/2026",
+        "tanggal": "24\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Personal Assistant Secretary Bagian Corporate Communicatioan pada Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 13,
+        "karyawan": "Fitri Yunita Lestiowati, A.Md",
+        "nik": "0712060",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 1812,
+        "noSurat": "001\/SKL\/HKP.10.1\/SHS.01.02\/10\/IX\/2026",
+        "tanggal": "10\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Personal Assistant Secretary Bagian Corporate Communication & Government Relation pada Divisi Corporate Secretary",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 14,
+        "karyawan": "Isma Rezza Indrata, S.E.",
+        "nik": "0712052",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Penandatangan",
+        "idSurat": 1328,
+        "noSurat": "003\/SKL\/ORG.80\/SHS.02.04\/12\/VIII\/2026",
+        "tanggal": "12\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "VP Asset & Information Technology",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 15,
+        "karyawan": "Isma Rezza Indrata, S.E.",
+        "nik": "0712052",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Penandatangan",
+        "idSurat": 1631,
+        "noSurat": "001\/SKL\/ORG.80\/SHS.02.04\/02\/IX\/2026",
+        "tanggal": "02\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "VP Asset & Information Technology merangkap Ketua Tim Task Force Penertiban Rumah Dinas Sukamandi",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 16,
+        "karyawan": "Linda Yostiana, A.Md",
+        "nik": "1012126",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1555,
+        "noSurat": "Draft (ID #1555)",
+        "tanggal": "27\/08\/2026",
+        "statusSurat": "Revisi",
+        "expectedJabatan": "AVP Tanggung Jawab Sosial & Lingkungan pada Divisi Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 17,
+        "karyawan": "Lukman Fahmi, S.P.",
+        "nik": "1908363",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 2339,
+        "noSurat": "001\/SKL\/PPP.00\/SHS.03\/05\/X\/2026",
+        "tanggal": "05\/10\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Personal Assistant Director Bagian Corporate Communication & Government Relation pada Divisi Corporate Secretary",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 18,
+        "karyawan": "Lusi Yanuke Astarini, SP, MMA",
+        "nik": "1005094",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "internal",
+        "posisi": "Pemeriksa",
+        "idSurat": 1062,
+        "noSurat": "003\/SE\/HKP.20.3\/SHS.01\/24\/VIII\/2026",
+        "tanggal": "24\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP Corporate Communication pada Divisi  Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 19,
+        "karyawan": "Lusi Yanuke Astarini, SP, MMA",
+        "nik": "1005094",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1915,
+        "noSurat": "002\/SKL\/SDM.100\/SHS.02.01\/16\/IX\/2026",
+        "tanggal": "16\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP General Affair & Non - Trade Procurement Pada Divisi Human Resources & General Affair",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 20,
+        "karyawan": "Musyain Syafii, S.T.",
+        "nik": "1304186",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1142,
+        "noSurat": "005\/SKL\/SDM.100\/SHS.02.01\/04\/VIII\/2026",
+        "tanggal": "04\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP General Affair & Non - Trade Procurement Pada Divisi Human Resources & General Affair",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 21,
+        "karyawan": "Nur Aini, SH",
+        "nik": "1010106",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Penandatangan",
+        "idSurat": 1544,
+        "noSurat": "001\/SKL\/SDM.100\/SHS.02.03\/27\/VIII\/2026",
+        "tanggal": "27\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 22,
+        "karyawan": "Nur Aini, SH",
+        "nik": "1010106",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Penandatangan",
+        "idSurat": 1524,
+        "noSurat": "001\/SKL\/SDM.100\/SHS.02.03\/28\/VIII\/2026",
+        "tanggal": "28\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "VP Governance, Risk & Compliance",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 23,
+        "karyawan": "Rangga Granadia, S.E.",
+        "nik": "0809062",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "internal",
+        "posisi": "Konseptor",
+        "idSurat": 1061,
+        "noSurat": "003\/SKL\/KEU.90\/SHS.03.04\/30\/VII\/2026",
+        "tanggal": "30\/07\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP Credit Controller pada Divisi National Operation",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 24,
+        "karyawan": "Rika Abriana Dewi, S.Ak",
+        "nik": "1705297",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 1139,
+        "noSurat": "002\/SKL\/ORG.20\/SHS.01\/05\/VIII\/2026",
+        "tanggal": "05\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Spv Compliance Bagian Legal pada Divisi Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 25,
+        "karyawan": "Saka Aditya, S.Hut, MM.",
+        "nik": "1908362",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "internal",
+        "posisi": "Konseptor",
+        "idSurat": 1513,
+        "noSurat": "001\/SE\/SDM.70\/SHS.02\/26\/VIII\/2026",
+        "tanggal": "26\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Spv Human Resources Strategy Bagian Human Resources Strategy & Development pada Divisi Human Resources & General Affair",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 26,
+        "karyawan": "Saka Aditya, S.Hut, MM.",
+        "nik": "1908362",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "internal",
+        "posisi": "Pemeriksa",
+        "idSurat": 1896,
+        "noSurat": "001\/SE\/SDM.90\/SHS.02\/15\/IX\/2026",
+        "tanggal": "15\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP Human Resources Strategy & Development pada Divisi Human Resources & General Affair",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 27,
+        "karyawan": "Selfiana Afrita Tarigan, SE",
+        "nik": "0208030",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 1203,
+        "noSurat": "001\/SKL\/ORG.80\/SHS.01.02\/07\/VIII\/2026",
+        "tanggal": "07\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Spv Risk Management pada Divisi Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 28,
+        "karyawan": "Selfiana Afrita Tarigan, SE",
+        "nik": "0208030",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 1719,
+        "noSurat": "002\/SKL\/ORG.80\/SHS.02.02\/04\/IX\/2026",
+        "tanggal": "04\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Spv Risk Management Bagian Risk Management pada Divisi Governance, Risk & Compliance",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 29,
+        "karyawan": "Selly Rizkia, S.Ikom",
+        "nik": "1804335",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 1610,
+        "noSurat": "Draft (ID #1610)",
+        "tanggal": "18\/08\/2026",
+        "statusSurat": "Batal",
+        "expectedJabatan": "Spv Corporate Communication Bagian Corporate Communication pada Divisi Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 30,
+        "karyawan": "Selly Rizkia, S.Ikom",
+        "nik": "1804335",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 1627,
+        "noSurat": "001\/SKL\/ORG.80\/SHS.01\/31\/VIII\/2026",
+        "tanggal": "31\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP Corporate Communication & Goverment Relation pada Divisi Corporate Secretary",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 31,
+        "karyawan": "Wildan Cakra Zulfikar. A.Md",
+        "nik": "1305238",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Konseptor",
+        "idSurat": 529,
+        "noSurat": "Draft (ID #529)",
+        "tanggal": "02\/07\/2026",
+        "statusSurat": "Batal",
+        "expectedJabatan": "Personal Assistant Director Bagian Corporate Communicatioan pada Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 32,
+        "karyawan": "Yogi Hendaya, SE. MM.",
+        "nik": "0910087",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Penandatangan",
+        "idSurat": 1247,
+        "noSurat": "001\/SKL\/KEU.20\/SHS.02.01\/10\/VIII\/2026",
+        "tanggal": "10\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "VP Finance & Strategy merangkap Koordinator Finance,Strategy,HR,GA,TI & Aset",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 33,
+        "karyawan": "Yogi Hendaya, SE. MM.",
+        "nik": "0910087",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1575,
+        "noSurat": "001\/SKL\/HKP.30\/SHS.01\/28\/VIII\/2026",
+        "tanggal": "28\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "VP Koordinator Bidang Finance, Strategy, HR, GA, Asset & IT, Governance, Risk & Compliance",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 34,
+        "karyawan": "Yunikeu Diana Sari, A.Md",
+        "nik": "0608045",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "internal",
+        "posisi": "Konseptor",
+        "idSurat": 1479,
+        "noSurat": "001\/SKL\/HKP.70\/SHS.01.02\/24\/VIII\/2026",
+        "tanggal": "24\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Spv Legal Litigation Bagian Legal pada Divisi Corporate  Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 35,
+        "karyawan": "Yunikeu Diana Sari, A.Md",
+        "nik": "0608045",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "internal",
+        "posisi": "Konseptor",
+        "idSurat": 2227,
+        "noSurat": "001\/SKL\/HKP.70\/SHS.01.02\/29\/IX\/2026",
+        "tanggal": "29\/09\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Spv Litigation Bagian Legal pada Divisi Corporate Secretary",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    },
+    {
+        "id": 36,
+        "karyawan": "Yuris Satria Herlambang, SH",
+        "nik": "1102148",
+        "fase": "sebelum",
+        "faseLabel": "Sebelum SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1139,
+        "noSurat": "002\/SKL\/ORG.20\/SHS.01\/05\/VIII\/2026",
+        "tanggal": "05\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "Corporate Secretary & Risk Management",
+        "note": "Dokumen sebelum SK 28 Ags 2026 (Nomenklatur Lama)"
+    },
+    {
+        "id": 37,
+        "karyawan": "Yuris Satria Herlambang, SH",
+        "nik": "1102148",
+        "fase": "sesudah",
+        "faseLabel": "Sesudah SK",
+        "tipeSurat": "external",
+        "posisi": "Pemeriksa",
+        "idSurat": 1569,
+        "noSurat": "002\/SKL\/HKP.70\/SHS.01\/28\/VIII\/2026",
+        "tanggal": "28\/08\/2026",
+        "statusSurat": "Selesai",
+        "expectedJabatan": "AVP Legal pada Divisi Corporate Secretary",
+        "note": "Dokumen pasca SK 28 Ags 2026 (Nomenklatur Baru)"
+    }
+];
+
+    const STORAGE_KEY = "SIPADI_UAT_SURAT_KELUAR_ROTASI_V1";
+    let currentTypeFilter = "all";
+    let currentFaseFilter = "all";
+    let searchQuery = "";
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch(e) {
+            return {};
+        }
+    }
+
+    function saveState(state) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function setStatus(id, status) {
+        const state = loadState();
+        if (!state[id]) state[id] = {};
+        if (state[id].status === status) {
+            delete state[id].status;
+        } else {
+            state[id].status = status;
+        }
+        saveState(state);
+        renderTable();
+    }
+
+    function setNotes(id, text) {
+        const state = loadState();
+        if (!state[id]) state[id] = {};
+        state[id].notes = text;
+        saveState(state);
+    }
+
+    function resetAllState() {
+        if (confirm("Apakah Anda yakin ingin mereset seluruh data verifikasi UAT Surat Keluar?")) {
+            localStorage.removeItem(STORAGE_KEY);
+            renderTable();
+        }
+    }
+
+    function filterType(type) {
+        currentTypeFilter = type;
+        document.querySelectorAll(".toolbar .filter-group:first-child button").forEach(b => {
+            if (b.id && b.id.startsWith("btnType")) {
+                b.classList.remove("active");
+            }
+        });
+        if (type === "all") document.getElementById("btnTypeAll").classList.add("active");
+        if (type === "internal") document.getElementById("btnTypeInternal").classList.add("active");
+        if (type === "external") document.getElementById("btnTypeExternal").classList.add("active");
+        renderTable();
+    }
+
+    function filterFase(fase) {
+        currentFaseFilter = fase;
+        document.querySelectorAll(".toolbar .filter-group:first-child button").forEach(b => {
+            if (b.id && b.id.startsWith("btnFase")) {
+                b.classList.remove("active");
+            }
+        });
+        if (fase === "all") document.getElementById("btnFaseAll").classList.add("active");
+        if (fase === "sebelum") document.getElementById("btnFaseSebelum").classList.add("active");
+        if (fase === "sesudah") document.getElementById("btnFaseSesudah").classList.add("active");
+        renderTable();
+    }
+
+    function handleSearch(val) {
+        searchQuery = val.trim().toLowerCase();
+        renderTable();
+    }
+
+    function updateStats() {
+        const state = loadState();
+        let ok = 0;
+        let notOk = 0;
+
+        uatData.forEach(item => {
+            const st = state[item.id]?.status;
+            if (st === "ok") ok++;
+            if (st === "not_ok") notOk++;
+        });
+
+        const total = uatData.length;
+        const pending = total - ok - notOk;
+
+        document.getElementById("totalCount").textContent = total;
+        document.getElementById("okCount").textContent = ok;
+        document.getElementById("notOkCount").textContent = notOk;
+        document.getElementById("pendingCount").textContent = pending;
+    }
+
+    function getPositionBadgeClass(pos) {
+        if (pos.includes("Penandatangan")) return "badge-pos-penandatangan";
+        if (pos.includes("Konseptor")) return "badge-pos-konseptor";
+        return "badge-pos-pemeriksa";
+    }
+
+    function renderTable() {
+        const state = loadState();
+        const tbody = document.getElementById("uatTableBody");
+        tbody.innerHTML = "";
+
+        let visibleIndex = 1;
+
+        uatData.forEach((item) => {
+            const currentStatus = state[item.id]?.status || "pending";
+            const userNotes = state[item.id]?.notes || "";
+
+            // Type Filter
+            if (currentTypeFilter !== "all" && item.tipeSurat !== currentTypeFilter) {
+                return;
+            }
+
+            // Fase Filter
+            if (currentFaseFilter !== "all" && item.fase !== currentFaseFilter) {
+                return;
+            }
+
+            // Search Filter
+            if (searchQuery !== "") {
+                const matchKaryawan = item.karyawan.toLowerCase().includes(searchQuery);
+                const matchNik = item.nik.toLowerCase().includes(searchQuery);
+                const matchJabatan = item.expectedJabatan.toLowerCase().includes(searchQuery);
+                const matchSurat = item.noSurat.toLowerCase().includes(searchQuery);
+                if (!matchKaryawan && !matchNik && !matchJabatan && !matchSurat) {
+                    return;
+                }
+            }
+
+            const tr = document.createElement("tr");
+            if (currentStatus === "ok") tr.className = "row-verified-ok";
+            if (currentStatus === "not_ok") tr.className = "row-verified-not-ok";
+
+            const badgeTypeClass = item.tipeSurat === "internal" ? "badge-internal" : "badge-external";
+            const typeLabel = item.tipeSurat === "internal" ? "Internal" : "Eksternal";
+            const faseBadgeClass = item.fase === "sebelum" ? "badge-periode-sebelum" : "badge-periode-sesudah";
+            const posBadgeClass = getPositionBadgeClass(item.posisi);
+
+            const suratLink = item.idSurat > 0 
+                ? `<a href="/kotakproses/suratkeluar/draft/${item.idSurat}" target="_blank" class="surat-number-link" title="Buka Dokumen di SIPADI">
+                       <i class="fas fa-external-link-alt"></i>
+                       <span>${item.noSurat}</span>
+                   </a>
+                   <div style="font-size: 0.725rem; color: #64748b; margin-top: 2px;">ID Surat: #${item.idSurat}</div>`
+                : `<span style="color: #94a3b8; font-style: italic; font-size: 0.825rem;">${item.noSurat}</span>`;
+
+            tr.innerHTML = `
+                <td style="text-align: center; color: var(--slate-600);">${visibleIndex++}</td>
+                <td>
+                    <div style="font-weight: 700; color: var(--slate-900);">${item.karyawan}</div>
+                    <div style="font-size: 0.75rem; color: var(--slate-600);">NIK: <code>${item.nik}</code></div>
+                </td>
+                <td style="text-align: center;">
+                    <span class="badge ${badgeTypeClass}">${typeLabel}</span>
+                </td>
+                <td>
+                    <span class="badge ${faseBadgeClass}">${item.faseLabel}</span>
+                </td>
+                <td>
+                    <span class="badge ${posBadgeClass}">${item.posisi}</span>
+                </td>
+                <td>
+                    ${suratLink}
+                </td>
+                <td style="font-size: 0.825rem; font-weight: 600; white-space: nowrap;">
+                    ${item.tanggal}
+                </td>
+                <td>
+                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--slate-700);">${item.statusSurat}</span>
+                </td>
+                <td>
+                    <div class="expected-position">${item.expectedJabatan}</div>
+                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
+                        <i class="fas fa-info-circle mr-1"></i> ${item.note}
+                    </div>
+                </td>
+                <td>
+                    <div class="status-btn-group">
+                        <button class="btn-status btn-status-ok ${currentStatus === "ok" ? "active" : ""}" onclick="setStatus(${item.id}, 'ok')">
+                            <i class="fas fa-check"></i> OK
+                        </button>
+                        <button class="btn-status btn-status-not ${currentStatus === "not_ok" ? "active" : ""}" onclick="setStatus(${item.id}, 'not_ok')">
+                            <i class="fas fa-times"></i> Tidak OK
+                        </button>
+                    </div>
+                </td>
+                <td>
+                    <input type="text" class="notes-input" placeholder="Tulis catatan temuan..." value="${userNotes}" onchange="setNotes(${item.id}, this.value)">
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        updateStats();
+    }
+
+    function exportReport() {
+        const state = loadState();
+        const exportPayload = uatData.map(item => ({
+            id: item.id,
+            karyawan: item.karyawan,
+            nik: item.nik,
+            tipe_surat: item.tipeSurat,
+            periode_sk: item.faseLabel,
+            posisi_dokumen: item.posisi,
+            id_surat: item.idSurat,
+            nomor_surat: item.noSurat,
+            tanggal: item.tanggal,
+            status_surat: item.statusSurat,
+            jabatan_ekspektasi: item.expectedJabatan,
+            status_verifikasi: state[item.id]?.status || "pending",
+            catatan: state[item.id]?.notes || ""
+        }));
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportPayload, null, 2));
+        const dlAnchor = document.createElement("a");
+        dlAnchor.setAttribute("href", dataStr);
+        dlAnchor.setAttribute("download", `SIPADI_UAT_SuratKeluar_Rotasi_${new Date().toISOString().slice(0,10)}.json`);
+        document.body.appendChild(dlAnchor);
+        dlAnchor.click();
+        dlAnchor.remove();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        renderTable();
+    });
+</script>
+
+</body>
+</html>

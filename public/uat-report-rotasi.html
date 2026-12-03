@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembar Verifikasi Lengkap UAT Multi-Fase - SIPADI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bumn-blue: #0067AC;
+            --bumn-green: #84C725;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: var(--slate-900);
+            line-height: 1.5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header BUMN Card */
+        .header-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 247, 255, 0.92) 50%, rgba(235, 245, 255, 0.92) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 103, 172, 0.2);
+            border-left: 6px solid var(--bumn-blue);
+            border-radius: 14px;
+            padding: 22px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 103, 172, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title-wrap h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title-wrap h1 i {
+            color: var(--bumn-blue);
+        }
+
+        .header-subtitle {
+            font-size: 0.925rem;
+            color: var(--slate-600);
+            margin-top: 4px;
+        }
+
+        /* Stats Counter Bar */
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-badge {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 10px 18px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            min-width: 110px;
+        }
+
+        .stat-num {
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: block;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 0.725rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--slate-600);
+            margin-top: 4px;
+        }
+
+        .stat-total .stat-num { color: var(--bumn-blue); }
+        .stat-ok .stat-num { color: var(--success); }
+        .stat-not-ok .stat-num { color: var(--danger); }
+        .stat-pending .stat-num { color: var(--warning); }
+
+        /* Actions & Filter Toolbar */
+        .toolbar {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--slate-700);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--bumn-blue);
+            color: #ffffff;
+            border-color: var(--bumn-blue);
+        }
+
+        .search-box {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--slate-200);
+            font-size: 0.85rem;
+            min-width: 220px;
+        }
+
+        .btn-action-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-custom {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-reset {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            color: var(--slate-700);
+        }
+
+        .btn-reset:hover {
+            background: var(--slate-100);
+        }
+
+        .btn-export {
+            background: var(--bumn-blue);
+            color: #ffffff;
+        }
+
+        .btn-export:hover {
+            background: #00528a;
+        }
+
+        /* Main Table Container */
+        .table-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .table-header-bumn {
+            background: var(--bumn-blue);
+            color: #ffffff;
+            padding: 14px 20px;
+            border-bottom: 4px solid var(--bumn-green);
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+        th {
+            background: var(--slate-50);
+            color: var(--slate-700);
+            padding: 12px 14px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--slate-200);
+            border-right: 1px solid var(--slate-200);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--slate-200);
+            border-right: 1px solid var(--slate-200);
+            vertical-align: middle;
+            background: #ffffff;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        tr.row-verified-ok td {
+            background: #f0fdf4 !important;
+        }
+
+        tr.row-verified-not-ok td {
+            background: #fef2f2 !important;
+        }
+
+        /* Pill Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+
+        .badge-definitif {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .badge-plh {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            font-weight: 700;
+        }
+
+        .badge-pjs {
+            background: #fdf4ff;
+            color: #86198f;
+            border: 1px solid #f0abfc;
+            font-weight: 700;
+        }
+
+        .badge-role {
+            background: #f8fafc;
+            color: #475569;
+            border: 1px solid var(--slate-200);
+        }
+
+        .badge-periode-sebelum {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .badge-periode-plh {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            font-weight: 700;
+        }
+
+        .badge-periode-sesudah {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            font-weight: 700;
+        }
+
+        .badge-pos-penandatangan { background: #fdf2f8; color: #9d174d; border: 1px solid #fbcfe8; }
+        .badge-pos-konseptor { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .badge-pos-pemeriksa { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .badge-pos-kepada { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+        .badge-pos-tembusan { background: #faf5ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+
+        /* Verification Action Buttons */
+        .status-btn-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-status {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.775rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-status-ok {
+            background: #ffffff;
+            color: #16a34a;
+            border-color: #bbf7d0;
+        }
+
+        .btn-status-ok:hover, .btn-status-ok.active {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #16a34a;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-status-not {
+            background: #ffffff;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .btn-status-not:hover, .btn-status-not.active {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+        }
+
+        .notes-input {
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--slate-200);
+            font-size: 0.8rem;
+            font-family: inherit;
+            color: var(--slate-900);
+            background: #ffffff;
+            transition: border 0.15s ease;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: var(--bumn-blue);
+            box-shadow: 0 0 0 2px rgba(0, 103, 172, 0.15);
+        }
+
+        .memo-number-link {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            color: var(--bumn-blue);
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .memo-number-link:hover {
+            text-decoration: underline;
+        }
+
+        .expected-position {
+            font-weight: 700;
+            color: var(--slate-900);
+            line-height: 1.35;
+        }
+
+        .expected-position .highlight-plh {
+            color: #b45309;
+            background: #fef3c7;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            border: 1px solid #fde68a;
+        }
+
+        .expected-position .highlight-pjs {
+            color: #86198f;
+            background: #fdf4ff;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            border: 1px solid #f0abfc;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.825rem;
+            color: var(--slate-600);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header Hero -->
+    <div class="header-card">
+        <div class="header-title-wrap">
+            <h1><i class="fas fa-clipboard-check"></i> Lembar Verifikasi Lengkap UAT Multi-Fase — SIPADI</h1>
+            <p class="header-subtitle">Verifikasi Akurasi Jabatan: <strong>Sebelum SK (Juni - Juli)</strong>, <strong>Masa Cuti / Plh. / Pjs.</strong>, dan <strong>Sesudah SK Restrukturisasi (28 Agustus 2026 dst)</strong></p>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-badge stat-total">
+                <span class="stat-num" id="totalCount">0</span>
+                <span class="stat-label">Total UAT Kasus</span>
+            </div>
+            <div class="stat-badge stat-ok">
+                <span class="stat-num" id="okCount">0</span>
+                <span class="stat-label">Sesuai (OK)</span>
+            </div>
+            <div class="stat-badge stat-not-ok">
+                <span class="stat-num" id="notOkCount">0</span>
+                <span class="stat-label">Tidak OK</span>
+            </div>
+            <div class="stat-badge stat-pending">
+                <span class="stat-num" id="pendingCount">0</span>
+                <span class="stat-label">Belum Dicek</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar Filters -->
+    <div class="toolbar">
+        <div class="filter-group">
+            <span style="font-size: 0.825rem; font-weight: 700; color: var(--slate-600); margin-right: 4px;">
+                <i class="fas fa-filter mr-1"></i> Filter Fase:
+            </span>
+            <button class="filter-btn active" onclick="filterFase('all')">Semua Fase</button>
+            <button class="filter-btn" onclick="filterFase('sebelum')">Sebelum SK (Juni-Ags)</button>
+            <button class="filter-btn" onclick="filterFase('plh')">Masa Plh. / Pjs.</button>
+            <button class="filter-btn" onclick="filterFase('sesudah')">Sesudah SK (28 Ags dst)</button>
+            <span style="border-left: 1px solid var(--slate-200); height: 20px; margin: 0 4px;"></span>
+            <input type="text" class="search-box" id="searchInput" placeholder="Cari nama karyawan / jabatan / no memo..." oninput="handleSearch()">
+        </div>
+        <div class="btn-action-group">
+            <button class="btn-custom btn-reset" onclick="resetVerification()">
+                <i class="fas fa-rotate-left"></i> Reset Verifikasi
+            </button>
+            <button class="btn-custom btn-export" onclick="exportReport()">
+                <i class="fas fa-file-export"></i> Ekspor Laporan JSON
+            </button>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="table-card">
+        <div class="table-header-bumn">
+            <span><i class="fas fa-list-check mr-2"></i> Matriks Verifikasi Multi-Fase Transisi Jabatan Karyawan</span>
+            <span style="font-size: 0.825rem; font-weight: 500; opacity: 0.9;">Target Modul: Kotak Proses / Memorandum</span>
+        </div>
+        <div class="table-responsive">
+            <table id="uatTable">
+                <thead>
+                    <tr>
+                        <th style="width: 45px; text-align: center;">No</th>
+                        <th style="width: 190px;">Nama Karyawan & NIK</th>
+                        <th style="width: 130px;">Fase Periode</th>
+                        <th style="width: 120px;">Posisi Dokumen</th>
+                        <th style="width: 260px;">Nomor Memorandum Resmi</th>
+                        <th style="width: 105px;">Tanggal Memo</th>
+                        <th style="width: 95px;">Tipe Penugasan</th>
+                        <th>Nomenklatur Jabatan yang Harus Tampil di Dokumen</th>
+                        <th style="width: 170px; text-align: center;">Status Verifikasi</th>
+                        <th style="width: 220px;">Catatan Penguji</th>
+                    </tr>
+                </thead>
+                <tbody id="uatTableBody">
+                    <!-- Dynamic rendering via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 PT Sang Hyang Seri — Sistem Informasi Pengarsipan Digital (SIPADI).
+    </div>
+</div>
+
+<script>
+    // DATASET LENGKAP MULTI-FASE: SEBELUM SK, MASA PLH/PJS, DAN SESUDAH SK
+    const uatData = [
+        // 1. Yuris Satria Herlambang
+        {
+            id: 1,
+            karyawan: "Yuris Satria Herlambang, SH",
+            nik: "1102148",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Penandatangan",
+            idMemo: 12,
+            noMemo: "016/MM/ORG.20/SHS.01.02.04/02/VI/2026",
+            tanggal: "02/06/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Legal pada Divisi Corporate Secretary & Risk Management",
+            note: "Jabatan Definitif Lama (Divisi Corsec & Risk Management)"
+        },
+        {
+            id: 2,
+            karyawan: "Yuris Satria Herlambang, SH",
+            nik: "1102148",
+            fase: "plh",
+            faseLabel: "Masa Plh.",
+            posisi: "Penandatangan",
+            idMemo: 1120,
+            noMemo: "011/MM/ORG.00.0/SHS.01.02/06/VII/2026",
+            tanggal: "06/07/2026",
+            tipe: "PLH",
+            expectedJabatan: "<span class='highlight-plh'>Plh.</span> Corporate Secretary & Risk Management",
+            note: "Masa Penugasan Plh. Corsec (03 - 13 Juli 2026)"
+        },
+        {
+            id: 3,
+            karyawan: "Yuris Satria Herlambang, SH",
+            nik: "1102148",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 3626,
+            noMemo: "1/MM/HKP.70/SHS.01.02.04/02/IX/2026",
+            tanggal: "02/09/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Legal pada Divisi Corporate Secretary",
+            note: "Jabatan Definitif Baru (Pasca Restrukturisasi SK 28 Ags 2026)"
+        },
+
+        // 2. Fani Dwi Sepnita
+        {
+            id: 4,
+            karyawan: "Fani Dwi Sepnita, S.Psi, S.Pd",
+            nik: "0901075",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Penandatangan",
+            idMemo: 86,
+            noMemo: "078/MM/SDM.100/SHS.02.03.03/04/VI/2026",
+            tanggal: "04/06/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Human Resources Strategy & Development pada Divisi Human Resources & General Affair",
+            note: "Jabatan Asal sebelum menjadi Plh / VP Definitif"
+        },
+        {
+            id: 5,
+            karyawan: "Fani Dwi Sepnita, S.Psi, S.Pd",
+            nik: "0901075",
+            fase: "plh",
+            faseLabel: "Masa Plh.",
+            posisi: "Penandatangan",
+            idMemo: 1437,
+            noMemo: "1/MM/SDM.100/SHS.02.03/14/VII/2026",
+            tanggal: "14/07/2026",
+            tipe: "PLH",
+            expectedJabatan: "<span class='highlight-plh'>Plh.</span> Vice President Human Resources & General Affair",
+            note: "Masa Plh. VP HR & GA saat Bu Nur Aini Cuti (13 Juli - 4 Ags 2026)"
+        },
+        {
+            id: 6,
+            karyawan: "Fani Dwi Sepnita, S.Psi, S.Pd",
+            nik: "0901075",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 3413,
+            noMemo: "1/MM/SDM.20/SHS.02.03.03/28/VIII/2026",
+            tanggal: "28/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Vice President Human Resources & General Affair",
+            note: "Definitif Resmi VP HR & GA per SK 28 Ags 2026"
+        },
+
+        // 3. Nur Aini
+        {
+            id: 7,
+            karyawan: "Nur Aini, SH",
+            nik: "1010106",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK (Fase 1)",
+            posisi: "Penandatangan",
+            idMemo: 2,
+            noMemo: "004/MM/ORG.40.1/SHS.01.02/02/VI/2026",
+            tanggal: "02/06/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Corporate Secretary & Risk Management",
+            note: "Jabatan Fase 1 (s/d 13 Juli 2026)"
+        },
+        {
+            id: 8,
+            karyawan: "Nur Aini, SH",
+            nik: "1010106",
+            fase: "sebelum",
+            faseLabel: "Fase 2 (Pasca Cuti)",
+            posisi: "Penandatangan",
+            idMemo: 2437,
+            noMemo: "4/MM/SDM.100/SHS.02.03/05/VIII/2026",
+            tanggal: "05/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Vice President Human Resources & General Affair",
+            note: "Masuk kembali pasca cuti (05 - 28 Agustus 2026)"
+        },
+        {
+            id: 9,
+            karyawan: "Nur Aini, SH",
+            nik: "1010106",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK (Fase 3)",
+            posisi: "Penandatangan",
+            idMemo: 3383,
+            noMemo: "6/MM/SDM.100/SHS.02.03/28/VIII/2026",
+            tanggal: "28/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Vice President Governance, Risk & Compliance",
+            note: "Rotasi SK 28 Ags 2026 - VP GRC"
+        },
+
+        // 4. Agus Suharjono
+        {
+            id: 10,
+            karyawan: "Agus Suharjono S.E Msi.",
+            nik: "9902021",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK (Fase 1)",
+            posisi: "Penandatangan",
+            idMemo: 6,
+            noMemo: "002/MM/SDM.100/SHS.02.03/02/VI/2026",
+            tanggal: "02/06/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Vice President Human Resources & General Affair",
+            note: "Jabatan Fase 1 (s/d 13 Juli 2026)"
+        },
+        {
+            id: 11,
+            karyawan: "Agus Suharjono S.E Msi.",
+            nik: "9902021",
+            fase: "sebelum",
+            faseLabel: "Fase 2 (Juli - Ags)",
+            posisi: "Penandatangan",
+            idMemo: 1425,
+            noMemo: "2/MM/PDP.40/SHS.01.02/14/VII/2026",
+            tanggal: "14/07/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Corporate Secretary & Risk Management",
+            note: "Menjabat Corsec & Risk Management (14 Juli - 28 Ags 2026)"
+        },
+        {
+            id: 12,
+            karyawan: "Agus Suharjono S.E Msi.",
+            nik: "9902021",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK (Fase 3)",
+            posisi: "Penandatangan",
+            idMemo: 3401,
+            noMemo: "3/MM/HKP.70/SHS.01.02/28/VIII/2026",
+            tanggal: "28/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Corporate Secretary",
+            note: "SK 28 Ags 2026 - Nomenklatur Tunggal Corporate Secretary"
+        },
+
+        // 5. Lusi Yanuke Astarini
+        {
+            id: 13,
+            karyawan: "Lusi Yanuke Astarini, SP, MMA",
+            nik: "1005094",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Penandatangan",
+            idMemo: 16,
+            noMemo: "021/MM/RTK.20/SHS.01.02.01/02/VI/2026",
+            tanggal: "02/06/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Corporate Communication pada Divisi  Corporate Secretary & Risk Management",
+            note: "Jabatan Lama di Divisi Corporate Secretary & Risk Management"
+        },
+        {
+            id: 14,
+            karyawan: "Lusi Yanuke Astarini, SP, MMA",
+            nik: "1005094",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 3386,
+            noMemo: "1/MM/ORG.00.0/SHS.01.02.01/28/VIII/2026",
+            tanggal: "28/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP General Affair & Non - Trade Procurement Pada Divisi Human Resources & General Affair",
+            note: "Rotasi ke Divisi HR & GA per SK 28 Ags 2026"
+        },
+
+        // 6. Selly Rizkia
+        {
+            id: 15,
+            karyawan: "Selly Rizkia, S.Ikom",
+            nik: "1804335",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 3270,
+            noMemo: "1/MM/ORG.00.0/SHS.01.02/26/VIII/2026",
+            tanggal: "26/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Corporate Communication Bagian Corporate Communication pada Divisi Corporate Secretary & Risk Management",
+            note: "Sebelum Promosi (Supervisor Bagian Corpcomm)"
+        },
+        {
+            id: 16,
+            karyawan: "Selly Rizkia, S.Ikom",
+            nik: "1804335",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 3800,
+            noMemo: "1/MM/ORG.80/SHS.01.02.01/01/IX/2026",
+            tanggal: "01/09/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Corporate Communication & Goverment Relation pada Divisi Corporate Secretary",
+            note: "Promosi Jabatan AVP Baru SK 28 Ags 2026"
+        },
+
+        // 7. Saka Aditya
+        {
+            id: 17,
+            karyawan: "Saka Aditya, S.Hut, MM.",
+            nik: "1908362",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 711,
+            noMemo: "002/MM/SDM.90/SHS.02.03.03/29/VI/2026",
+            tanggal: "29/06/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Human Resources Strategy Bagian Human Resources Strategy & Development pada Divisi Human Resources & General Affair",
+            note: "Sebelum Promosi (Supervisor HR Strategy)"
+        },
+        {
+            id: 18,
+            karyawan: "Saka Aditya, S.Hut, MM.",
+            nik: "1908362",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 3695,
+            noMemo: "1/MM/SDM.40.0/SHS.02.03.03/03/IX/2026",
+            tanggal: "03/09/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Human Resources Strategy & Development pada Divisi Human Resources & General Affair",
+            note: "Promosi Jabatan AVP HR Strategy SK 28 Ags 2026"
+        },
+
+        // 8. Isma Rezza Indrata
+        {
+            id: 19,
+            karyawan: "Isma Rezza Indrata, S.E.",
+            nik: "0712052",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Penandatangan",
+            idMemo: 4,
+            noMemo: "026/MM/ORG.80/SHS.02.04/02/VI/2026",
+            tanggal: "02/06/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Vice President Asset & Information Technology",
+            note: "Nomenklatur Tunggal Lama"
+        },
+        {
+            id: 20,
+            karyawan: "Isma Rezza Indrata, S.E.",
+            nik: "0712052",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 3380,
+            noMemo: "2/MM/ORG.80/SHS.02.04/28/VIII/2026",
+            tanggal: "28/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Vice President Asset & Information Technology merangkap Ketua Tim Task Force Penertiban Rumah Dinas Sukamandi",
+            note: "Nomenklatur Baru Merangkap Ketua TF Sukamandi SK 28 Ags 2026"
+        },
+
+        // 9. Ahdina Nouvalia
+        {
+            id: 21,
+            karyawan: "Ahdina Nouvalia,SE",
+            nik: "2604378",
+            fase: "plh",
+            faseLabel: "Masa Pjs.",
+            posisi: "Konseptor",
+            idMemo: 176,
+            noMemo: "141/MM/ORG.00.0/SHS.01.02.02/06/VI/2026",
+            tanggal: "06/06/2026",
+            tipe: "PJS",
+            expectedJabatan: "<span class='highlight-pjs'>Pjs.</span> Supervisor Tanggung Jawab Sosial & Lingkungan bagian TJSL pada Divisi Corporate Secretary & Risk Management",
+            note: "Masa Penugasan Pjs. Supervisor TJSL Lama"
+        },
+        {
+            id: 22,
+            karyawan: "Ahdina Nouvalia,SE",
+            nik: "2604378",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3685,
+            noMemo: "4/MM/ORG.00.0/SHS.01.02/03/IX/2026",
+            tanggal: "03/09/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Tanggung Jawab Sosial & Lingkungan Bagian Tanggung Jawab Sosial & Lingkungan pada Divisi Corporate Secretary",
+            note: "Definitif Supervisor TJSL SK 28 Ags 2026"
+        },
+
+        // 10. Sartono
+        {
+            id: 23,
+            karyawan: "Sartono",
+            nik: "0608037",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Pemeriksa",
+            idMemo: 232,
+            noMemo: "001/MM/KEU.90/SHS.02.04/09/VI/2026",
+            tanggal: "09/06/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Assistant Vice President Business Process Improvement pada Divisi Asset & Information Technology",
+            note: "Divisi Asal (Asset & IT)"
+        },
+        {
+            id: 24,
+            karyawan: "Sartono",
+            nik: "0608037",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 4352,
+            noMemo: "1/MM/KEU.90/SHS.02.02.02/16/IX/2026",
+            tanggal: "16/09/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Governance & Business Process Improvement pada Divisi Governance, Risk & Compliance",
+            note: "Pindah Divisi Baru GRC SK 28 Ags 2026"
+        },
+
+        // 11. Musyain Syafii
+        {
+            id: 25,
+            karyawan: "Musyain Syafii, S.T.",
+            nik: "1304186",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Pemeriksa",
+            idMemo: 1362,
+            noMemo: "4/MM/SDM.100/SHS.01.02/10/VII/2026",
+            tanggal: "10/07/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP General Affair & Non - Trade Procurement Pada Divisi Human Resources & General Affair",
+            note: "Jabatan Asal Divisi HR & GA"
+        },
+        {
+            id: 26,
+            karyawan: "Musyain Syafii, S.T.",
+            nik: "1304186",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 3391,
+            noMemo: "1/MM/SDM.100/SHS.02.03.01/28/VIII/2026",
+            tanggal: "28/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Wakil Tim Task Force Penertiban Rumah Dinas Sukamandi",
+            note: "Penugasan Khusus SK 28 Ags 2026"
+        },
+
+        // 12. Ajeng Wulan Lestari
+        {
+            id: 27,
+            karyawan: "Ajeng Wulan Lestari, A.Md",
+            nik: "1012145",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Penandatangan",
+            idMemo: 1246,
+            noMemo: "1/MM/RTK.60/SHS.03.03.08/07/VII/2026",
+            tanggal: "07/07/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP General Affair & Security pada Divisi Seed Production",
+            note: "Nomenklatur Tunggal Lama (Divisi Seed Production)"
+        },
+        {
+            id: 28,
+            karyawan: "Ajeng Wulan Lestari, A.Md",
+            nik: "1012145",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Penandatangan",
+            idMemo: 3372,
+            noMemo: "2/MM/RTK.20/SHS.03.03.08/28/VIII/2026",
+            tanggal: "28/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP General Affair & Security merangkap Anggota Tim Task Force Penertiban Rumah Dinas Sukamandi",
+            note: "Nomenklatur Baru Merangkap SK 28 Ags 2026"
+        },
+
+        // 13. Rika Abriana Dewi
+        {
+            id: 29,
+            karyawan: "Rika Abriana Dewi, S.Ak",
+            nik: "1705297",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 1269,
+            noMemo: "001/MM/HKP.70/SHS.01.02/08/VII/2026",
+            tanggal: "08/07/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Compliance Bagian Legal pada Divisi Corporate Secretary & Risk Management",
+            note: "Divisi Lama (Corsec & Risk Management)"
+        },
+        {
+            id: 30,
+            karyawan: "Rika Abriana Dewi, S.Ak",
+            nik: "1705297",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3696,
+            noMemo: "3/MM/SDM.00.0/SHS.02.02/03/IX/2026",
+            tanggal: "03/09/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Compliance Bagian Compliance pada Divisi Governance, Risk & Compliance",
+            note: "Divisi Baru GRC SK 28 Ags 2026"
+        },
+
+        // 14. Mei Setiadi
+        {
+            id: 31,
+            karyawan: "Mei Setiadi, S.E.",
+            nik: "1304209",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 2926,
+            noMemo: "3/MM/KEU.90/SHS.02.04/18/VIII/2026",
+            tanggal: "18/08/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Bussines Process Improvement Bagian Bussines Process Improvement pada Divisi Asset & Information Technology",
+            note: "Divisi Lama (Asset & IT)"
+        },
+        {
+            id: 32,
+            karyawan: "Mei Setiadi, S.E.",
+            nik: "1304209",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 4171,
+            noMemo: "1/MM/KEU.90/SHS.02.02/15/IX/2026",
+            tanggal: "15/09/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Governance & Business Process Improvement Bagian Governance & Business Process Improvement ada Divisi Governance, Risk & Compliance",
+            note: "Divisi Baru GRC SK 28 Ags 2026"
+        },
+
+        {
+            id: 33,
+            karyawan: "Linda Yostiana, A.Md",
+            nik: "1012126",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 3343,
+            noMemo: "5\/MM\/ORG.00.0\/SHS.01.02\/27\/VIII\/2026",
+            tanggal: "27\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Assistant Vice President Tanggung Jawab Sosial & Lingkungan pada Divisi Corporate Secretary & Risk Management",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 34,
+            karyawan: "Linda Yostiana, A.Md",
+            nik: "1012126",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Pemeriksa",
+            idMemo: 3685,
+            noMemo: "4\/MM\/ORG.00.0\/SHS.01.02\/03\/IX\/2026",
+            tanggal: "03\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Tanggung Jawab Sosial & Lingkungan pada Divisi Corporate Secretary",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 35,
+            karyawan: "Selfiana Afrita Tarigan, SE",
+            nik: "0208030",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 3364,
+            noMemo: "3\/MM\/ORG.80\/SHS.01.02\/27\/VIII\/2026",
+            tanggal: "27\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Risk Management pada Divisi Corporate Secretary & Risk Management",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 36,
+            karyawan: "Selfiana Afrita Tarigan, SE",
+            nik: "0208030",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3429,
+            noMemo: "2\/MM\/SDM.50.6\/SHS.01.02\/28\/VIII\/2026",
+            tanggal: "28\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Risk Management Bagian Risk Management pada Divisi Governance, Risk & Compliance",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 37,
+            karyawan: "Lukman Fahmi, S.P.",
+            nik: "1908363",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 3051,
+            noMemo: "3\/MM\/KEU.90\/SHS.01.02\/19\/VIII\/2026",
+            tanggal: "19\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Personal Assistant Director Bagian Corporate Communicatioan pada Corporate Secretary & Risk Management",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 38,
+            karyawan: "Lukman Fahmi, S.P.",
+            nik: "1908363",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3602,
+            noMemo: "2\/MM\/KEU.90\/SHS.01.02\/02\/IX\/2026",
+            tanggal: "02\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Personal Assistant Director Bagian Corporate Communication & Government Relation pada Divisi Corporate Secretary",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 39,
+            karyawan: "Fitri Yunita Lestiowati, A.Md",
+            nik: "0712060",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 3487,
+            noMemo: "7\/MM\/ORG.40.1\/SHS.01.02\/06\/VIII\/2026",
+            tanggal: "06\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Personal Assistant Secretary Bagian Corporate Communicatioan pada Corporate Secretary & Risk Management",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 40,
+            karyawan: "Fitri Yunita Lestiowati, A.Md",
+            nik: "0712060",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3480,
+            noMemo: "1\/MM\/RTK.20\/SHS.01.02.01\/31\/VIII\/2026",
+            tanggal: "31\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Personal Assistant Secretary Bagian Corporate Communication & Government Relation pada Divisi Corporate Secretary",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 41,
+            karyawan: "Kusniadi, A.Md",
+            nik: "1704261",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3608,
+            noMemo: "5\/MM\/KEU.80.1\/SHS.01.02\/02\/IX\/2026",
+            tanggal: "02\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Staff Corporate Communication Bagian Corporate Communication pada Divisi Corporate Secretary",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 42,
+            karyawan: "Irmawati Damanik",
+            nik: "1610257",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 5257,
+            noMemo: "3\/MM\/SDM.50.1\/SHS.01.02\/05\/X\/2026",
+            tanggal: "05\/10\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Corporate Adminitration Bagian Corporate Communication & Government Relation pada Divisi Corporate Secretary",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 43,
+            karyawan: "Arinita Utami, S.H.",
+            nik: "1908361",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 3239,
+            noMemo: "2\/MM\/HKP.70\/SHS.01.02\/26\/VIII\/2026",
+            tanggal: "26\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Bussines Law Bagian Legal pada Divisi Corporate Secretary  & Risk Management",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 44,
+            karyawan: "Arinita Utami, S.H.",
+            nik: "1908361",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3484,
+            noMemo: "2\/MM\/HKP.70\/SHS.01.02\/31\/VIII\/2026",
+            tanggal: "31\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Bussines Law Bagian Legal pada Divisi Corporate Secretary",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 45,
+            karyawan: "Yunikeu Diana Sari, A.Md",
+            nik: "0608045",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 3365,
+            noMemo: "2\/MM\/HKP.70\/SHS.01.02\/27\/VIII\/2026",
+            tanggal: "27\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Legal Litigation Bagian Legal pada Divisi Corporate  Secretary & Risk Management",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 46,
+            karyawan: "Yunikeu Diana Sari, A.Md",
+            nik: "0608045",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3401,
+            noMemo: "3\/MM\/HKP.70\/SHS.01.02\/28\/VIII\/2026",
+            tanggal: "28\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Litigation Bagian Legal pada Divisi Corporate Secretary",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 47,
+            karyawan: "Rangga Granadia, S.E.",
+            nik: "0809062",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Penandatangan",
+            idMemo: 2676,
+            noMemo: "1\/MM\/KEU.90\/SHS.03.04.02\/11\/VIII\/2026",
+            tanggal: "11\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Asistant Vice President Credit Controller pada Divisi National Operation",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 48,
+            karyawan: "Rangga Granadia, S.E.",
+            nik: "0809062",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Pemeriksa",
+            idMemo: 5054,
+            noMemo: "4\/MM\/KEU.90\/SHS.02.01\/30\/IX\/2026",
+            tanggal: "30\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Credit Controller pada Divisi Finance & Strategy",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 49,
+            karyawan: "Hendro Agung, SE",
+            nik: "0904084",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 2676,
+            noMemo: "1\/MM\/KEU.90\/SHS.03.04.02\/11\/VIII\/2026",
+            tanggal: "11\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Credit Controller Bagian Credit Controller pada Divisi National Operation",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 50,
+            karyawan: "Hendro Agung, SE",
+            nik: "0904084",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 5054,
+            noMemo: "4\/MM\/KEU.90\/SHS.02.01\/30\/IX\/2026",
+            tanggal: "30\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv Credit Controller Bagian Credit Controller pada Divisi Finance & Strategy",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 51,
+            karyawan: "Andi Hidayatulloh, SP",
+            nik: "1204176",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3792,
+            noMemo: "1\/MM\/KEU.90\/SHS.03.03.08\/07\/IX\/2026",
+            tanggal: "07\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv General Affair & Security Bagian General Affair & Security pada Divisi Seed Production merangkap Anggota Tim Task Force Penertiban Rumah Dinas Sukamandi",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 52,
+            karyawan: "Wildan Cakra Zulfikar. A.Md",
+            nik: "1305238",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Konseptor",
+            idMemo: 3073,
+            noMemo: "1\/MM\/PDP.40\/SHS.01.02\/20\/VIII\/2026",
+            tanggal: "20\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Personal Assistant Director Bagian Corporate Communicatioan pada Corporate Secretary & Risk Management",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 53,
+            karyawan: "Wildan Cakra Zulfikar. A.Md",
+            nik: "1305238",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3816,
+            noMemo: "1\/MM\/PDP.40\/SHS.01.02.01\/07\/IX\/2026",
+            tanggal: "07\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Personal Assistant Directory Bagian Corporate Communication & Government Relation pada Divisi Corporate Secretary",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 54,
+            karyawan: "Anna Maria Siti Affiah, S.E.",
+            nik: "1304190",
+            fase: "sebelum",
+            faseLabel: "Sebelum SK",
+            posisi: "Pemeriksa",
+            idMemo: 3364,
+            noMemo: "3\/MM\/ORG.80\/SHS.01.02\/27\/VIII\/2026",
+            tanggal: "27\/08\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Risk Management pada Divisi Corporate Secretary & Risk Management",
+            note: "Posisi Sebelum SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 55,
+            karyawan: "Anna Maria Siti Affiah, S.E.",
+            nik: "1304190",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Pemeriksa",
+            idMemo: 3684,
+            noMemo: "2\/MM\/ORG.80\/SHS.02.02\/03\/IX\/2026",
+            tanggal: "03\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "AVP Risk Management pada Divisi Governance, Risk & Compliance",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        },
+
+        {
+            id: 56,
+            karyawan: "Faisal Akbar A, S.P",
+            nik: "1804349",
+            fase: "sesudah",
+            faseLabel: "Sesudah SK",
+            posisi: "Konseptor",
+            idMemo: 3916,
+            noMemo: "1\/MM\/RTK.10.1\/SHS.03.03.06\/09\/IX\/2026",
+            tanggal: "09\/09\/2026",
+            tipe: "DEFINITIF",
+            expectedJabatan: "Spv ISO Bagian ISO & Quality Control pada Divisi Seed Production",
+            note: "Posisi Baru SK Direksi 28 Ags 2026"
+        }
+    ];
+
+    const STORAGE_KEY = 'sipadi_uat_report_multifase_v3';
+    let currentFaseFilter = 'all';
+    let searchQuery = '';
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch(e) {
+            return {};
+        }
+    }
+
+    function saveState(state) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateStats();
+    }
+
+    function setStatus(id, status) {
+        const state = loadState();
+        if (!state[id]) state[id] = {};
+        
+        if (state[id].status === status) {
+            delete state[id].status;
+        } else {
+            state[id].status = status;
+        }
+        
+        saveState(state);
+        renderTable();
+    }
+
+    function setNotes(id, text) {
+        const state = loadState();
+        if (!state[id]) state[id] = {};
+        state[id].notes = text;
+        saveState(state);
+    }
+
+    function resetVerification() {
+        if (confirm("Apakah Anda yakin ingin mereset seluruh hasil verifikasi UAT?")) {
+            localStorage.removeItem(STORAGE_KEY);
+            renderTable();
+            updateStats();
+        }
+    }
+
+    function filterFase(fase) {
+        currentFaseFilter = fase;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        if (event && event.target) {
+            event.target.classList.add('active');
+        }
+        renderTable();
+    }
+
+    function handleSearch() {
+        searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+        renderTable();
+    }
+
+    function updateStats() {
+        const state = loadState();
+        let ok = 0;
+        let notOk = 0;
+        
+        uatData.forEach(item => {
+            const s = state[item.id]?.status;
+            if (s === 'ok') ok++;
+            else if (s === 'not_ok') notOk++;
+        });
+
+        const total = uatData.length;
+        const pending = total - (ok + notOk);
+
+        document.getElementById('totalCount').textContent = total;
+        document.getElementById('okCount').textContent = ok;
+        document.getElementById('notOkCount').textContent = notOk;
+        document.getElementById('pendingCount').textContent = pending;
+    }
+
+    function getPositionBadgeClass(pos) {
+        if (pos.includes('Penandatangan')) return 'badge-pos-penandatangan';
+        if (pos.includes('Konseptor')) return 'badge-pos-konseptor';
+        if (pos.includes('Pemeriksa')) return 'badge-pos-pemeriksa';
+        if (pos.includes('Kepada')) return 'badge-pos-kepada';
+        return 'badge-pos-tembusan';
+    }
+
+    function getFaseBadgeClass(fase) {
+        if (fase === 'sebelum') return 'badge-periode-sebelum';
+        if (fase === 'plh') return 'badge-periode-plh';
+        return 'badge-periode-sesudah';
+    }
+
+    function renderTable() {
+        const state = loadState();
+        const tbody = document.getElementById('uatTableBody');
+        tbody.innerHTML = '';
+
+        uatData.forEach((item, index) => {
+            const currentStatus = state[item.id]?.status || 'pending';
+            const userNotes = state[item.id]?.notes || '';
+
+            // Fase Filter
+            if (currentFaseFilter !== 'all') {
+                if (currentFaseFilter === 'sebelum' && !item.fase.includes('sebelum')) return;
+                if (currentFaseFilter === 'plh' && item.fase !== 'plh') return;
+                if (currentFaseFilter === 'sesudah' && item.fase !== 'sesudah') return;
+            }
+
+            // Search query filter
+            if (searchQuery !== '') {
+                const matchKaryawan = item.karyawan.toLowerCase().includes(searchQuery);
+                const matchJabatan = item.expectedJabatan.toLowerCase().includes(searchQuery);
+                const matchMemo = item.noMemo.toLowerCase().includes(searchQuery);
+                const matchFase = item.faseLabel.toLowerCase().includes(searchQuery);
+                if (!matchKaryawan && !matchJabatan && !matchMemo && !matchFase) {
+                    return;
+                }
+            }
+
+            const tr = document.createElement('tr');
+            if (currentStatus === 'ok') tr.className = 'row-verified-ok';
+            if (currentStatus === 'not_ok') tr.className = 'row-verified-not-ok';
+
+            const badgeTypeClass = item.tipe === 'PLH' ? 'badge-plh' : (item.tipe === 'PJS' ? 'badge-pjs' : 'badge-definitif');
+            const posBadgeClass = getPositionBadgeClass(item.posisi);
+            const faseBadgeClass = getFaseBadgeClass(item.fase);
+
+            const memoLink = item.idMemo > 0 
+                ? `<a href="/memorandum/status/${item.idMemo}" target="_blank" class="memo-number-link" title="Buka Dokumen di SIPADI">
+                       <i class="fas fa-external-link-alt"></i>
+                       <span>${item.noMemo}</span>
+                   </a>
+                   <div style="font-size: 0.725rem; color: #64748b; margin-top: 2px;">ID Memo: #${item.idMemo}</div>`
+                : `<span style="color: #94a3b8; font-style: italic; font-size: 0.825rem;">${item.noMemo}</span>`;
+
+            tr.innerHTML = `
+                <td style="text-align: center; color: var(--slate-600);">${index + 1}</td>
+                <td>
+                    <div style="font-weight: 700; color: var(--slate-900);">${item.karyawan}</div>
+                    <div style="font-size: 0.75rem; color: var(--slate-600);">NIK: <code>${item.nik}</code></div>
+                </td>
+                <td>
+                    <span class="badge ${faseBadgeClass}">${item.faseLabel}</span>
+                </td>
+                <td>
+                    <span class="badge ${posBadgeClass}">${item.posisi}</span>
+                </td>
+                <td>
+                    ${memoLink}
+                </td>
+                <td style="font-size: 0.825rem; font-weight: 600; white-space: nowrap;">
+                    ${item.tanggal}
+                </td>
+                <td>
+                    <span class="badge ${badgeTypeClass}">${item.tipe}</span>
+                </td>
+                <td>
+                    <div class="expected-position">${item.expectedJabatan}</div>
+                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
+                        <i class="fas fa-info-circle mr-1"></i> ${item.note}
+                    </div>
+                </td>
+                <td>
+                    <div class="status-btn-group">
+                        <button class="btn-status btn-status-ok ${currentStatus === 'ok' ? 'active' : ''}" onclick="setStatus(${item.id}, 'ok')">
+                            <i class="fas fa-check"></i> OK
+                        </button>
+                        <button class="btn-status btn-status-not ${currentStatus === 'not_ok' ? 'active' : ''}" onclick="setStatus(${item.id}, 'not_ok')">
+                            <i class="fas fa-times"></i> Tidak OK
+                        </button>
+                    </div>
+                </td>
+                <td>
+                    <input type="text" class="notes-input" placeholder="Tulis catatan temuan..." value="${userNotes}" onchange="setNotes(${item.id}, this.value)">
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        updateStats();
+    }
+
+    function exportReport() {
+        const state = loadState();
+        const exportPayload = uatData.map(item => ({
+            id: item.id,
+            karyawan: item.karyawan,
+            nik: item.nik,
+            fase: item.faseLabel,
+            posisi: item.posisi,
+            id_memo: item.idMemo,
+            nomor_memo: item.noMemo,
+            tanggal: item.tanggal,
+            tipe: item.tipe,
+            jabatan_ekspektasi: item.expectedJabatan.replace(/<[^>]*>?/gm, ''),
+            status_verifikasi: state[item.id]?.status || 'pending',
+            catatan: state[item.id]?.notes || ''
+        }));
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportPayload, null, 2));
+        const dlAnchor = document.createElement('a');
+        dlAnchor.setAttribute("href", dataStr);
+        dlAnchor.setAttribute("download", `SIPADI_UAT_MultiFase_Rotasi_${new Date().toISOString().slice(0,10)}.json`);
+        document.body.appendChild(dlAnchor);
+        dlAnchor.click();
+        dlAnchor.remove();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderTable();
+    });
+</script>
+
+</body>
+</html>

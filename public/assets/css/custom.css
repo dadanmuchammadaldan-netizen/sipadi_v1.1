@@ -1,0 +1,12 @@
+.bg-gradient {
+    background: linear-gradient(180deg, #1b9aaa 0%, #006494 100%);
+}
+
+.sidebar .nav-link {
+    border-radius: 8px;
+    padding: 10px 15px;
+}
+
+.sidebar .nav-link.active {
+    background: rgba(255, 255, 255, 0.2);
+}

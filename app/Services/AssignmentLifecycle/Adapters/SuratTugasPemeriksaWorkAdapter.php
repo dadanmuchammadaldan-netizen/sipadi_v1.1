@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Services\AssignmentLifecycle\Adapters;
+
+use App\Models\JabatanAssignment;
+use App\Models\SuratTugasPemeriksa;
+use App\Services\AssignmentLifecycle\WorkAdapter;
+use App\Services\AssignmentLifecycle\WorkReference;
+
+class SuratTugasPemeriksaWorkAdapter implements WorkAdapter
+{
+    public function discover(int $sourceAssignmentId): iterable
+    {
+        return SuratTugasPemeriksa::query()
+            ->where('assignment_id', $sourceAssignmentId)
+            ->where('status_pemeriksa', 'pending')
+            ->whereNull('tanggal_keputusan')
+            ->whereHas('suratTugas', fn ($query) => $query->whereIn('status_surat', ['draft', 'revisi', 'menunggu_persetujuan', 'menunggu_ttd']))
+            ->get(['id', 'status_pemeriksa'])
+            ->map(fn (SuratTugasPemeriksa $row): WorkReference => new WorkReference(
+                'surat_tugas', 'pemeriksa', $row->id, 'pemeriksa', $sourceAssignmentId,
+                true, ['status' => $row->status_pemeriksa]
+            ));
+    }
+
+    public function transfer(WorkReference $work, int $targetAssignmentId): void
+    {
+        $target = JabatanAssignment::query()->find($targetAssignmentId);
+        if (! $target) {
+            return;
+        }
+
+        SuratTugasPemeriksa::query()->whereKey($work->workId)->update([
+            'assignment_id' => $targetAssignmentId,
+            'karyawan_id' => $target->karyawan_id,
+        ]);
+    }
+}

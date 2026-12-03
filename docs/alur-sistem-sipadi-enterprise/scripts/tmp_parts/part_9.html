@@ -1,0 +1,456 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        @page {
+            size: A4 portrait;
+            margin: 16mm 14mm 16mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Segoe UI', Arial, sans-serif;
+                font-size: 8pt;
+                color: #64748b;
+            }
+        }
+        @page :first {
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.55;
+            font-size: 9.5pt;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ---------------- CANVA COVER (PAGE 1) ---------------- */
+        .canva-cover-page {
+            page-break-after: always;
+            width: 100%;
+            height: 297mm;
+            box-sizing: border-box;
+            position: relative;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .cover-top-blue {
+            height: 64%;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 40%, #075985 85%, #0c4a6e 100%);
+            position: relative;
+            padding: 40px 48px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .bg-circle-1 {
+            position: absolute;
+            width: 480px;
+            height: 480px;
+            right: -120px;
+            top: -120px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none;
+        }
+
+        .bg-circle-2 {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            right: 40px;
+            bottom: -80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(56,189,248,0) 70%);
+            pointer-events: none;
+        }
+
+        .cover-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .logo-capsule {
+            display: inline-flex;
+            align-items: center;
+            background: #ffffff;
+            padding: 8px 18px;
+            border-radius: 30px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+            gap: 12px;
+        }
+
+        .logo-img-danantara { height: 26px; width: auto; object-fit: contain; }
+        .logo-divider { width: 1.5px; height: 20px; background-color: #cbd5e1; }
+        .logo-img-shs { height: 24px; width: auto; object-fit: contain; }
+
+        .cover-edition {
+            font-size: 8.5pt;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #e0f2fe;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        .cover-hero-content {
+            z-index: 2;
+            margin-bottom: 24px;
+        }
+
+        .cover-badge-top {
+            font-size: 9pt;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            color: #bae6fd;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .cover-sipadi-title {
+            font-size: 54pt;
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: -1.5px;
+            color: #ffffff;
+            margin: 0 0 10px 0;
+        }
+
+        .sipadi-dot { color: #84cc16; }
+
+        .cover-sipadi-sub {
+            font-size: 15pt;
+            font-weight: 600;
+            color: #f0fdf4;
+            margin-bottom: 16px;
+            letter-spacing: 0.2px;
+        }
+
+        .cover-sipadi-desc {
+            font-size: 9.5pt;
+            color: #e0f2fe;
+            line-height: 1.5;
+            max-width: 520px;
+        }
+
+        .cover-stripe-green {
+            height: 8px;
+            background: linear-gradient(90deg, #84cc16 0%, #22c55e 50%, #10b981 100%);
+            width: 100%;
+        }
+
+        .cover-bottom-white {
+            height: 36%;
+            background: #ffffff;
+            padding: 28px 48px 32px 48px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cakupan-title-wrap {
+            border-bottom: 2px solid #0284c7;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+            display: inline-block;
+            align-self: flex-start;
+        }
+
+        .cakupan-title {
+            font-size: 9pt;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #0369a1;
+            text-transform: uppercase;
+        }
+
+        .cakupan-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .cakupan-card {
+            border-top: 2px solid #0284c7;
+            padding-top: 8px;
+        }
+
+        .cakupan-card-num {
+            font-size: 10pt;
+            font-weight: 800;
+            color: #0284c7;
+            margin-bottom: 2px;
+        }
+
+        .cakupan-card-title {
+            font-size: 9pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .cakupan-card-desc {
+            font-size: 7.5pt;
+            color: #64748b;
+            line-height: 1.35;
+        }
+
+        .cover-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 12px;
+            margin-top: 10px;
+        }
+
+        .footer-team { font-size: 8pt; color: #64748b; font-weight: 500; }
+        .footer-shs { font-size: 8pt; color: #0f172a; font-weight: 700; letter-spacing: 0.3px; }
+
+        /* ---------------- PROPOSAL TABLE OF CONTENTS (PAGE 2) ---------------- */
+        .toc-page-container {
+            page-break-after: always;
+            box-sizing: border-box;
+        }
+
+        .toc-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        .toc-main-heading { font-size: 14pt; font-weight: 800; color: #0f172a; letter-spacing: 1px; }
+        .toc-col-label { font-size: 8pt; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .toc-list { display: flex; flex-direction: column; }
+        .toc-item { display: flex; align-items: baseline; margin-bottom: 1px; }
+        .toc-item.toc-bab { margin-top: 4px; margin-bottom: 1px; font-weight: 700; font-size: 8pt; color: #0369a1; }
+        .toc-item.toc-sub { font-size: 7.5pt; color: #334155; padding-left: 10px; }
+        .toc-item.toc-appendix { margin-top: 5px; margin-bottom: 1px; font-weight: 700; font-size: 8pt; color: #0f766e; }
+        .toc-dots { flex: 1; border-bottom: 1px dotted #94a3b8; margin: 0 5px; position: relative; top: -3px; }
+        .toc-page { font-weight: 700; color: #0f172a; text-align: right; min-width: 18px; }
+
+        /* ---------------- CONTENT STYLING ---------------- */
+        .chapter-break {
+            page-break-before: always;
+        }
+
+        h1.chapter-title {
+            color: #0369a1;
+            font-size: 15pt;
+            font-weight: 800;
+            border-bottom: 2px solid #0284c7;
+            padding-bottom: 6px;
+            margin-top: 0;
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            color: #0f172a;
+            font-size: 13.5pt;
+            font-weight: 700;
+            border-bottom: 1.5px solid #0284c7;
+            padding-bottom: 5px;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        h3 {
+            color: #0369a1;
+            font-size: 10.5pt;
+            font-weight: 600;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+
+        p {
+            margin-top: 0;
+            margin-bottom: 8px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-top: 2px;
+            margin-bottom: 8px;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 3px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 14px 0;
+        }
+
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px 0;
+            font-size: 8.5pt;
+        }
+
+        .doc-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 6px 10px;
+            border: 1px solid #1e293b;
+            text-align: left;
+        }
+
+        .doc-table td {
+            padding: 5px 10px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+        }
+
+        .doc-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .callout {
+            border-left: 4px solid #0284c7;
+            background-color: #f0f9ff;
+            padding: 8px 12px;
+            margin: 10px 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 8.5pt;
+        }
+
+        .callout-tip {
+            border-left-color: #10b981;
+            background-color: #f0fdf4;
+        }
+
+        .callout-important {
+            border-left-color: #f59e0b;
+            background-color: #fffbeb;
+        }
+
+        .inline-code {
+            font-family: Consolas, 'Courier New', monospace;
+            background-color: #f1f5f9;
+            color: #0369a1;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 8.5pt;
+        }
+
+        .code-container {
+            margin: 10px 0 14px 0;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            page-break-inside: avoid;
+        }
+
+        .code-header {
+            background-color: #1e293b;
+            color: #94a3b8;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 4px 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .code-block {
+            margin: 0;
+            padding: 10px 14px;
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 8pt;
+            line-height: 1.45;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* ---------------- DIAGRAM CARD UI (A4 PROPORTIONAL) ---------------- */
+        .diagram-card {
+            border: 1.5px solid #0284c7;
+            border-radius: 6px;
+            margin: 12px 0 16px 0;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            page-break-inside: avoid;
+            overflow: hidden;
+        }
+
+        .diagram-card-header {
+            background: linear-gradient(90deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-bottom: 1.5px solid #0284c7;
+            padding: 6px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .diagram-card-title {
+            font-size: 8.5pt;
+            font-weight: 700;
+            color: #0369a1;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .diagram-card-badge {
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 7pt;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .diagram-card-body {
+            padding: 12px 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+        }
+
+        .diagram-card-body svg {
+            display: block;
+            margin: 0 auto;
+            max-width: 95% !important;
+            max-height: 420px !important;
+            height: auto !important;
+            width: auto !important;
+        }
+    </style></head><body><h1 class="chapter-title">PENUTUP: Komitmen Tata Kelola Digital & Integritas Dokumen PT Sang Hyang Seri</h1>
+
+<p>Implementasi platform enterprise <strong>SIPADI</strong> (<em>Sistem Informasi Pengarsipan Digital</em>) di lingkungan <strong>PT Sang Hyang Seri</strong> menandai transformasi fundamental dalam manajemen tata kelola persuratan korporat dari sistem manual berbasis kertas menjadi ekosistem elektronik terpadu yang modern, cepat, akuntabel, dan berintegritas tinggi.</p>
+
+<h3>Tiga Pilar Strategis Keunggulan SIPADI:</h3>
+<ol><li><strong>Kepastian Hukum & Otorisasi Sah Tanpa Batas Ruang</strong>:</li></ol>
+   Penerapan Tanda Tangan Elektronik (TTE) berbasis QR Code Kriptografis SHA-256 menjamin bahwa setiap naskah resmi—baik Surat Keluar eksternal, Memorandum internal, maupun Surat Perintah Tugas—memiliki kekuatan hukum penuh, terhindar dari pemalsuan fisik, serta dapat diverifikasi seketika oleh auditor maupun mitra eksternal (Kementerian BUMN dan instansi pemerintah).
+<ol><li><strong>Kedaulatan & Keamanan Arsip Korporasi (<em>Immutability</em>)</strong>:</li></ol>
+   Melalui prinsip <em>Single Source of Truth</em> (SSOT) dan arsitektur data <em>read-only</em> bagi dokumen yang telah terbit sah (<em>SELESAI</em>), seluruh riwayat korespondensi bisnis korporasi terkunci secara permanen. Modifikasi langsung terhadap data masa lalu dicegah secara sistemik, menjamin kesiapan audit (<em>audit readiness</em>) kapan pun diperlukan.
+<ol><li><strong>Efisiensi Rantai Birokrasi & Kolaborasi Multi-Peran</strong>:</li></ol>
+   Sistem multi-assignment mengakomodasi dinamika struktur kepemimpinan secara luwes (pejabat definitif, Plh, dan Plt) tanpa menimbulkan hambatan administrasi saat pimpinan penugasan luar atau cuti. Notifikasi kotak proses dan integrasi disposisi hierarkis memastikan setiap instruksi pimpinan dapat dieksekusi oleh unit pelaksana secara tepat waktu.
+
+<p>Dokumentasi arsitektur ini disusun sebagai pedoman baku operasional, pengembangan berkesinambungan, dan acuan teknis bagi seluruh insan PT Sang Hyang Seri demi mewujudkan tata kelola perusahaan yang bersih, transparan, dan berdaya saing tinggi.</p>
+
+<hr/>
+
+</body></html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Verifikasi 12 Sampel Dokumen Surat Masuk - SIPADI</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            padding: 24px;
+        }
+        .header-title-box {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+        .demo-card {
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .demo-card-header {
+            background-color: #0067ac;
+            color: #fff;
+            padding: 14px 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .table-custom th {
+            background-color: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 14px;
+        }
+        .table-custom td {
+            font-size: 12.5px;
+            vertical-align: middle;
+            border-bottom: 1px solid #edf2f7;
+            padding: 12px 14px;
+        }
+        .badge-jabatan-baru {
+            background-color: #ecfdf5;
+            color: #047857;
+            font-weight: 600;
+            padding: 5px 9px;
+            border-radius: 5px;
+            border: 1px solid #a7f3d0;
+            display: inline-block;
+            font-size: 12px;
+        }
+        .badge-jabatan-eksternal {
+            background-color: #f0f9ff;
+            color: #0369a1;
+            font-weight: 600;
+            padding: 5px 9px;
+            border-radius: 5px;
+            border: 1px solid #bae6fd;
+            display: inline-block;
+            font-size: 12px;
+        }
+        .text-line-through {
+            text-decoration: line-through;
+            color: #94a3b8;
+            font-size: 11.5px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .doc-badge {
+            font-size: 11px;
+            padding: 3px 7px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .badge-internal {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge-external {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .timeline-step {
+            position: relative;
+            padding-left: 28px;
+            margin-bottom: 16px;
+        }
+        .timeline-step::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 6px;
+            bottom: -16px;
+            width: 2px;
+            background: #cbd5e1;
+        }
+        .timeline-step:last-child::before {
+            display: none;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0067ac;
+            border: 3px solid #bae6fd;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <!-- Header Title Box -->
+    <div class="header-title-box d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="font-weight-bold mb-1 text-primary">
+                <i class="fas fa-clipboard-check mr-2"></i>Demo Verifikasi 12 Sampel Dokumen Surat Masuk
+            </h4>
+            <p class="text-muted mb-0">
+                Pondasi Data Penerima (Kolom Kepada) Menggunakan Jabatan/Unit Kerja + Riwayat Disposisi Terintegrasi
+            </p>
+        </div>
+        <div>
+            <span class="badge badge-success px-3 py-2 font-weight-normal" style="font-size: 13px;">
+                <i class="fas fa-check-double mr-1"></i> 12/12 Terverifikasi
+            </span>
+        </div>
+    </div>
+
+    <!-- Alert Penjelasan -->
+    <div class="alert alert-info border-0 shadow-sm mb-4">
+        <h6 class="font-weight-bold mb-1"><i class="fas fa-info-circle mr-1"></i> Penjelasan Penyesuaian Kolom "Kepada"</h6>
+        <p class="mb-0 small">
+            Berdasarkan pondasi tata naskah kedinasan SIPADI, kolom <strong>Kepada (Tujuan Dokumen)</strong> tidak boleh menampilkan nama pribadi karyawan, melainkan <strong>Jabatan / Role Penugasan Kedinasan</strong> (misal: <code>VP National Operation</code>, <code>Branch Manager Operation</code>, <code>Direktur Utama</code>). Nama pelaksana tetap tersimpan rapi pada metadata audit.
+        </p>
+    </div>
+
+    <!-- Tabel 12 Sampel Dokumen Lengkap -->
+    <div class="demo-card">
+        <div class="demo-card-header">
+            <span><i class="fas fa-table mr-2"></i>12 Dokumen Sampel Validasi Surat Masuk</span>
+            <span class="badge badge-light text-dark font-weight-normal">Data Asli Database SIPADI</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-custom table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;" class="text-center">No</th>
+                        <th style="width: 110px;">ID &amp; Jenis</th>
+                        <th>Nomor Dokumen &amp; Agenda</th>
+                        <th>Tanggal</th>
+                        <th>Dari (Pengirim)</th>
+                        <th>Kepada (Sebelumnya ❌)</th>
+                        <th>Kepada (Sesuai Pondasi ✅)</th>
+                        <th>Status Disposisi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Item 1 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">1</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3050</span><br>
+                            <span class="doc-badge badge-internal">Internal</span>
+                        </td>
+                        <td>
+                            <strong>004/SKL/PRO.10/SHS.03.04.06/13/X/2026</strong>
+                            <div class="text-muted small">Agenda: 3025/SHS.03.04.06/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan Pembayaran CBKS 4.599 Kg</div>
+                        </td>
+                        <td>13/10/2026</td>
+                        <td>Branch Manager Operation Sumatera Selatan</td>
+                        <td><span class="text-line-through">Ema Kusumahwati, S.P.</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> VP National Operation</span></td>
+                        <td><span class="badge badge-success">Ada (1 Disposisi, 3 Alur)</span></td>
+                    </tr>
+
+                    <!-- Item 2 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">2</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3048</span><br>
+                            <span class="doc-badge badge-external">Eksternal</span>
+                        </td>
+                        <td>
+                            <strong>S-10/DKS.BP.C/10/2026</strong>
+                            <div class="text-muted small">Agenda: 3023/SHS.02/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan Penyampaian Laporan Keuangan TW III 2026</div>
+                        </td>
+                        <td>13/10/2026</td>
+                        <td>Badan Penganturan BUMN RI</td>
+                        <td><span class="text-line-through">Adhi Cahyono Nugroho</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> Plt. Direktur Keuangan &amp; SDM</span></td>
+                        <td><span class="badge badge-success">Ada (1 Disposisi, 1 Alur)</span></td>
+                    </tr>
+
+                    <!-- Item 3 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">3</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3046</span><br>
+                            <span class="doc-badge badge-internal">Internal</span>
+                        </td>
+                        <td>
+                            <strong>002/SKL/PDP.30/RJ.01.05.01/13/X/2026</strong>
+                            <div class="text-muted small">Agenda: 3021/RJ.01.05.01/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan Benih Padi Pemenuhan Kab. Banyuwangi</div>
+                        </td>
+                        <td>13/10/2026</td>
+                        <td>Unit Head Production Banyuwangi</td>
+                        <td><span class="text-line-through">Aunur Rifaq, SE</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> Branch Manager Operation Jatim &amp; Papua</span></td>
+                        <td><span class="badge badge-success">Ada (1 Disposisi, 1 Alur)</span></td>
+                    </tr>
+
+                    <!-- Item 4 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">4</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3044</span><br>
+                            <span class="doc-badge badge-external">Eksternal</span>
+                        </td>
+                        <td>
+                            <strong>05.008/RIZE/IX/2026</strong>
+                            <div class="text-muted small">Agenda: 3019/SHS.01/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan Audiensi</div>
+                        </td>
+                        <td>02/10/2026</td>
+                        <td>PT Rize Farm Indonesia</td>
+                        <td><span class="text-line-through">Adhi Cahyono Nugroho</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> Direktur Utama</span></td>
+                        <td><span class="badge badge-success">Ada (1 Disposisi, 1 Alur)</span></td>
+                    </tr>
+
+                    <!-- Item 5 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">5</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3043</span><br>
+                            <span class="doc-badge badge-external">Eksternal</span>
+                        </td>
+                        <td>
+                            <strong>241/KU/GPPI/IX/2026</strong>
+                            <div class="text-muted small">Agenda: 3018/SHS.01/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Partisipasi Kegiatan "Planters Golf Open Tournament 2026"</div>
+                        </td>
+                        <td>29/09/2026</td>
+                        <td>Gabungan Perusahaan Perkebunan Indonesia</td>
+                        <td><span class="text-line-through">Adhi Cahyono Nugroho</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> Direktur Utama</span></td>
+                        <td><span class="badge badge-success">Ada (1 Disposisi, 1 Alur)</span></td>
+                    </tr>
+
+                    <!-- Item 6 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">6</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3042</span><br>
+                            <span class="doc-badge badge-internal">Internal</span>
+                        </td>
+                        <td>
+                            <strong>001/SKL/KEU.90/SHS.03.04.10/13/X/2026</strong>
+                            <div class="text-muted small">Agenda: 3017/SHS.03.04.10/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan Penggantian Biaya Pembelian Kacamata Karyawan</div>
+                        </td>
+                        <td>13/10/2026</td>
+                        <td>Branch Manager Operation Jabar &amp; Banten</td>
+                        <td><span class="text-line-through">Ema Kusumahwati, S.P.</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> VP National Operation</span></td>
+                        <td><span class="badge badge-success">Ada (1 Disposisi, 2 Alur)</span></td>
+                    </tr>
+
+                    <!-- Item 7 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">7</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3039</span><br>
+                            <span class="doc-badge badge-external">Eksternal</span>
+                        </td>
+                        <td>
+                            <strong>08/BUMN-MUDA/09/2026</strong>
+                            <div class="text-muted small">Agenda: 3014/SHS.01/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Undangan Partisipasi Relawan Bakti BUMN (RECHARGE 2026)</div>
+                        </td>
+                        <td>12/10/2026</td>
+                        <td>BUMN Muda BULOG</td>
+                        <td><span class="text-line-through">Adhi Cahyono Nugroho</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> Direktur Utama</span></td>
+                        <td><span class="badge badge-success">Ada (1 Disposisi, 1 Alur)</span></td>
+                    </tr>
+
+                    <!-- Item 8 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">8</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3055</span><br>
+                            <span class="doc-badge badge-internal">Internal</span>
+                        </td>
+                        <td>
+                            <strong>001/SKL/RTK.20/SHS.02.04/13/X/2026</strong>
+                            <div class="text-muted small">Agenda: 3030/SHS.02.04/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Review Kerjasama Pengadaan Jasa Internet</div>
+                        </td>
+                        <td>13/10/2026</td>
+                        <td>VP Asset &amp; Information Technology</td>
+                        <td>PT. Mega Akses Persada (Fiberstar)</td>
+                        <td><span class="badge-jabatan-eksternal"><i class="fas fa-building mr-1"></i> PT. Mega Akses Persada (Fiberstar)</span></td>
+                        <td><span class="badge badge-secondary">Belum Ada Disposisi</span></td>
+                    </tr>
+
+                    <!-- Item 9 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">9</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3054</span><br>
+                            <span class="doc-badge badge-internal">Internal</span>
+                        </td>
+                        <td>
+                            <strong>004/SKL/PDP.30/SHS.03.04.12/13/X/2026</strong>
+                            <div class="text-muted small">Agenda: 3029/SHS.03.04.12/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan Customer Branch Jawa Timur &amp; Papua</div>
+                        </td>
+                        <td>13/10/2026</td>
+                        <td>Branch Manager Operation Jatim &amp; Papua</td>
+                        <td><span class="text-line-through">Ema Kusumahwati, S.P.</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> VP National Operation</span></td>
+                        <td><span class="badge badge-secondary">Belum Ada Disposisi</span></td>
+                    </tr>
+
+                    <!-- Item 10 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">10</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3053</span><br>
+                            <span class="doc-badge badge-internal">Internal</span>
+                        </td>
+                        <td>
+                            <strong>003/SKL/PDP.30/SHS.03.04.12/13/X/2026</strong>
+                            <div class="text-muted small">Agenda: 3028/SHS.03.04.12/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan kebutuhan Situbagendit BP BO Jatim dan Papua</div>
+                        </td>
+                        <td>13/10/2026</td>
+                        <td>Branch Manager Operation Jatim &amp; Papua</td>
+                        <td><span class="text-line-through">Ema Kusumahwati, S.P.</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> VP National Operation</span></td>
+                        <td><span class="badge badge-secondary">Belum Ada Disposisi</span></td>
+                    </tr>
+
+                    <!-- Item 11 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">11</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#3052</span><br>
+                            <span class="doc-badge badge-internal">Internal</span>
+                        </td>
+                        <td>
+                            <strong>002/SKL/PRO.10/SHS.03.04.12/13/X/2026</strong>
+                            <div class="text-muted small">Agenda: 3027/SHS.03.04.12/13/X/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan izin pengadaan CBKS BO Jatim &amp; Papua</div>
+                        </td>
+                        <td>13/10/2026</td>
+                        <td>Branch Manager Operation Jatim &amp; Papua</td>
+                        <td><span class="text-line-through">Ema Kusumahwati, S.P.</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> VP National Operation</span></td>
+                        <td><span class="badge badge-secondary">Belum Ada Disposisi</span></td>
+                    </tr>
+
+                    <!-- Item 12 -->
+                    <tr>
+                        <td class="text-center font-weight-bold">12</td>
+                        <td>
+                            <span class="badge badge-secondary mb-1">#1062</span><br>
+                            <span class="doc-badge badge-external">Eksternal</span>
+                        </td>
+                        <td>
+                            <strong>07/MM/PRO.10/SA/21/VII/2026</strong>
+                            <div class="text-muted small">Agenda: 1037/SHS.01/22/VII/2026</div>
+                            <div class="small text-secondary font-italic">Permohonan ijin perjalanan dinas BRMP Tanaman Sayuran Lembang</div>
+                        </td>
+                        <td>21/07/2026</td>
+                        <td>Staf Ahli Direktur Utama</td>
+                        <td><span class="text-line-through">Adhi Cahyono Nugroho</span></td>
+                        <td><span class="badge-jabatan-baru"><i class="fas fa-briefcase mr-1"></i> Direktur Utama</span></td>
+                        <td><span class="badge badge-success">Ada (3 Disposisi, 4 Alur)</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Demo Modal Riwayat Disposisi -->
+    <div class="demo-card">
+        <div class="demo-card-header">
+            <span><i class="fas fa-history mr-2"></i>Contoh Riwayat Disposisi Kronologis (Surat Masuk #3050)</span>
+            <span class="badge badge-info">Service: DisposisiHistoryService</span>
+        </div>
+        <div class="card-body p-4">
+            <div class="timeline-step">
+                <div class="timeline-dot"></div>
+                <div class="font-weight-bold text-primary">1. Disposisi Dibuat oleh: VP National Operation</div>
+                <div class="text-muted small">Tanggal: 13 Oktober 2026 14:10</div>
+                <div class="p-2 mt-2 bg-light rounded border small">
+                    <strong>Catatan / Instruksi:</strong> Mohon diproses dan ditindaklanjuti sesuai prosedur pengadaan &amp; pembayaran.
+                </div>
+            </div>
+            <div class="timeline-step">
+                <div class="timeline-dot" style="background: #10b981; border-color: #d1fae5;"></div>
+                <div class="font-weight-bold text-success">2. Diteruskan Kepada: AVP Finance &amp; Accounting</div>
+                <div class="text-muted small">Status: <span class="badge badge-success">Sudah Dibaca</span> • 13 Oktober 2026 14:25</div>
+            </div>
+            <div class="timeline-step">
+                <div class="timeline-dot" style="background: #10b981; border-color: #d1fae5;"></div>
+                <div class="font-weight-bold text-success">3. Diteruskan Kepada: Spv Account Payable</div>
+                <div class="text-muted small">Status: <span class="badge badge-success">Sudah Ditindaklanjuti</span> • 13 Oktober 2026 15:00</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

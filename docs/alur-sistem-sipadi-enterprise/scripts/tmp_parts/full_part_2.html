@@ -1,0 +1,351 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        @page {
+            size: A4 portrait;
+            margin: 18mm 14mm 18mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Segoe UI', Arial, sans-serif;
+                font-size: 8pt;
+                color: #64748b;
+            }
+        }
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.55;
+            color: #1e293b;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 1. EXECUTIVE COVER PAGE (PAGE 1) */
+        .executive-cover {
+            height: 940px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            page-break-after: always;
+            padding: 30px 24px 24px 24px;
+            box-sizing: border-box;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .cover-top {
+            border-bottom: 3px solid #0f172a;
+            padding-bottom: 18px;
+        }
+        .cover-company {
+            font-size: 16pt;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .cover-unit {
+            font-size: 9.5pt;
+            font-weight: 600;
+            color: #0369a1;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .cover-center {
+            margin: auto 0;
+            text-align: center;
+            padding: 30px 10px;
+        }
+        .cover-badge {
+            display: inline-block;
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 8.5pt;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 5px 18px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+        .cover-main-title {
+            font-size: 19pt;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.35;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+        .cover-subtitle {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #475569;
+            line-height: 1.55;
+            max-width: 620px;
+            margin: 0 auto;
+        }
+        .cover-bottom {
+            border-top: 1.5px solid #cbd5e1;
+            padding-top: 16px;
+        }
+        .cover-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            font-size: 8.5pt;
+        }
+        .cover-meta-item {
+            color: #334155;
+        }
+        .cover-meta-item strong {
+            color: #0f172a;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* 2. PROPOSAL / SKRIPSI MODERN TABLE OF CONTENTS (PAGE 2) */
+        .toc-page-container {
+            page-break-after: always;
+            padding-top: 6px;
+        }
+        .toc-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2.5px solid #0f172a;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
+        .toc-main-heading {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .toc-col-label {
+            font-size: 8.5pt;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .toc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .toc-item {
+            display: flex;
+            align-items: baseline;
+            width: 100%;
+            line-height: 1.35;
+        }
+        .toc-item.toc-bab {
+            font-size: 8.8pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 6px;
+            padding-bottom: 1px;
+        }
+        .toc-item.toc-bab .toc-title {
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+        .toc-item.toc-bab .toc-page {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .toc-item.toc-sub {
+            font-size: 8.2pt;
+            font-weight: 500;
+            color: #334155;
+            padding-left: 18px;
+        }
+        .toc-item.toc-sub .toc-title {
+            color: #334155;
+        }
+        .toc-title {
+            flex-shrink: 0;
+            max-width: 82%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .toc-dots {
+            flex-grow: 1;
+            border-bottom: 1.2px dotted #94a3b8;
+            margin: 0 8px;
+            height: 1px;
+            position: relative;
+            top: -3px;
+        }
+        .toc-page {
+            flex-shrink: 0;
+            text-align: right;
+            min-width: 22px;
+            font-variant-numeric: tabular-nums;
+            font-size: 8.2pt;
+            color: #475569;
+        }
+
+        /* 3. HEADINGS & CONTENT */
+        h1 { display: none; }
+        h2 {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #0f172a;
+            border-bottom: 2px solid #0284c7;
+            padding-bottom: 4px;
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #0369a1;
+            margin-top: 16px;
+            margin-bottom: 6px;
+        }
+        p {
+            margin: 6px 0;
+            text-align: justify;
+        }
+        ul, ol {
+            margin: 6px 0 10px 22px;
+            padding: 0;
+        }
+        li { margin-bottom: 4px; }
+        hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 18px 0;
+        }
+
+        /* TABLES */
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 16px 0;
+            font-size: 8.5pt;
+        }
+        .doc-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+            text-align: left;
+            padding: 7px 10px;
+            border: 1px solid #0f172a;
+        }
+        .doc-table td {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+        }
+        .doc-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        /* CALLOUTS */
+        .callout {
+            border-left: 4px solid #0284c7;
+            background-color: #f0f9ff;
+            padding: 10px 14px;
+            margin: 12px 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 9pt;
+        }
+        .callout-note {
+            border-left-color: #0284c7;
+            background-color: #f0f9ff;
+        }
+        .callout-tip {
+            border-left-color: #059669;
+            background-color: #f0fdf4;
+        }
+
+        /* 4. BALANCED ENTERPRISE CARD WRAPPER - PROPORTIONAL & NO OVERFLOW */
+        .diagram-card {
+            margin: 16px auto;
+            max-width: 96%;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+            page-break-inside: avoid;
+            overflow: hidden;
+        }
+        .diagram-card-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .diagram-card-title {
+            font-size: 9pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .diagram-card-badge {
+            font-size: 7.5pt;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .diagram-card-body {
+            padding: 14px 16px;
+            background: #ffffff;
+            text-align: center;
+        }
+        .diagram-card-body svg {
+            max-width: 90% !important;
+            max-height: 600px !important;
+            height: auto !important;
+            display: block;
+            margin: 0 auto;
+        }
+        .chapter-break {
+            page-break-before: always;
+        }
+    </style></head><body><h2>BAB 2: Arsitektur Transisi Era: 100% Assignment Tanpa Merusak Data Historis</h2>
+<h3>2.1 Tiga Era Karakteristik Dokumen SIPADI</h3>
+Untuk memastikan sistem tidak mengalami inkonsistensi saat membaca dokumen yang dibuat pada tahun-tahun berbeda, SIPADI membagi karakteristik dokumen menjadi 3 era:
+<ol><li><strong>Era 1: Dokumen Legacy (Awal Sistem s.d. Awal 2026)</strong></li></ol>
+<ul><li>Dicatat langsung berbasis `karyawan_id` dan `jabatan_id` polos.</li><li>Tidak memiliki kolom `assignment_id` pada tabel transaksi.</li><li>Menggunakan tabel legacy: `tb_penerima_surat_keluar`, `tb_tembusan_suratkeluar`, kolom `pemeriksa_id`, dan `penandatangan_id`.</li></ul>
+<ol><li><strong>Era 2: Dokumen Transisi (Pertengahan 2026)</strong></li></ol>
+<ul><li>Mulai diperkenalkan `assignment_id`, namun sistem masih melakukan <em>dual-write</em> parsial ke tabel lama dan tabel baru.</li></ul>
+<ol><li><strong>Era 3: Dokumen Modern (Standar Masa Depan SIPADI)</strong></li></ol>
+<ul><li>100% berbasis <strong>Jabatan Assignment</strong>.</li><li>Aktor dokumen dicatat lengkap dalam `tb_document_actors` (Creator, Reviewer, Signer).</li><li>Seluruh tujuan dan tembusan tersimpan rapi dalam `tb_document_recipients` beserta snapshot label jabatan resmi saat terbit.</li><li>Kotak masuk menggunakan `tb_document_inbox`.</li></ul>
+<hr/>
+<h3>2.2 Strict Write Path (Gerbang Tunggal Penyimpanan Data Baru)</h3>
+<strong>Prinsip Mutlak</strong>: Mulai era modern, <strong>TIDAK ADA LAGI ALUR SIMPAN GANDA</strong>. Seluruh transaksi baru yang dibuat wajib melalui jalur <em>Assignment-First</em>:
+<ul><li>Konseptor wajib berstatus `JabatanAssignment::STATUS_AKTIF`.</li><li>Rantai pemeriksa dan penandatangan disimpan ke `tb_document_actors`.</li><li>Penerima dan tembusan disimpan ke `tb_document_recipients` dengan nomor sequence terurut rapi.</li><li>Kolom legacy (`surat_keluar_penerima`, `tembusan_suratkeluar`) disinkronkan hanya sebagai replika sekunder otomatis oleh producer controller tanpa mengandalkan input manual dari pengguna.</li></ul>
+<hr/>
+<h3>2.3 Fallback Read Path (Mekanisme Tampil & Cetak Data Historis)</h3>
+Sistem <strong>tidak akan bingung</strong> dalam membaca dokumen karena menerapkan pola <strong>Single Reader with Fallback Adapter</strong>:
+<ol><li><strong>Langkah 1 (Cek Canonical Baru)</strong>: Sistem memeriksa apakah dokumen memiliki data di `tb_document_actors` / `tb_document_recipients`.</li></ol>
+<ul><li><em>Jika ADA</em>: Sistem merender 100% data modern. Tidak melihat tabel lama.</li></ul>
+<ol><li><strong>Langkah 2 (Graceful Fallback ke Data Legacy)</strong>: Jika data canonical baru tidak ditemukan (karena dokumen diterbitkan pada era lama):</li></ol>
+<ul><li>Sistem beralih secara pasif (<em>read-only</em>) membaca `tb_penerima_surat_keluar`, `tb_tembusan_suratkeluar`, atau teks multiline lampau.</li><li>Data historis tetap utuh dan sempurna ditampilkan di layar web maupun cetakan PDF tanpa merusak struktur database.</li></ul>
+<hr/>
+<h3>2.4 Kebijakan Data: Zero Database Alteration</h3>
+Seluruh perbaikan, penyesuaian alur, dan transisi era dilakukan pada lapisan logika aplikasi (Application Layer Services & Adapters), <strong>tanpa pernah mengubah struktur tabel (<em>ALTER TABLE</em>), tanpa migration destruktif, dan tanpa menghapus data lampau</strong>.
+<hr/>
+<h3>2.5 Diagram Resolusi Data (New vs Legacy Fallback)</h3>
+<div class="diagram-card">
+                <div class="diagram-card-header">
+                    <div class="diagram-card-title">DIAGRAM 2: RESOLUSI DATA DOKUMEN (DUAL-ENGINE READ ADAPTER)</div>
+                    <div class="diagram-card-badge">ARSITEKTUR SIPADI</div>
+                </div>
+                <div class="diagram-card-body">
+                    <svg id="svg_02_resolusi_data_era_dokumen" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width: 1057.87109375px;" viewBox="-8 -8 1057.87109375 969.546875" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#svg_02_resolusi_data_era_dokumen{font-family:Segoe UI,Arial,sans-serif;font-size:13px;fill:#333;}#svg_02_resolusi_data_era_dokumen .error-icon{fill:hsl(30, 40%, 100%);}#svg_02_resolusi_data_era_dokumen .error-text{fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);}#svg_02_resolusi_data_era_dokumen .edge-thickness-normal{stroke-width:2px;}#svg_02_resolusi_data_era_dokumen .edge-thickness-thick{stroke-width:3.5px;}#svg_02_resolusi_data_era_dokumen .edge-pattern-solid{stroke-dasharray:0;}#svg_02_resolusi_data_era_dokumen .edge-pattern-dashed{stroke-dasharray:3;}#svg_02_resolusi_data_era_dokumen .edge-pattern-dotted{stroke-dasharray:2;}#svg_02_resolusi_data_era_dokumen .marker{fill:#334155;stroke:#334155;}#svg_02_resolusi_data_era_dokumen .marker.cross{stroke:#334155;}#svg_02_resolusi_data_era_dokumen svg{font-family:Segoe UI,Arial,sans-serif;font-size:13px;}#svg_02_resolusi_data_era_dokumen .label{font-family:Segoe UI,Arial,sans-serif;color:#333;}#svg_02_resolusi_data_era_dokumen .cluster-label text{fill:rgb(0, 0, 0);}#svg_02_resolusi_data_era_dokumen .cluster-label span,#svg_02_resolusi_data_era_dokumen p{color:rgb(0, 0, 0);}#svg_02_resolusi_data_era_dokumen .label text,#svg_02_resolusi_data_era_dokumen span,#svg_02_resolusi_data_era_dokumen p{fill:#333;color:#333;}#svg_02_resolusi_data_era_dokumen .node rect,#svg_02_resolusi_data_era_dokumen .node circle,#svg_02_resolusi_data_era_dokumen .node ellipse,#svg_02_resolusi_data_era_dokumen .node polygon,#svg_02_resolusi_data_era_dokumen .node path{fill:#f8fafc;stroke:#64748b;stroke-width:1px;}#svg_02_resolusi_data_era_dokumen .flowchart-label text{text-anchor:middle;}#svg_02_resolusi_data_era_dokumen .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#svg_02_resolusi_data_era_dokumen .node .label{text-align:center;}#svg_02_resolusi_data_era_dokumen .node.clickable{cursor:pointer;}#svg_02_resolusi_data_era_dokumen .arrowheadPath{fill:#0b0b0b;}#svg_02_resolusi_data_era_dokumen .edgePath .path{stroke:#334155;stroke-width:2.0px;}#svg_02_resolusi_data_era_dokumen .flowchart-link{stroke:#334155;fill:none;}#svg_02_resolusi_data_era_dokumen .edgeLabel{background-color:hsl(90, 40%, 98.0392156863%);text-align:center;}#svg_02_resolusi_data_era_dokumen .edgeLabel rect{opacity:0.5;background-color:hsl(90, 40%, 98.0392156863%);fill:hsl(90, 40%, 98.0392156863%);}#svg_02_resolusi_data_era_dokumen .labelBkg{background-color:rgba(250.0000000001, 252, 248.0000000001, 0.5);}#svg_02_resolusi_data_era_dokumen .cluster rect{fill:hsl(30, 40%, 100%);stroke:hsl(30, 0%, 90%);stroke-width:1px;}#svg_02_resolusi_data_era_dokumen .cluster text{fill:rgb(0, 0, 0);}#svg_02_resolusi_data_era_dokumen .cluster span,#svg_02_resolusi_data_era_dokumen p{color:rgb(0, 0, 0);}#svg_02_resolusi_data_era_dokumen div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Segoe UI,Arial,sans-serif;font-size:12px;background:hsl(30, 40%, 100%);border:1px solid hsl(30, 0%, 90%);border-radius:2px;pointer-events:none;z-index:100;}#svg_02_resolusi_data_era_dokumen .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#svg_02_resolusi_data_era_dokumen :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}#svg_02_resolusi_data_era_dokumen .headerNode&gt;*{fill:rgb(15, 23, 42)!important;stroke:rgb(30, 41, 59)!important;stroke-width:2px!important;color:rgb(255, 255, 255)!important;font-weight:700!important;}#svg_02_resolusi_data_era_dokumen .headerNode span{fill:rgb(15, 23, 42)!important;stroke:rgb(30, 41, 59)!important;stroke-width:2px!important;color:rgb(255, 255, 255)!important;font-weight:700!important;}#svg_02_resolusi_data_era_dokumen .headerNode tspan{fill:rgb(255, 255, 255)!important;}#svg_02_resolusi_data_era_dokumen .gateNode&gt;*{fill:rgb(254, 243, 199)!important;stroke:rgb(217, 119, 6)!important;stroke-width:2px!important;color:rgb(120, 53, 15)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .gateNode span{fill:rgb(254, 243, 199)!important;stroke:rgb(217, 119, 6)!important;stroke-width:2px!important;color:rgb(120, 53, 15)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .gateNode tspan{fill:rgb(120, 53, 15)!important;}#svg_02_resolusi_data_era_dokumen .actionNode&gt;*{fill:rgb(240, 249, 255)!important;stroke:rgb(2, 132, 199)!important;stroke-width:1.5px!important;color:rgb(12, 74, 110)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .actionNode span{fill:rgb(240, 249, 255)!important;stroke:rgb(2, 132, 199)!important;stroke-width:1.5px!important;color:rgb(12, 74, 110)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .actionNode tspan{fill:rgb(12, 74, 110)!important;}#svg_02_resolusi_data_era_dokumen .successNode&gt;*{fill:rgb(240, 253, 244)!important;stroke:rgb(5, 150, 105)!important;stroke-width:1.5px!important;color:rgb(6, 95, 70)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .successNode span{fill:rgb(240, 253, 244)!important;stroke:rgb(5, 150, 105)!important;stroke-width:1.5px!important;color:rgb(6, 95, 70)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .successNode tspan{fill:rgb(6, 95, 70)!important;}#svg_02_resolusi_data_era_dokumen .warningNode&gt;*{fill:rgb(255, 251, 235)!important;stroke:rgb(180, 83, 9)!important;stroke-width:1.5px!important;color:rgb(146, 64, 14)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .warningNode span{fill:rgb(255, 251, 235)!important;stroke:rgb(180, 83, 9)!important;stroke-width:1.5px!important;color:rgb(146, 64, 14)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .warningNode tspan{fill:rgb(146, 64, 14)!important;}#svg_02_resolusi_data_era_dokumen .dangerNode&gt;*{fill:rgb(254, 242, 242)!important;stroke:rgb(220, 38, 38)!important;stroke-width:1.5px!important;color:rgb(153, 27, 27)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .dangerNode span{fill:rgb(254, 242, 242)!important;stroke:rgb(220, 38, 38)!important;stroke-width:1.5px!important;color:rgb(153, 27, 27)!important;font-weight:600!important;}#svg_02_resolusi_data_era_dokumen .dangerNode tspan{fill:rgb(153, 27, 27)!important;}#svg_02_resolusi_data_era_dokumen .finishNode&gt;*{fill:rgb(30, 58, 138)!important;stroke:rgb(30, 64, 175)!important;stroke-width:2px!important;color:rgb(255, 255, 255)!important;font-weight:700!important;}#svg_02_resolusi_data_era_dokumen .finishNode span{fill:rgb(30, 58, 138)!important;stroke:rgb(30, 64, 175)!important;stroke-width:2px!important;color:rgb(255, 255, 255)!important;font-weight:700!important;}#svg_02_resolusi_data_era_dokumen .finishNode tspan{fill:rgb(255, 255, 255)!important;}</style><g><marker id="svg_02_resolusi_data_era_dokumen_flowchart-pointEnd" class="marker flowchart" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="svg_02_resolusi_data_era_dokumen_flowchart-pointStart" class="marker flowchart" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="svg_02_resolusi_data_era_dokumen_flowchart-circleEnd" class="marker flowchart" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="svg_02_resolusi_data_era_dokumen_flowchart-circleStart" class="marker flowchart" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="svg_02_resolusi_data_era_dokumen_flowchart-crossEnd" class="marker cross flowchart" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="svg_02_resolusi_data_era_dokumen_flowchart-crossStart" class="marker cross flowchart" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"><g class="cluster default flowchart-label" id="Step3"><rect style="" rx="0" ry="0" x="122.14453125" y="819.546875" width="695.287109375" height="134"></rect><g class="cluster-label" transform="translate(366.7412109375, 819.546875)"><foreignObject width="206.09375" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">📄 3. OUTPUT RESMI TANPA ERROR</span></div></foreignObject></g></g><g class="cluster default flowchart-label" id="Step2"><rect style="" rx="0" ry="0" x="0" y="381.234375" width="1041.87109375" height="403.3125"></rect><g class="cluster-label" transform="translate(393.935546875, 381.234375)"><foreignObject width="254" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">⚖️ 2. DUAL-ENGINE ADAPTER RESOLUTION</span></div></foreignObject></g></g><g class="cluster default flowchart-label" id="Step1"><rect style="" rx="0" ry="0" x="129.4609375" y="0" width="680.654296875" height="329.234375"></rect><g class="cluster-label" transform="translate(361.5380859375, 0)"><foreignObject width="216.5" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">📥 1. PERMINTAAN BUKA DOKUMEN</span></div></foreignObject></g></g></g><g class="edgePaths"><path d="M474.788,66.5L474.788,69.417C474.788,72.333,474.788,78.167,474.847,83.2C474.906,88.234,475.023,92.468,475.082,94.585L475.141,96.702" id="L-Req-CheckEngine-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Req LE-CheckEngine" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path><path d="M474.788,869.047L474.788,871.964C474.788,874.88,474.788,880.714,474.788,885.664C474.788,890.614,474.788,894.68,474.788,896.714L474.788,898.747" id="L-UnifiedPayload-OutputFinal-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-UnifiedPayload LE-OutputFinal" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path><path d="M369.671,257.07L344.612,269.098C319.554,281.125,269.437,305.18,244.379,321.54C219.32,337.901,219.32,346.568,219.32,355.234C219.32,363.901,219.32,372.568,219.32,391.71C219.32,410.853,219.32,440.472,219.32,455.281L219.32,470.091" id="L-CheckEngine-EngineModern-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-CheckEngine LE-EngineModern" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path><path d="M579.905,257.07L604.964,269.098C630.022,281.125,680.139,305.18,705.197,321.54C730.256,337.901,730.256,346.568,730.256,355.234C730.256,363.901,730.256,372.568,730.256,378.934C730.256,385.301,730.256,389.368,730.256,391.401L730.256,393.434" id="L-CheckEngine-EngineLegacy-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-CheckEngine LE-EngineLegacy" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path><path d="M219.32,690.391L219.32,706.083C219.32,721.776,219.32,753.161,219.32,771.771C219.32,790.38,219.32,796.214,219.32,802.047C219.32,807.88,219.32,813.714,240.746,819.44C262.172,825.166,305.025,830.785,326.451,833.595L347.877,836.405" id="L-EngineModern-UnifiedPayload-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-EngineModern LE-UnifiedPayload" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path><path d="M730.256,767.047L730.256,769.964C730.256,772.88,730.256,778.714,730.256,784.547C730.256,790.38,730.256,796.214,730.256,802.047C730.256,807.88,730.256,813.714,708.83,819.44C687.404,825.166,644.552,830.785,623.125,833.595L601.699,836.405" id="L-EngineLegacy-UnifiedPayload-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-EngineLegacy LE-UnifiedPayload" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(219.3203125, 355.234375)"><g class="label" transform="translate(-54.7421875, -8.5)"><foreignObject width="109.484375" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">Ya (Dokumen Baru)</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(730.255859375, 355.234375)"><g class="label" transform="translate(-66.0546875, -8.5)"><foreignObject width="132.109375" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">Tidak (Dokumen Lama)</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default actionNode flowchart-label" id="flowchart-UnifiedPayload-52" data-node="true" data-id="UnifiedPayload" transform="translate(474.7880859375, 853.046875)"><rect class="basic label-container" style="" rx="0" ry="0" x="-121.65625" y="-16" width="243.3125" height="32"></rect><g class="label" style="" transform="translate(-114.15625, -8.5)"><rect></rect><foreignObject width="228.3125" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Standarisasi Payload Sesuai Format Era</span></div></foreignObject></g></g><g class="node default finishNode flowchart-label" id="flowchart-OutputFinal-53" data-node="true" data-id="OutputFinal" transform="translate(474.7880859375, 920.046875)"><rect style="" rx="16" ry="16" x="-126.8515625" y="-16" width="253.703125" height="32"></rect><g class="label" style="" transform="translate(-115.3515625, -8.5)"><rect></rect><foreignObject width="230.703125" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Tampilan Web Presisi / Cetak PDF Sah</span></div></foreignObject></g></g><g class="root" transform="translate(20, 467.390625)"><g class="clusters"><g class="cluster default flowchart-label" id="EngineModern"><rect style="" rx="0" ry="0" x="8" y="8" width="383.640625" height="215"></rect><g class="cluster-label" transform="translate(62.796875, 8)"><foreignObject width="274.046875" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">🟢 JALUR MODERN (SSOT 100% ASSIGNMENT)</span></div></foreignObject></g></g></g><g class="edgePaths"><path d="M199.82,99L199.82,103.167C199.82,107.333,199.82,115.667,199.82,123.117C199.82,130.567,199.82,137.133,199.82,140.417L199.82,143.7" id="L-Mod1-Mod2-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Mod1 LE-Mod2" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default successNode flowchart-label" id="flowchart-Mod1-37" data-node="true" data-id="Mod1" transform="translate(199.8203125, 66)"><rect class="basic label-container" style="" rx="0" ry="0" x="-156.8203125" y="-33" width="313.640625" height="66"></rect><g class="label" style="" transform="translate(-149.3203125, -25.5)"><rect></rect><foreignObject width="298.640625" height="51"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Baca tb_document_recipients:<br>• Kepada: type = TO (Urutan sequence)<br>• Tembusan: type = CC (Jabatan Saja, Tanpa Nama)</span></div></foreignObject></g></g><g class="node default successNode flowchart-label" id="flowchart-Mod2-38" data-node="true" data-id="Mod2" transform="translate(199.8203125, 173.5)"><rect class="basic label-container" style="" rx="0" ry="0" x="-129.296875" y="-24.5" width="258.59375" height="49"></rect><g class="label" style="" transform="translate(-121.796875, -17)"><rect></rect><foreignObject width="243.59375" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Baca tb_document_actors:<br>• Konseptor, Pemeriksa &amp; Penandatangan</span></div></foreignObject></g></g></g></g><g class="root" transform="translate(438.640625, 390.734375)"><g class="clusters"><g class="cluster default flowchart-label" id="EngineLegacy"><rect style="" rx="0" ry="0" x="8" y="8" width="568.23046875" height="368.3125"></rect><g class="cluster-label" transform="translate(164.271484375, 8)"><foreignObject width="255.6875" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">🟡 JALUR DATA LAMA (FALLBACK ADAPTER)</span></div></foreignObject></g></g></g><g class="edgePaths"><path d="M261.642,185.115L247.46,199.065C233.277,213.014,204.912,240.913,190.729,259.563C176.547,278.213,176.547,287.613,176.547,292.313L176.547,297.013" id="L-Leg1-Leg2-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Leg1 LE-Leg2" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path><path d="M363.037,185.115L377.053,199.065C391.069,213.014,419.101,240.913,433.117,259.563C447.133,278.213,447.133,287.613,447.133,292.313L447.133,297.013" id="L-Leg1-Leg3-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Leg1 LE-Leg3" style="fill:none;" marker-end="url(#svg_02_resolusi_data_era_dokumen_flowchart-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(176.546875, 268.8125)"><g class="label" transform="translate(-29.421875, -8.5)"><foreignObject width="58.84375" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">Ada Relasi</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(447.1328125, 268.8125)"><g class="label" transform="translate(-25.5859375, -8.5)"><foreignObject width="51.171875" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">Teks Saja</span></div></foreignObject></g></g></g><g class="nodes"><g class="node default gateNode flowchart-label" id="flowchart-Leg1-41" data-node="true" data-id="Leg1" transform="translate(311.83984375, 134.15625)"><polygon points="101.15625,0 202.3125,-101.15625 101.15625,-202.3125 0,-101.15625" class="label-container" transform="translate(-101.15625,101.15625)" style=""></polygon><g class="label" style="" transform="translate(-77.65625, -8.5)"><rect></rect><foreignObject width="155.3125" height="17"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Cek Relasi Dokumen Lama</span></div></foreignObject></g></g><g class="node default warningNode flowchart-label" id="flowchart-Leg2-42" data-node="true" data-id="Leg2" transform="translate(176.546875, 326.8125)"><rect class="basic label-container" style="" rx="0" ry="0" x="-133.546875" y="-24.5" width="267.09375" height="49"></rect><g class="label" style="" transform="translate(-126.046875, -17)"><rect></rect><foreignObject width="252.09375" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Fallback Relasional:<br>Baca tb_penerima_surat_keluar / tembusan</span></div></foreignObject></g></g><g class="node default warningNode flowchart-label" id="flowchart-Leg3-43" data-node="true" data-id="Leg3" transform="translate(447.1328125, 326.8125)"><rect class="basic label-container" style="" rx="0" ry="0" x="-87.0390625" y="-24.5" width="174.078125" height="49"></rect><g class="label" style="" transform="translate(-79.5390625, -17)"><rect></rect><foreignObject width="159.078125" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Fallback Teks Bebas:<br>Baca multiline tujuan_surat</span></div></foreignObject></g></g></g></g><g class="node default gateNode flowchart-label" id="flowchart-CheckEngine-36" data-node="true" data-id="CheckEngine" transform="translate(474.7880859375, 206.6171875)"><polygon points="105.1171875,0 210.234375,-105.1171875 105.1171875,-210.234375 0,-105.1171875" class="label-container" transform="translate(-105.1171875,105.1171875)" style=""></polygon><g class="label" style="" transform="translate(-73.1171875, -17)"><rect></rect><foreignObject width="146.234375" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Memiliki Data di<br>tb_document_recipients?</span></div></foreignObject></g></g><g class="node default headerNode flowchart-label" id="flowchart-Req-35" data-node="true" data-id="Req" transform="translate(474.7880859375, 42)"><rect style="" rx="24.5" ry="24.5" x="-112.21875" y="-24.5" width="224.4375" height="49"></rect><g class="label" style="" transform="translate(-98.59375, -17)"><rect></rect><foreignObject width="197.1875" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Buka Dokumen<br>(Detail Web / Cetak PDF / Arsip)</span></div></foreignObject></g></g></g></g></g></svg>
+                </div>
+            </div>
+<hr/>
+</body></html>

@@ -1,0 +1,1927 @@
+/* =====================================================
+   SIPADI – SAFE RESPONSIVE FIX (ADMINLTE FINAL CLEAN)
+===================================================== */
+
+/* =========================
+   BASE
+========================= */
+html,
+body {
+    background-color: #f4f6f9;
+    font-family: "Poppins";
+}
+
+html,
+body,
+.wrapper,
+.content-wrapper,
+.main-header,
+.main-sidebar,
+.main-footer,
+.navbar,
+.content,
+.content-header {
+    font-family: "Poppins" !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+small,
+label,
+a,
+li,
+td,
+th,
+input,
+textarea,
+select,
+button {
+    font-family: "Poppins" !important;
+}
+
+/* Komponen umum */
+.card,
+.table,
+.form-control,
+.custom-select,
+.input-group-text,
+.btn,
+.dropdown-menu,
+.dropdown-item,
+.breadcrumb,
+.badge,
+.modal-content,
+.modal-title,
+.modal-header,
+.modal-body,
+.modal-footer,
+.pagination,
+.page-link,
+.dataTables_wrapper,
+.dataTables_filter,
+.dataTables_length,
+.dataTables_info,
+.dataTables_paginate,
+.small-box,
+.info-box {
+    font-family: "Poppins" !important;
+}
+
+/* Select2 */
+.select2-container,
+.select2-selection,
+.select2-selection--single,
+.select2-selection--multiple,
+.select2-selection__rendered,
+.select2-selection__choice,
+.select2-selection__choice__display,
+.select2-dropdown,
+.select2-search,
+.select2-search__field,
+.select2-results__option {
+    font-family: "Poppins" !important;
+}
+
+/* Select2 Global Responsive & Dropdown Boundary Fix */
+select + .select2-container,
+.form-group .select2-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block;
+}
+
+.select2-dropdown {
+    box-sizing: border-box !important;
+}
+
+.select2-container--default .select2-results__option {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4 !important;
+}
+
+/* Font Awesome safety net */
+.fa,
+.fas,
+.fa-solid,
+.fa-classic,
+.fa-sharp {
+    font-family: var(--fa-style-family, "Font Awesome 6 Free") !important;
+}
+
+.far,
+.fa-regular {
+    font-family: var(--fa-style-family-classic, "Font Awesome 6 Free") !important;
+    font-weight: 400 !important;
+}
+
+.fab,
+.fa-brands {
+    font-family: var(--fa-style-family-brands, "Font Awesome 6 Brands") !important;
+    font-weight: 400 !important;
+}
+
+/* SIDEBAR FULL HEIGHT FIX */
+.wrapper {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.wrapper::before {
+    content: none;
+}
+
+/* =========================
+   SIDEBAR GRADIENT
+========================= */
+.main-sidebar {
+    background: linear-gradient(180deg, #0067AC 25%, #84C725 100%) !important;
+}
+
+.main-sidebar,
+.main-sidebar::before {
+    width: 300px;
+}
+
+/* Keep the full menu reachable when the expanded desktop layout is taller than the viewport. */
+.layout-fixed .wrapper .main-sidebar>.sidebar {
+    position: absolute;
+    top: 72px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: auto !important;
+    min-height: 0;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: 3rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+
+.layout-fixed .wrapper .main-sidebar>.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.layout-fixed .wrapper .main-sidebar>.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.layout-fixed .wrapper .main-sidebar>.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+}
+
+.layout-fixed .wrapper .main-sidebar>.sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+body.sidebar-mini.sidebar-collapse .layout-fixed .wrapper .main-sidebar>.sidebar {
+    top: 56px;
+}
+
+/* =========================
+   BRAND LOGO
+========================= */
+/* SIDEBAR BRAND LOGO FIX */
+.brand-link,
+.layout-fixed .brand-link,
+.layout-fixed .wrapper .brand-link,
+.main-sidebar .brand-link {
+    width: 300px !important;
+    width: 100% !important;
+    min-height: 72px;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+    overflow: hidden;
+}
+
+.brand-logo-img {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    object-fit: contain;
+    max-height: 60px;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+}
+
+/* SIDEBAR MINI LOGO */
+body.sidebar-mini.sidebar-collapse .brand-link,
+body.sidebar-mini.sidebar-collapse.layout-fixed .brand-link,
+body.sidebar-mini.sidebar-collapse.layout-fixed .wrapper .brand-link {
+    width: 4.6rem !important;
+    height: 56px;
+    padding: 0.5rem;
+}
+
+body.sidebar-mini.sidebar-collapse .brand-logo-img {
+    max-height: 34px;
+}
+
+/* =====================================================
+   SIDEBAR MENU – LEVEL 1
+===================================================== */
+/* SIDEBAR NORMAL SPACING */
+.nav-sidebar>.nav-item>.nav-link {
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin: 4px 6px;
+    padding: 0.72rem 0.95rem;
+    border-radius: 10px;
+    font-size: 0.90rem;
+    font-weight: 600;
+    color: #ffffff !important;
+    gap: 0.55rem;
+    width: auto;
+}
+
+.nav-sidebar>.nav-item>.nav-link>.nav-icon {
+    flex: 0 0 1.35rem;
+    max-width: 1.35rem;
+    margin: 0;
+    text-align: center;
+}
+
+.nav-sidebar>.nav-item>.nav-link>p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+/* Caret / Panah dropdown di Menu Utama (Level 1) & Submenu (Level 2) digeser sedikit ke kiri agar tidak mepet ke scrollbar kanan */
+.nav-sidebar .nav-link .right,
+.nav-sidebar .nav-link>p>.right {
+    margin-left: auto !important;
+    margin-right: 18px !important;
+    right: 18px !important;
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    transition: transform ease-in-out .3s;
+}
+
+.nav-sidebar .nav-item.menu-open>.nav-link .right,
+.nav-sidebar .nav-item.menu-open>.nav-link>p>.right {
+    transform: rotate(-90deg);
+}
+
+/* SIDEBAR MINI COLLAPSED */
+body.sidebar-mini.sidebar-collapse .nav-sidebar>.nav-item>.nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    margin: 4px 0.35rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    text-align: center;
+}
+
+/* SIDEBAR MINI ICON ALIGN */
+body.sidebar-mini.sidebar-collapse .nav-sidebar>.nav-item>.nav-link>.nav-icon {
+    flex: 0 0 auto;
+    margin: 0;
+    width: 100%;
+    font-size: 1rem;
+    line-height: 1;
+    text-align: center;
+}
+
+body.sidebar-mini.sidebar-collapse .nav-sidebar>.nav-item>.nav-link>p {
+    display: none;
+}
+
+/* SIDEBAR MINI CARET HIDE */
+body.sidebar-mini.sidebar-collapse .nav-sidebar .nav-link>.right,
+body.sidebar-mini.sidebar-collapse .nav-sidebar .nav-link>p>.right {
+    display: none !important;
+}
+
+/* SIDEBAR MINI HOVER EXPAND */
+body.sidebar-mini.sidebar-collapse .main-sidebar:hover .brand-link,
+body.sidebar-mini.sidebar-collapse.layout-fixed .main-sidebar:hover .brand-link {
+    width: 300px !important;
+    min-height: 72px;
+    padding: 0.5rem 0.75rem;
+}
+
+body.sidebar-mini.sidebar-collapse .main-sidebar:hover .brand-logo-img {
+    max-height: 60px;
+}
+
+body.sidebar-mini.sidebar-collapse .main-sidebar:hover .nav-sidebar>.nav-item>.nav-link {
+    justify-content: flex-start;
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+    text-align: left;
+    gap: 0.55rem;
+}
+
+body.sidebar-mini.sidebar-collapse .main-sidebar:hover .nav-sidebar>.nav-item>.nav-link>.nav-icon {
+    flex: 0 0 1.35rem;
+    width: 1.35rem;
+    font-size: 1rem;
+}
+
+body.sidebar-mini.sidebar-collapse .main-sidebar:hover .nav-sidebar>.nav-item>.nav-link>p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+body.sidebar-mini.sidebar-collapse .main-sidebar:hover .nav-sidebar .nav-link>.right,
+body.sidebar-mini.sidebar-collapse .main-sidebar:hover .nav-sidebar .nav-link>p>.right {
+    display: block !important;
+}
+
+/* Custom Surat Keluar status table styling */
+.table-surat-rapi {
+    font-family: "Poppins";
+}
+
+.table-surat-rapi thead th {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 0.75rem 0.8rem;
+    white-space: normal;
+}
+
+.table-surat-rapi tbody td {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    vertical-align: middle;
+    padding: 0.75rem 0.8rem;
+}
+
+.table-surat-rapi tbody td small,
+.table-surat-rapi tbody td .text-muted,
+.table-surat-rapi tbody td .small {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #6c757d;
+}
+
+.table-surat-rapi tbody td .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.table-surat-rapi tbody td .badge.badge-pill,
+.table-surat-rapi tbody td .badge.rounded-pill {
+    padding: 0.35em 0.6em;
+}
+
+.table-surat-rapi tbody td .text-muted {
+    margin-top: 0.15rem;
+    display: block;
+}
+
+
+/* SIDEBAR HOVER NORMAL & COLLAPSED - level 1 */
+.nav-sidebar>.nav-item>.nav-link:hover {
+    background: #00c517d4 !important;
+}
+
+.nav-sidebar>.nav-item>.nav-link.active {
+    background: #00c517d4 !important;
+    box-shadow: inset 3px 0 0 0 #5ec101;
+    font-weight: 600;
+    color: #ffffff !important;
+}
+
+.nav-sidebar>.nav-item.menu-open>.nav-link {
+    background: #00c517d4 !important;
+    box-shadow: inset 3px 0 0 0 #5ec101;
+    font-weight: 600;
+    color: #ffffff !important;
+}
+
+.nav-sidebar>.nav-item.menu-open>.nav-link p {
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.nav-sidebar>.nav-item.menu-open>.nav-link .right {
+    color: #ffffff !important;
+}
+
+/* =====================================================
+   TREEVIEW CONTAINER (LEVEL 2 & 3)
+===================================================== */
+.nav-sidebar .nav-treeview {
+    position: relative;
+    padding-left: 20px;
+}
+
+/* garis vertikal */
+.nav-sidebar .nav-treeview::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 14px;
+    width: 1px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* =====================================================
+   SUBMENU LINK – LEVEL 2
+===================================================== */
+.nav-sidebar .nav-treeview>.nav-item>.nav-link {
+    position: relative;
+    overflow: visible;
+    padding-left: 20px;
+    padding-right: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #ffffff !important;
+}
+
+/* Badge submenu harus tetap terlihat saat label menu panjang. */
+.nav-sidebar .nav-treeview>.nav-item>.nav-link>p {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    padding-right: 0;
+    white-space: nowrap;
+    overflow: visible;
+    gap: 0.35rem;
+}
+
+/* =====================================================
+   SIDEBAR BADGE STYLING: VERTICAL CENTER & NO OVERLAP
+===================================================== */
+.nav-sidebar .badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    vertical-align: middle !important;
+    line-height: 1 !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 2.5px 5px 0 5px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    transform: translateY(1px) !important;
+    flex-shrink: 0 !important;
+    z-index: 2;
+}
+
+/* Menu yang memiliki panah dropdown (has-treeview) baik di Level 1 maupun Level 2:
+   Badge diletakkan berdampingan di sebelah label teks (contoh: Surat [2], Memorandum [3], Kotak Proses [5], Surat Tugas [1]).
+   Panah dropdown tetap di sisi kanan (right: 18px). Keduanya terpisah dan tidak akan pernah bertumpukan. */
+.nav-sidebar .nav-item.has-treeview > .nav-link {
+    position: relative;
+    overflow: visible;
+}
+
+.nav-sidebar .nav-item.has-treeview > .nav-link > p {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 0.45rem !important;
+    padding-right: 28px !important;
+}
+
+.nav-sidebar .nav-item.has-treeview > .nav-link > p > .badge,
+.nav-sidebar .nav-treeview > .nav-item.has-treeview > .nav-link > p > .badge,
+.nav-sidebar #sidebar-surat-keluar-parent-count,
+.nav-sidebar #sidebar-surat-tugas-parent-count,
+.nav-sidebar #sidebar-kotak-proses-memo-count {
+    position: static !important;
+    float: none !important;
+    margin-left: 0.25rem !important;
+    margin-right: auto !important;
+    align-self: center !important;
+    transform: translateY(1px) !important;
+}
+
+/* Submenu tanpa panah dropdown (leaf items, misal: Surat Masuk, Tembusan Surat Masuk, Draft, Persetujuan):
+   Badge diletakkan rapih di sisi kanan */
+.nav-sidebar .nav-treeview > .nav-item:not(.has-treeview) > .nav-link > p {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding-right: 0 !important;
+    gap: 0.35rem !important;
+}
+
+.nav-sidebar .nav-treeview > .nav-item:not(.has-treeview) > .nav-link > p > .badge {
+    position: static !important;
+    float: none !important;
+    margin-left: auto !important;
+    margin-right: 4px !important;
+    align-self: center !important;
+    transform: translateY(1px) !important;
+}
+
+/* Caret / Panah dropdown di Submenu (Level 2 has-treeview):
+   Posisi absolut di sisi kanan dengan jarak aman dan vertikal center yang sempurna */
+.nav-sidebar .nav-treeview > .nav-item.has-treeview > .nav-link > .right,
+.nav-sidebar .nav-treeview > .nav-item.has-treeview > .nav-link > p > .right {
+    position: absolute !important;
+    right: 18px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    transition: transform ease-in-out .3s !important;
+}
+
+.nav-sidebar .nav-treeview > .nav-item.has-treeview.menu-open > .nav-link > .right,
+.nav-sidebar .nav-treeview > .nav-item.has-treeview.menu-open > .nav-link > p > .right {
+    transform: translateY(-50%) rotate(-90deg) !important;
+}
+
+/* SIDEBAR HOVER NORMAL & COLLAPSED - level 2 dan level 3 */
+.nav-sidebar .nav-treeview>.nav-item>.nav-link:hover,
+.nav-sidebar .nav-treeview .nav-treeview>.nav-item>.nav-link:hover {
+    background: #00c517d4 !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+    margin: 2px 6px;
+}
+
+/* SIDEBAR HOVER NORMAL & COLLAPSED - mode mini/icon-only */
+body.sidebar-mini.sidebar-collapse .nav-sidebar>.nav-item>.nav-link:hover {
+    margin: 4px 0.35rem;
+    border-radius: 10px;
+    text-align: center;
+}
+
+body.sidebar-mini.sidebar-collapse .nav-sidebar .nav-treeview>.nav-item>.nav-link:hover,
+body.sidebar-mini.sidebar-collapse .nav-sidebar .nav-treeview .nav-treeview>.nav-item>.nav-link:hover {
+    margin: 0;
+    border-radius: 6px;
+}
+
+/* dot bulat */
+.nav-sidebar .nav-treeview>.nav-item>.nav-link::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* active submenu */
+.nav-sidebar .nav-treeview>.nav-item>.nav-link.active {
+    color: #ffffff !important;
+    font-weight: 600;
+    background: #00c517d4 !important;
+    border-radius: 8px;
+    margin: 2px 6px;
+}
+
+.nav-sidebar .nav-treeview>.nav-item>.nav-link.active::before {
+    background: #0161e0;
+    box-shadow: 0 0 6px rgba(0, 72, 165, 0.717);
+}
+
+.card-header-bumn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #0067AC;
+    color: #ffffff !important;
+    border-bottom: 4px solid #84C725;
+}
+
+.card-list-accent {
+    height: 4px;
+    background: #84c725;
+}
+
+.card-header-bumn .card-title,
+.card-header-bumn .card-tools,
+.card-header-bumn .card-tools a {
+    color: #ffffff !important;
+}
+
+/* =====================================================
+   LEVEL 3 (SUB-SUBMENU)
+===================================================== */
+.nav-sidebar .nav-treeview .nav-treeview {
+    padding-left: 28px;
+}
+
+.nav-sidebar .nav-treeview .nav-treeview::before {
+    left: 14px;
+}
+
+.nav-sidebar .nav-treeview .nav-treeview>.nav-item>.nav-link {
+    padding-left: 30px;
+    padding-right: 10px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    opacity: 1;
+    color: #ffffff !important;
+}
+
+/* Badge di sub-submenu (Level 3) berdampingan rapi dengan jarak 10px di sebelah teks label */
+.nav-sidebar .nav-treeview .nav-treeview>.nav-item>.nav-link>p {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding-right: 0 !important;
+}
+
+.nav-sidebar .nav-treeview .nav-treeview>.nav-item>.nav-link>p>.badge {
+    position: static !important;
+    float: none !important;
+    margin-left: 10px !important;
+    margin-right: auto !important;
+    align-self: center !important;
+    transform: translateY(1px) !important;
+}
+
+/* =====================================================
+   HEADER MENU (AGENDA)
+===================================================== */
+.sidebar .nav-header.sidebar-section-header {
+    margin: 1rem -0.5rem 0.75rem;
+    padding: 0.7rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.nav-sidebar .nav-header {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    opacity: 1;
+    margin: 14px 0 6px 14px;
+    color: #ffffff;
+}
+
+/* =====================================================
+   CONTENT WRAPPER
+===================================================== */
+.content-wrapper {
+    flex: 1 0 auto;
+    padding: 1.5rem 2rem;
+    background-color: #ffffff;
+}
+
+/* Sidebar desktop diselaraskan ke 300px agar serasi dengan mobile dan label menu tidak terpotong. */
+@media (min-width: 992px) {
+
+    body:not(.sidebar-collapse) .main-sidebar,
+    body:not(.sidebar-collapse) .main-sidebar::before {
+        width: 300px !important;
+    }
+
+    body:not(.sidebar-collapse) .content-wrapper,
+    body:not(.sidebar-collapse) .main-header,
+    body:not(.sidebar-collapse) .main-footer {
+        margin-left: 300px !important;
+    }
+}
+
+/* =====================================================
+   DASHBOARD HEADER
+===================================================== */
+.user-jabatan {
+    max-width: 720px;
+    line-height: 1.45;
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* =====================================================
+   DASHBOARD SECTION SPACING
+===================================================== */
+.dashboard-section {
+    margin-bottom: 25px;
+}
+
+/* =========================================================
+   GLOBAL FONT STANDARDIZATION - SIPADI
+   Font resmi: Poppins
+   Jangan ubah Bootstrap/AdminLTE core
+   ========================================================= */
+
+html,
+body,
+.wrapper,
+.content-wrapper,
+.main-header,
+.main-sidebar,
+.main-footer,
+.navbar,
+.content,
+.content-header {
+    font-family: "Poppins" !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+small,
+label,
+a,
+li,
+td,
+th,
+input,
+textarea,
+select,
+button {
+    font-family: "Poppins" !important;
+}
+
+/* Komponen umum */
+.card,
+.table,
+.table thead th,
+.table tbody td,
+.form-control,
+.custom-select,
+.input-group-text,
+.btn,
+.dropdown-menu,
+.dropdown-item,
+.breadcrumb,
+.badge,
+.modal-content,
+.modal-title,
+.modal-header,
+.modal-body,
+.modal-footer,
+.pagination,
+.page-link,
+.dataTables_wrapper,
+.dataTables_filter,
+.dataTables_length,
+.dataTables_info,
+.dataTables_paginate {
+    font-family: "Poppins" !important;
+}
+
+/* Select2 */
+.select2-container,
+.select2-selection,
+.select2-selection--single,
+.select2-selection--multiple,
+.select2-selection__rendered,
+.select2-selection__choice,
+.select2-selection__choice__display,
+.select2-dropdown,
+.select2-search,
+.select2-search__field,
+.select2-results__option {
+    font-family: "Poppins" !important;
+}
+
+/* Font Awesome safety net */
+.fa,
+.fas,
+.fa-solid,
+.fa-classic,
+.fa-sharp {
+    font-family: var(--fa-style-family, "Font Awesome 6 Free") !important;
+}
+
+.far,
+.fa-regular {
+    font-family: var(--fa-style-family-classic, "Font Awesome 6 Free") !important;
+    font-weight: 400 !important;
+}
+
+.fab,
+.fa-brands {
+    font-family: var(--fa-style-family-brands, "Font Awesome 6 Brands") !important;
+    font-weight: 400 !important;
+}
+
+/* Elemen code tetap monospace */
+code,
+pre,
+kbd,
+samp {
+    font-family: monospace !important;
+}
+
+/* =====================================================
+   SMALL BOX DASHBOARD (ADMINLTE)
+===================================================== */
+.small-box {
+    border-radius: 16px;
+    min-height: 115px;
+    box-shadow: 0 6px 18px rgba(237, 5, 5, 0.08);
+    transition: all 0.25s ease;
+}
+
+.small-box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+.small-box .inner {
+    padding: 16px 18px;
+}
+
+.small-box h3 {
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.small-box p {
+    font-size: 0.95rem;
+}
+
+.small-box .icon {
+    font-size: 55px;
+    opacity: 0.25;
+}
+
+/* =====================================================
+   FOOTER TIDY-UP
+===================================================== */
+.main-footer.sipadi-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    line-height: 1.35;
+}
+
+.main-footer.sipadi-footer .sipadi-footer__left,
+.main-footer.sipadi-footer .sipadi-footer__right {
+    display: block;
+    min-width: 0;
+}
+
+.main-footer.sipadi-footer strong {
+    font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+    .main-footer.sipadi-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.7rem 0.9rem;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+/* Keep desktop screens compact while leaving tablet and mobile at normal scale. */
+@media (min-width: 1280px) {
+    body.sipadi-app-density .wrapper {
+        zoom: 0.85;
+        width: 100%;
+        min-height: 117.65vh;
+    }
+
+    /* Fixed navigation must still cover the full desktop viewport after zoom. */
+    body.sipadi-app-density .main-sidebar {
+        bottom: 0;
+        height: 117.65vh;
+        min-height: 117.65vh;
+        max-height: 117.65vh;
+    }
+
+    html,
+    body.sipadi-app-density {
+        overflow-x: hidden;
+    }
+}
+
+@media (max-width: 1279.98px) {
+    body.sipadi-app-density .wrapper {
+        zoom: 1;
+        width: 100%;
+        min-height: 100vh;
+    }
+}
+
+@media (min-width: 992px) {
+
+    /* SIDEBAR NORMAL & COLLAPSED FIX */
+    .main-sidebar {
+        width: 300px;
+    }
+
+    .content-wrapper,
+    .main-header,
+    .main-footer {
+        margin-left: 300px;
+    }
+
+    /* SIDEBAR MINI WIDTH */
+    body.sidebar-mini.sidebar-collapse .main-sidebar,
+    body.sidebar-mini.sidebar-collapse .main-sidebar::before {
+        width: 4.6rem;
+    }
+
+    body.sidebar-mini.sidebar-collapse .wrapper::before {
+        width: 4.6rem;
+    }
+
+    body.sidebar-mini.sidebar-collapse .content-wrapper,
+    body.sidebar-mini.sidebar-collapse .main-header,
+    body.sidebar-mini.sidebar-collapse .main-footer {
+        margin-left: 4.6rem;
+    }
+
+    body.sidebar-collapse .content-wrapper,
+    body.sidebar-collapse .main-header,
+    body.sidebar-collapse .main-footer {
+        margin-left: 4.6rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .wrapper::before {
+        width: 0;
+    }
+
+    .content-wrapper {
+        padding: 1rem;
+    }
+
+    .content-wrapper,
+    .main-header,
+    .main-footer {
+        margin-left: 0 !important;
+    }
+
+    .main-sidebar,
+    .main-sidebar::before {
+        width: 300px !important;
+        max-width: 86vw !important;
+    }
+
+    .main-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    body.sidebar-open .main-sidebar {
+        transform: translateX(0);
+    }
+}
+
+/* =====================================================
+   TOOLBAR ALIGNMENT (Tampilkan Data, Filter, Cari)
+===================================================== */
+.dataTables_wrapper > .row:first-child {
+    display: flex !important;
+    align-items: center !important;
+    margin-bottom: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .dataTables_wrapper > .row:first-child {
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+    }
+
+    /* Kolom 1 (Tampilkan Data): Selebar kontennya saja di sisi kiri */
+    .dataTables_wrapper > .row:first-child > div:first-child {
+        flex: 0 0 auto !important;
+        max-width: none !important;
+        width: auto !important;
+    }
+
+    /* Kolom 2 (Filter Aksi): Membagi ruang tengah secara simetris & memberikan jarak aman dari Cari */
+    .dataTables_wrapper > .row:first-child > .memorandum-action-filter-column,
+    .dataTables_wrapper > .row:first-child > .surat-action-filter-column {
+        flex: 1 1 auto !important;
+        max-width: none !important;
+        width: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding-left: 1.5rem !important;
+        padding-right: 1.5rem !important;
+    }
+
+    /* Kolom 3 (Pencarian): Selebar input di sisi paling kanan */
+    .dataTables_wrapper > .row:first-child > div:last-child {
+        flex: 0 0 auto !important;
+        max-width: none !important;
+        width: auto !important;
+        margin-left: auto !important;
+    }
+}
+
+.dataTables_wrapper > .row:first-child .dataTables_length {
+    display: flex;
+    align-items: center;
+}
+
+.dataTables_wrapper > .row:first-child .dataTables_length label,
+.dataTables_wrapper > .row:first-child .dataTables_filter label,
+.dataTables_wrapper > .row:first-child .memorandum-action-filter label,
+.dataTables_wrapper > .row:first-child .surat-action-filter label {
+    margin-bottom: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #334155;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.dataTables_wrapper > .row:first-child .dataTables_filter {
+    margin-left: auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: auto;
+}
+
+/* Dropdown Tampilkan [10] data: Berikan lebar & padding kanan cukup agar angka tidak menumpuk dengan icon panah */
+.dataTables_wrapper > .row:first-child .dataTables_length select {
+    height: 34px !important;
+    width: auto !important;
+    min-width: 72px !important;
+    padding: 0.25rem 1.6rem 0.25rem 0.65rem !important;
+    font-size: 0.875rem !important;
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-position: right 0.5rem center !important;
+    background-size: 8px 10px !important;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+/* Dropdown Filter Aksi */
+.dataTables_wrapper > .row:first-child .memorandum-action-filter select,
+.dataTables_wrapper > .row:first-child .surat-action-filter select {
+    height: 34px !important;
+    width: auto !important;
+    min-width: 140px !important;
+    padding: 0.25rem 1.75rem 0.25rem 0.65rem !important;
+    font-size: 0.875rem !important;
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-position: right 0.65rem center !important;
+    background-size: 8px 10px !important;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+/* Input Pencarian */
+.dataTables_wrapper > .row:first-child .dataTables_filter input {
+    height: 34px !important;
+    padding: 0.25rem 0.65rem !important;
+    font-size: 0.875rem !important;
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    line-height: 1.5;
+    width: 200px !important;
+    max-width: 100%;
+}
+
+.memorandum-action-filter,
+.surat-action-filter {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.45rem;
+    width: auto;
+}
+
+/* Card & DataTables Min Height agar ruang tabel cukup dan loader tidak terpotong */
+.dataTables_wrapper {
+    position: relative;
+    min-height: 280px;
+}
+
+.card-body > .table-responsive,
+.card-body > .dataTables_wrapper,
+.card-body .dataTables_wrapper,
+.dataTables_wrapper,
+.table-responsive.memorandum-table-responsive {
+    overflow-x: visible !important;
+}
+
+div.dataTables_wrapper {
+    position: relative !important;
+    min-height: 380px;
+}
+
+.dataTables_wrapper .dataTables_scrollBody {
+    min-height: 320px;
+    position: relative;
+}
+
+.dataTables_wrapper .dataTables_scrollHead,
+.dataTables_wrapper .dataTables_scrollHead table,
+.dataTables_wrapper table.dataTable thead,
+.dataTables_wrapper table.dataTable thead th {
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+/* DataTables Custom Processing Card Loader (NONAKTIF - UJI COBA TANPA POPUP LOADING) */
+div.dataTables_wrapper div.dataTables_processing,
+.dataTables_wrapper .dataTables_processing {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+}
+
+/* Komponen Animasi Custom Loader Dokumen (Ukuran Elegan & Proporsional Sesuai Memorandum Masuk) */
+.sipadi-custom-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    width: 100%;
+}
+
+.sipadi-loader-stage {
+    position: relative;
+    width: 180px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.sipadi-doc-paper {
+    position: relative;
+    z-index: 5;
+    width: 64px;
+    height: 80px;
+    background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
+    border-radius: 10px;
+    border: 2px solid #bfdbfe;
+    box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.22),
+                0 4px 6px -2px rgba(59, 130, 246, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px 10px 10px 10px;
+    animation: sipadiPaperFloat 2.6s ease-in-out infinite;
+}
+
+.sipadi-doc-corner {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 20px;
+    height: 20px;
+    background: #dbeafe;
+    border-bottom-left-radius: 8px;
+    border-left: 2px solid #bfdbfe;
+    border-bottom: 2px solid #bfdbfe;
+    box-shadow: -2px 2px 4px rgba(37, 99, 235, 0.08);
+    border-top-right-radius: 9px;
+}
+
+.sipadi-doc-corner::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 18px 18px 0;
+    border-color: transparent #ffffff transparent transparent;
+}
+
+.sipadi-doc-line {
+    height: 4px;
+    background: #93c5fd;
+    border-radius: 4px;
+    margin-bottom: 5px;
+}
+.sipadi-doc-line.l-1 { width: 75%; background: #60a5fa; }
+.sipadi-doc-line.l-2 { width: 88%; background: #93c5fd; }
+.sipadi-doc-line.l-3 { width: 55%; background: #bfdbfe; }
+
+.sipadi-doc-shadow {
+    position: absolute;
+    bottom: 2px;
+    width: 56px;
+    height: 9px;
+    background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0) 70%);
+    border-radius: 50%;
+    z-index: 1;
+    animation: sipadiShadowScale 2.6s ease-in-out infinite;
+}
+
+.sipadi-speed-lines {
+    position: absolute;
+    left: 10px;
+    top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 4;
+}
+
+.sipadi-speed-bar {
+    height: 4.5px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(147, 197, 253, 0) 0%, rgba(96, 165, 250, 0.85) 100%);
+    animation: sipadiSpeedDash 1.8s ease-in-out infinite;
+}
+.sipadi-speed-bar:nth-child(1) { width: 30px; animation-delay: 0s; }
+.sipadi-speed-bar:nth-child(2) { width: 40px; animation-delay: 0.22s; }
+.sipadi-speed-bar:nth-child(3) { width: 24px; animation-delay: 0.4s; }
+
+.sipadi-floating-orb {
+    position: absolute;
+    border-radius: 50%;
+    z-index: 6;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+}
+.sipadi-floating-orb.orb-1 { width: 12px; height: 12px; background: linear-gradient(135deg, #34d399, #059669); left: 48px; top: 26px; animation: sipadiOrbFloat1 3s ease-in-out infinite; }
+.sipadi-floating-orb.orb-2 { width: 10px; height: 10px; background: linear-gradient(135deg, #38bdf8, #0284c7); left: 52px; bottom: 20px; animation: sipadiOrbFloat2 2.5s ease-in-out infinite; }
+.sipadi-floating-orb.orb-3 { width: 14px; height: 14px; background: linear-gradient(135deg, #10b981, #047857); right: 36px; top: 28px; animation: sipadiOrbFloat3 3.2s ease-in-out infinite; }
+.sipadi-floating-orb.orb-4 { width: 13px; height: 13px; background: linear-gradient(135deg, #34d399, #10b981); right: 42px; bottom: 18px; animation: sipadiOrbFloat4 2.8s ease-in-out infinite; }
+
+.sipadi-loader-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 4px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.sipadi-loader-subtitle {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #64748b;
+    margin-top: 4px;
+    white-space: nowrap;
+}
+
+@keyframes sipadiPaperFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes sipadiShadowScale { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(0.72); opacity: 0.4; } }
+@keyframes sipadiSpeedDash { 0%, 100% { transform: translateX(0); opacity: 0.6; } 50% { transform: translateX(6px); opacity: 1; } }
+@keyframes sipadiOrbFloat1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-3px, -5px); } }
+@keyframes sipadiOrbFloat2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, 4px); } }
+@keyframes sipadiOrbFloat3 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -6px); } }
+@keyframes sipadiOrbFloat4 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-2px, 3px); } }
+
+/* =====================================================
+   RESPONSIVE MOBILE ENHANCEMENT FOR KOTAK PROSES & TABLES
+===================================================== */
+.table-responsive,
+.memorandum-table-responsive,
+.suratkeluar-status-table-responsive {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    /* Container & Card adjustments on mobile */
+    .content-header h1 {
+        font-size: 1.25rem !important;
+    }
+
+    .content-header .breadcrumb {
+        padding: 0 !important;
+        background: transparent !important;
+        font-size: 0.75rem !important;
+    }
+
+    .card {
+        border-radius: 0.5rem !important;
+        margin-bottom: 1rem !important;
+    }
+
+    .card-header {
+        padding: 0.6rem 0.85rem !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+    }
+
+    .card-header .card-title {
+        font-size: 0.95rem !important;
+    }
+
+    .card-header .card-tools {
+        margin-left: auto !important;
+    }
+
+    .card-body {
+        padding: 0.75rem !important;
+    }
+
+    /* Filter Panel on Mobile */
+    .filter-panel-card,
+    .card .row.align-items-center {
+        gap: 0.5rem;
+    }
+
+    .card-body .d-flex.align-items-center {
+        width: 100% !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+    }
+
+    .card-body .d-flex.align-items-center label {
+        margin-bottom: 0.25rem !important;
+    }
+
+    .card-body .d-flex.align-items-center select,
+    .card-body .d-flex.align-items-center input {
+        width: 100% !important;
+        min-width: 100% !important;
+    }
+
+    /* DataTables controls (Search & Length & Pagination) */
+    .dataTables_wrapper .row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.5rem !important;
+    }
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        text-align: left !important;
+        width: 100% !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter {
+        margin-top: 0.25rem;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate ul.pagination {
+        justify-content: center !important;
+        flex-wrap: wrap !important;
+    }
+
+    /* Table Mobile Optimizations */
+    .dataTables_wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+    }
+
+    .dataTables_wrapper .table-responsive,
+    .dataTables_scrollBody {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    table.dataTable,
+    .table-sm {
+        font-size: 0.8rem !important;
+    }
+
+    /* Tombol Aksi di Mobile tersusun vertikal ke bawah (SSOT Tembusan Memorandum) */
+    .memo-action-stack,
+    .suratkeluar-action-stack,
+    .memo-action-group,
+    .kotakproses-action-group,
+    .surattugas-action-group {
+        display: inline-flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        width: 100% !important;
+    }
+
+    .memo-action-stack .btn,
+    .suratkeluar-action-stack .btn,
+    .memo-action-group .btn,
+    .kotakproses-action-group .btn,
+    .surattugas-action-group .btn {
+        width: 32px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 32px !important;
+        border-radius: 0.35rem !important;
+    }
+
+    .memo-action-stack .btn i,
+    .suratkeluar-action-stack .btn i,
+    .memo-action-group .btn i,
+    .kotakproses-action-group .btn i,
+    .surattugas-action-group .btn i {
+        margin: 0 !important;
+        font-size: 0.8125rem !important;
+    }
+
+    /* Badge & status */
+    .badge {
+        font-size: 0.7rem !important;
+        padding: 0.25em 0.4em !important;
+    }
+}
+
+/* =====================================================
+   SIPADI DOKUMEN BATAL CARD ALERT (ELEGANT DESIGN)
+===================================================== */
+.sipadi-batal-card-alert,
+.suratkeluar-batal-alert {
+    margin-bottom: 1.25rem;
+    padding: 1.1rem 1.35rem;
+    border: 1px solid #f5c2c7;
+    border-left: 5px solid #dc3545;
+    border-radius: 0.5rem;
+    background: #fff5f6;
+    color: #58151c;
+    box-shadow: 0 2px 6px rgba(220, 53, 69, 0.08);
+}
+
+.sipadi-batal-card-alert .batal-title,
+.suratkeluar-batal-alert .batal-title {
+    color: #b02a37;
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: 0.3px;
+}
+
+.sipadi-batal-card-alert .batal-subtitle,
+.suratkeluar-batal-alert .batal-subtitle {
+    color: #495057;
+    font-size: 16.5px !important;
+    line-height: 1.6;
+    margin-top: 4px;
+}
+
+.sipadi-batal-card-alert .batal-divider,
+.suratkeluar-batal-alert .batal-divider {
+    border-top: 1px solid #f8d7da;
+    margin: 0.85rem 0;
+}
+
+.sipadi-batal-card-alert .batal-meta-label,
+.suratkeluar-batal-alert .batal-meta-label {
+    color: #842029;
+    font-weight: 600;
+    font-size: 16px !important;
+}
+
+.sipadi-batal-card-alert .batal-meta-value,
+.suratkeluar-batal-alert .batal-meta-value {
+    color: #212529;
+    font-size: 16px !important;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   KOTAK PROSES - SURAT TUGAS DATATABLE STYLING
+===================================================== */
+.card:has(.surattugas-table) {
+    overflow: hidden !important;
+}
+
+.card:has(.surattugas-table) .card-body {
+    overflow: hidden !important;
+    max-width: 100% !important;
+    padding: 1.25rem;
+}
+
+.dataTables_wrapper:has(.surattugas-table) {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.dataTables_wrapper:has(.surattugas-table) .dataTables_scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-bottom: 0.5rem;
+}
+
+.dataTables_wrapper:has(.surattugas-table) .dataTables_scrollHead,
+.dataTables_wrapper:has(.surattugas-table) .dataTables_scrollBody {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.dataTables_wrapper:has(.surattugas-table) .dataTables_scrollBody {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+.surattugas-table {
+    min-width: 1120px !important;
+    table-layout: fixed !important;
+    color: #495057;
+    font-size: 0.875rem;
+    border-collapse: collapse !important;
+    margin-bottom: 0 !important;
+}
+
+.surattugas-table thead th {
+    font-weight: 700;
+    color: #343a40;
+    vertical-align: middle !important;
+    font-size: 0.82rem;
+    line-height: 1.25;
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    padding: 0.65rem 0.75rem !important;
+    white-space: nowrap !important;
+}
+
+.surattugas-table tbody td {
+    color: #495057;
+    vertical-align: middle !important;
+    font-size: 0.85rem;
+    padding: 0.6rem 0.5rem;
+    word-break: break-word;
+}
+
+.surattugas-table .col-no {
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 52px !important;
+    text-align: center;
+}
+
+.surattugas-table .col-nomor {
+    width: 175px !important;
+    min-width: 155px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    text-align: center;
+    font-weight: 600;
+}
+
+.surattugas-table .col-tanggal {
+    width: 110px !important;
+    min-width: 105px !important;
+    white-space: nowrap !important;
+    text-align: center;
+}
+
+.surattugas-table .col-perihal {
+    width: 300px !important;
+    min-width: 280px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.4;
+}
+
+.surattugas-table .col-personil {
+    width: 240px !important;
+    min-width: 220px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.35;
+}
+
+.surattugas-table .col-status {
+    width: 140px !important;
+    min-width: 130px !important;
+    text-align: center;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+
+.surattugas-table .col-aksi {
+    width: 160px !important;
+    min-width: 150px !important;
+    text-align: center;
+    white-space: nowrap !important;
+}
+
+/* Action Group */
+.surattugas-action-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.surattugas-action-group .btn {
+    padding: 0.28rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.35rem;
+    line-height: 1.2;
+}
+
+.surattugas-action-group .btn-icon-only {
+    width: 31px;
+    height: 31px;
+    padding: 0;
+}
+
+/* =====================================================
+   GLOBAL DATATABLES SSOT RULES:
+   1. Real Header in .dataTables_scrollHead:
+      - ALWAYS nowrap (never break title into multiple lines)
+      - Proper padding and bottom border
+   2. Mirror Dummy Header in .dataTables_scrollBody:
+      - MUST BE STRICTLY COLLAPSED TO 0 HEIGHT (never visible as empty row)
+   3. Mobile: Responsive controls & touch scrolling
+===================================================== */
+.dataTables_scrollHead thead th {
+    font-size: 0.82rem;
+    line-height: 1.25;
+    white-space: nowrap !important;
+    font-weight: 700;
+    color: #343a40;
+    vertical-align: middle !important;
+    background-color: #f8f9fa;
+    padding: 0.6rem 0.55rem !important;
+    border-bottom: 2px solid #dee2e6 !important;
+}
+
+.dataTables_wrapper .dataTables_scrollBody tbody td {
+    padding: 0.6rem 0.55rem !important;
+    vertical-align: top !important;
+}
+
+/* Hilangkan jarak/gap antara header table dan body table */
+.dataTables_scrollHead {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+}
+
+.dataTables_scrollHead table {
+    margin-bottom: 0 !important;
+    border-bottom: 2px solid #dee2e6 !important;
+}
+
+.dataTables_scrollBody {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+}
+
+.dataTables_scrollBody table {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    border-top: none !important;
+}
+
+.dataTables_scrollBody table > tbody > tr:first-child > td,
+.dataTables_scrollBody table > tbody > tr:first-child > th {
+    border-top: none !important;
+}
+
+.dataTables_scrollBody thead {
+    visibility: collapse !important;
+    line-height: 0 !important;
+    height: 0 !important;
+    border: none !important;
+}
+
+.dataTables_scrollBody thead tr {
+    visibility: collapse !important;
+    height: 0 !important;
+    line-height: 0 !important;
+    border: none !important;
+}
+
+.dataTables_scrollBody thead th,
+.dataTables_scrollBody thead td {
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    line-height: 0 !important;
+    font-size: 0 !important;
+    visibility: collapse !important;
+    background: transparent !important;
+}
+
+.dataTables_scrollBody thead th div.dataTables_sizing {
+    height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* SSOT Action Group - Stacking vertikal ke bawah (seperti Tembusan Memorandum) */
+.memo-action-stack,
+.suratkeluar-action-stack,
+.memo-action-group,
+.kotakproses-action-group,
+.surattugas-action-group,
+.tembusan-masuk-action-group,
+.tembusan-keluar-action-group,
+.surat-keluar-action-group,
+.disposisi-masuk-action-group,
+.disposisi-keluar-action-icons,
+.tembusan-disposisi-action-group,
+.surat-action-group {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+}
+
+.memo-action-stack .btn,
+.suratkeluar-action-stack .btn,
+.memo-action-group .btn,
+.kotakproses-action-group .btn,
+.surattugas-action-group .btn,
+.tembusan-masuk-action-group .btn,
+.tembusan-keluar-action-group .btn,
+.surat-keluar-action-group .btn,
+.disposisi-masuk-action-group .btn,
+.disposisi-keluar-action-icons .btn,
+.tembusan-disposisi-action-group .btn,
+.surat-action-group .btn {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 32px !important;
+    border-radius: 0.35rem !important;
+}
+
+.memo-action-stack .btn i,
+.suratkeluar-action-stack .btn i,
+.memo-action-group .btn i,
+.kotakproses-action-group .btn i,
+.surattugas-action-group .btn i,
+.tembusan-masuk-action-group .btn i,
+.tembusan-keluar-action-group .btn i,
+.surat-keluar-action-group .btn i,
+.disposisi-masuk-action-group .btn i,
+.disposisi-keluar-action-icons .btn i,
+.tembusan-disposisi-action-group .btn i,
+.surat-action-group .btn i {
+    margin: 0 !important;
+    font-size: 0.8125rem !important;
+}
+
+@media (max-width: 768px) {
+    .card {
+        border-radius: 0.5rem !important;
+        margin-bottom: 1rem !important;
+        overflow: hidden !important;
+    }
+
+    .card-header.card-header-bumn {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.5rem !important;
+        padding: 0.75rem 1rem !important;
+    }
+
+    .card-header.card-header-bumn .card-tools {
+        margin-left: 0 !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 0.35rem !important;
+    }
+
+    .card-header.card-header-bumn .card-tools .btn {
+        flex: 1 1 auto !important;
+        text-align: center !important;
+        justify-content: center !important;
+    }
+
+    .card-body {
+        padding: 0.75rem 0.65rem !important;
+        overflow: hidden !important;
+    }
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        float: none !important;
+        text-align: left !important;
+        width: 100% !important;
+        margin-bottom: 0.5rem;
+    }
+
+    .dataTables_wrapper .dataTables_filter {
+        margin-top: 0.25rem;
+    }
+
+    .dataTables_wrapper .dataTables_filter label {
+        display: flex !important;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100% !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        flex: 1 1 auto;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        float: none !important;
+        text-align: center !important;
+        width: 100% !important;
+        margin-top: 0.5rem;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .pagination {
+        justify-content: center !important;
+        flex-wrap: wrap !important;
+        gap: 2px !important;
+    }
+
+    .dataTables_scrollBody {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+}
+
+/* Global Table Header Background (Konsisten Abu-Abu Muda di Desktop & Mobile) */
+.table thead.thead-light th,
+.dataTables_scrollHead thead th,
+.dataTables_wrapper table thead.thead-light th {
+    background-color: #f8f9fa !important;
+    color: #343a40 !important;
+}
+
+/* =====================================================
+   END OF FILE
+===================================================== */

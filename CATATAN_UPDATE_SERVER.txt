@@ -1,0 +1,152 @@
+================================================================================
+SIPADI - CATATAN UPDATE / DEPLOYMENT PATCH SERVER
+Tanggal: 24 November 2026
+Branch: weektre
+Paket: SIPADI_Patch_20261124.zip / SIPADI_SiapKeServer_20261124.zip
+Dokumen Rilis: docs/laporan-audit-bug-sipadi-siklus-3/ / docs/sit-pengujian/
+Status Rilis: PRODUCTION READY RELEASE (Skor Kesehatan Sistem: 100 / 100)
+================================================================================
+
+1. RINGKASAN PEMBARUAN & AUDIT SIKLUS 1-3
+--------------------------------------------------------------------------------
+A. Remediasi Phantom Badge Disposisi Masuk Surat:
+   - Penyelarasan kueri fallback di NotificationService.php: fallback ke kepada_id
+     hanya berlaku jika kepada_assignment_id IS NULL, menyelaraskan 100% dengan
+     DisposisiController::buildMasukData.
+   - Penambahan safeguard status riil O(1) terindeks: detail status wajib didisposisi,
+     belum ada disposisi lanjutan, belum ada tanggapan, dan surat induk tidak dibatalkan.
+   - Hasil uji: 0 Discrepancy di seluruh 167 user penerima (100% sinkron 1:1).
+
+B. Audit 24 Skenario Sistem Integration Test (SIT Point 4):
+   - Verifikasi menyeluruh terhadap 24 test cases pada dokumen FRM-SIT-001:
+     1. Akun, Hak Akses & Assignment Jabatan (3 Skenario - 100% Berhasil)
+     2. Modul Rekam: Surat Keluar, Memorandum, Surat Tugas (5 Skenario - 100% Berhasil)
+     3. Modul Kotak Proses: Draft, Persetujuan, Finalisasi, Status (4 Skenario - 100% Berhasil)
+     4. Modul Surat & Memorandum: Masuk, Keluar, Disposisi, Tembusan (4 Skenario - 100% Berhasil)
+     5. Modul ARSIP SIPADI & Fallback Adapter Historis (3 Skenario - 100% Berhasil)
+     6. Modul Batal: Surat Keluar & Memorandum (2 Skenario - 100% Berhasil)
+     7. Kelola Data Master & Kuota Backdate (2 Skenario - 100% Berhasil)
+
+C. Hardening Keamanan Produksi & Stabilitas Server:
+   - Nginx Storage Hardening: Pemblokiran akses HTTP langsung ke direktori sensitif
+     (/storage/app/ dan /storage/framework/) untuk mencegah kebocoran dokumen.
+   - Path Traversal Mitigation: Verifikasi unduhan berkas melalui StoragePathService
+     dengan whitelist ekstensi dan validasi nama berkas aman.
+   - Sanitasi TinyMCE: Penerimaan HTML tersanitasi via MemoHtmlSanitizer pada form surat & memo.
+   - Penutupan Registrasi Publik: Penghapusan rute registrasi terbuka untuk mencegah akun liar.
+
+D. Monitoring Login, Rate Limiter Lockout & Audit Trail:
+   - Dashboard Super Admin: Pusat Monitoring Keamanan & Alarm Sistem (Status AMAN/SIAGA/BAHAYA).
+   - Fitur Buka Kunci Akun Cepat pada menu Monitoring Login untuk mereset Rate Limiter (5x salah password).
+   - TrackUserActivityMiddleware: Pencatatan jejak audit komprehensif (NIK, jabatan, IP, user-agent).
+   - Artisan Command activity-log:prune untuk pembersihan log berkala tanpa membebani storage.
+   - Modul Konfigurasi Versi Sistem Terpusat Superadmin.
+
+E. Audio Notifikasi & UI DataTables Instan:
+   - Sound card static noise reduction pasca playback audio selesai.
+   - Migrasi DataTables client-side non-AJAX instan di seluruh modul Kotak Proses, Surat, dan Memo.
+
+F. Remediasi Audit Keamanan Kode (Post-Audit Siklus 3):
+   - Isolasi Cache Pembatalan Dokumen: Menghilangkan Cache::flush() global pada pembatalan
+     final agar tidak mereset rate-limiter dan data lockout monitoring login.
+   - Penyelarasan Join Tembusan Disposisi: Sinkronisasi origin_id tabel inbox terhadap
+     disposisi_suratmasuk_id dan PK tembusan secara backward-compatible.
+   - Pencegahan Race Condition Pembatalan Pra-Final: Penerapan DB::transaction dan
+     lockForUpdate() pada SuratKeluarController::batalkan dengan validasi naskah belum final.
+   - Mitigasi Open Redirect: Pembatasan ketat relative path internal pada safeRedirectUrl.
+   - Sinkronisasi Sesi Multi-Assignment: Penulisan session active_assignment_id secara instan
+     saat aktivasi assignment jabatan.
+   - Filtrasi Status Aktif Penandatangan: Pembatasan validasi hak paraf dan TTE hanya untuk
+     assignment berstatus aktif.
+
+G. Penguatan Logika Memorandum, Surat Tugas & Eliminasi N+1 (Tahap 2):
+   - Aktivasi Guard TTE Memorandum: Menghilangkan redundansi syarat logika agar guard
+     assignment penandatangan memo aktif memblokir TTE di luar kewenangan jabatan.
+   - Reset Rantai Paraf Surat Tugas: Memastikan pengembalian naskah untuk revisi mereset
+     seluruh baris pemeriksa kembali ke 'pending' agar naskah revisi wajib diparaf ulang.
+   - Hardening Pembatalan Surat Tugas: Penerapan DB::transaction dan lockForUpdate() serta
+     validasi wajib alasan pembatalan minimal 5 karakter.
+   - Eliminasi N+1 Tembusan Disposisi: Batch pre-loading tindak lanjut disposisi pada
+     SuratController::buildTembusanDisposisiData untuk akselerasi loading data.
+
+H. Pencegahan Deadlock Alur Penugasan Berakhir (AssignmentEndProcessor & Reassignment Adapters):
+   - SuratKeluarPenandatanganWorkAdapter: Menambahkan adapter pengalihan penandatangan Surat Keluar
+     yang berstatus pending/menunggu TTE saat penugasan Plt/Plh pejabat bersangkutan berakhir.
+   - SuratTugasPenandatanganWorkAdapter: Menambahkan adapter pengalihan penandatangan Surat Tugas
+     yang berstatus pending/menunggu TTE saat penugasan pejabat bersangkutan berakhir.
+   - Sinkronisasi Disposisi Masuk pada DocumentInboxWorkAdapter: Memastikan baris fisik pada
+     tb_disposisi_suratmasuk_detail (kepada_assignment_id & kepada_id) ikut dialihkan secara sinkron
+     ke pejabat baru/definitif agar tugas disposisi terbuka tidak hilang dari tabel Disposisi Masuk.
+   - Dispatching Adapter Terarah: Memperbarui WorkReassignmentEngine untuk membedakan secara presisi
+     antara adapter pemeriksa dan penandatangan berdasarkan workType.
+
+I. Penyempurnaan Notifikasi Switch Assignment:
+   - Penggunaan displayJabatanLabel: Notifikasi perpindahan meja kerja kini bersih dan lugas
+     tanpa imbuhan redundan "Definitif" di belakang nama jabatan definitif.
+   - Penambahan badge peran dinamis untuk membedakan secara instan sesi Definitif vs Plh.
+
+J. Safe Deactivation Master Karyawan:
+   - Pengamanan penonaktifan karyawan: Memastikan penonaktifan status karyawan di menu Superadmin
+     tidak merusak relasi historis assignment maupun integritas naskah dinas masa lampau.
+
+K. Penguatan Reset Harian Nomor Agenda Surat Masuk:
+   - Penyelarasan siklus penomoran agenda surat masuk per hari dengan backward compatibility penuh.
+
+L. Refinement UI Filter Master Karyawan:
+   - Tombol Reset Filter pada banner Master Karyawan diubah dari warna putih silau (btn-light)
+     menjadi warna abu-abu netral (#64748b / btn-secondary) untuk kenyamanan visual pengguna.
+
+M. Dokumentasi & Buku Manual Resmi v1.1 (A4 Executive Publication Standard):
+   - MANUAL_BOOK_LENGKAP_BOD_PLH.pdf: 32 Halaman A4 presisi, cover Canva Enterprise standar
+     Danantara & SHS, sasaran Corporate Secretary, tanpa label BUMN, v1.1.
+   - MANUAL_BOOK_PEMBUATAN_ASSIGNMENT_JABATAN.pdf: 16 Halaman A4 panduan dual-entry path
+     (Master Karyawan & Kelola Assignment) dengan studi kasus riil Pegawai TES BOD 1 (ID: 910).
+
+N. Penyelarasan Final Audit Keamanan & Kinerja Backend (Claude Code Audit Verification):
+   1. [Surat Keluar - TTE] Strict Isolation 1:1 Meja Kerja Aktif: Penandatanganan Surat Keluar
+      kini memvalidasi kesesuaian penandatangan_assignment_id secara 1:1 dengan current_assignment_id
+      pengguna yang aktif (abort 403 jika tidak switch meja kerja), dengan backward-compatible fallback
+      karyawan_id hanya untuk dokumen era legacy (penandatangan_assignment_id NULL).
+   2. [Surat Keluar - Pemeriksa] Pure Legacy Fallback: Fallback pemeriksaan surat keluar kini
+      dibatasi murni untuk baris legacy (whereNull('assignment_id')), mencegah pengguna memaraf
+      atau mengembalikan naskah milik penugasan jabatan lain.
+   3. [Memorandum - TTD & Pemeriksa] Strict Active Assignment Enforcement:
+      - TTE Memorandum (MemoApprovalController::approveTtd) mewajibkan kesesuaian signerTargetAssignmentId
+        dengan current_assignment_id pengguna serta memverifikasi status penugasan aktif.
+      - Pemeriksa Memorandum (MemoPemeriksaChainService::assertUserIsActivePemeriksa) menolak (abort 403)
+        jika target assignment naskah berbeda dengan meja kerja yang sedang aktif.
+   4. [Badge Tembusan Disposisi] Eliminasi Phantom Badge Multi-Penerima: NotificationService::documentInboxUnreadCount
+      kini mengikat kueri td.id_karyawan dan td.assignment_id ke identitas pengguna aktif saat mengecek
+      status belum dilihat (td.dilihat_at is null), mencegah timbulnya badge bayangan akibat tembusan user lain.
+   5. [Isolasi Cache Pembatalan Final] Targeted Recipient Cache Invalidation: FinalDocumentCancellationService
+      kini secara presisi membersihkan cache notifikasi (NavbarNotificationComposer::clearCacheForUser)
+      hanya untuk penerima terdampak (surat keluar, tembusan, dan memo) alih-alih flush cache global.
+   6. [Eliminasi Total N+1 Tembusan Disposisi]: SuratController::buildTembusanDisposisiData kini
+      menghitung hasActiveDescendantAssignment satu kali di luar loop serta melakukan batch query pre-loading
+      untuk DocumentInbox dan DisposisiSuratMasuk, mereduksi puluhan kueri per request menjadi O(1).
+
+2. INSTRUKSI DEPLOYMENT DI SERVER
+--------------------------------------------------------------------------------
+1. Backup direktori/file terkait sebelum deployment:
+   cp -r /var/www/sipadi /var/www/sipadi_backup_$(date +%Y%m%d)
+
+2. Opsi A (Menggunakan Git di Server):
+   git checkout weektre
+   git pull origin weektre
+
+   Opsi B (Menggunakan Patch Zip):
+   Ekstrak file "SIPADI_Patch_20261124.zip" langsung ke root direktori instalasi SIPADI di server.
+
+   Opsi C (Menggunakan Full Build Zip):
+   Ekstrak file "SIPADI_SiapKeServer_20261124.zip" ke direktori server produksi.
+
+3. Bersihkan cache aplikasi dan view:
+   php artisan view:clear
+   php artisan cache:clear
+   php artisan config:clear
+   php artisan route:clear
+
+4. KESELAMATAN DATABASE (ZERO-WRITE / READ-ONLY DB CONSTRAINTS):
+   Pembaruan ini TIDAK memerlukan migrasi database, TIDAK mengubah skema, dan TIDAK
+   menjalankan query tulis (DILARANG MENJALANKAN 'php artisan migrate').
+================================================================================

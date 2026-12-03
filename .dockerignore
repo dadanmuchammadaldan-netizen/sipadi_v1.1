@@ -1,0 +1,15 @@
+node_modules
+vendor
+storage
+public/storage
+public/build
+.git
+.vscode
+.agents
+.cache
+.config
+backup
+*.log
+*.zip
+*.sql
+doc

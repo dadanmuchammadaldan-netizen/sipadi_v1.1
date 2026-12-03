@@ -1,0 +1,917 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        @page {
+            size: A4 portrait;
+            margin: 18mm 14mm 18mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Segoe UI', Arial, sans-serif;
+                font-size: 8pt;
+                color: #64748b;
+            }
+        }
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.55;
+            color: #1e293b;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 1. EXECUTIVE COVER PAGE (PAGE 1) */
+        .executive-cover {
+            height: 940px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            page-break-after: always;
+            padding: 30px 24px 24px 24px;
+            box-sizing: border-box;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .cover-top {
+            border-bottom: 3px solid #0f172a;
+            padding-bottom: 18px;
+        }
+        .cover-company {
+            font-size: 16pt;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .cover-unit {
+            font-size: 9.5pt;
+            font-weight: 600;
+            color: #0369a1;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .cover-center {
+            margin: auto 0;
+            text-align: center;
+            padding: 30px 10px;
+        }
+        .cover-badge {
+            display: inline-block;
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 8.5pt;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 5px 18px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+        .cover-main-title {
+            font-size: 19pt;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.35;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+        .cover-subtitle {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #475569;
+            line-height: 1.55;
+            max-width: 620px;
+            margin: 0 auto;
+        }
+        .cover-bottom {
+            border-top: 1.5px solid #cbd5e1;
+            padding-top: 16px;
+        }
+        .cover-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            font-size: 8.5pt;
+        }
+        .cover-meta-item {
+            color: #334155;
+        }
+        .cover-meta-item strong {
+            color: #0f172a;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* 2. PROPOSAL / SKRIPSI MODERN TABLE OF CONTENTS (PAGE 2) */
+        .toc-page-container {
+            page-break-after: always;
+            padding-top: 6px;
+        }
+        .toc-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2.5px solid #0f172a;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
+        .toc-main-heading {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .toc-col-label {
+            font-size: 8.5pt;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .toc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .toc-item {
+            display: flex;
+            align-items: baseline;
+            width: 100%;
+            line-height: 1.35;
+        }
+        .toc-item.toc-bab {
+            font-size: 8.8pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 6px;
+            padding-bottom: 1px;
+        }
+        .toc-item.toc-bab .toc-title {
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+        .toc-item.toc-bab .toc-page {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .toc-item.toc-sub {
+            font-size: 8.2pt;
+            font-weight: 500;
+            color: #334155;
+            padding-left: 18px;
+        }
+        .toc-item.toc-sub .toc-title {
+            color: #334155;
+        }
+        .toc-title {
+            flex-shrink: 0;
+            max-width: 82%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .toc-dots {
+            flex-grow: 1;
+            border-bottom: 1.2px dotted #94a3b8;
+            margin: 0 8px;
+            height: 1px;
+            position: relative;
+            top: -3px;
+        }
+        .toc-page {
+            flex-shrink: 0;
+            text-align: right;
+            min-width: 22px;
+            font-variant-numeric: tabular-nums;
+            font-size: 8.2pt;
+            color: #475569;
+        }
+
+        /* 3. HEADINGS & CONTENT */
+        h1 { display: none; }
+        h2 {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #0f172a;
+            border-bottom: 2px solid #0284c7;
+            padding-bottom: 4px;
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #0369a1;
+            margin-top: 16px;
+            margin-bottom: 6px;
+        }
+        p {
+            margin: 6px 0;
+            text-align: justify;
+        }
+        ul, ol {
+            margin: 6px 0 10px 22px;
+            padding: 0;
+        }
+        li { margin-bottom: 4px; }
+        hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 18px 0;
+        }
+
+        /* TABLES */
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 16px 0;
+            font-size: 8.5pt;
+        }
+        .doc-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+            text-align: left;
+            padding: 7px 10px;
+            border: 1px solid #0f172a;
+        }
+        .doc-table td {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+        }
+        .doc-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        /* CALLOUTS */
+        .callout {
+            border-left: 4px solid #0284c7;
+            background-color: #f0f9ff;
+            padding: 10px 14px;
+            margin: 12px 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 9pt;
+        }
+        .callout-note {
+            border-left-color: #0284c7;
+            background-color: #f0f9ff;
+        }
+        .callout-tip {
+            border-left-color: #059669;
+            background-color: #f0fdf4;
+        }
+
+        /* 4. BALANCED ENTERPRISE CARD WRAPPER - PROPORTIONAL & NO OVERFLOW */
+        .diagram-card {
+            margin: 16px auto;
+            max-width: 96%;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+            page-break-inside: avoid;
+            overflow: hidden;
+        }
+        .diagram-card-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .diagram-card-title {
+            font-size: 9pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .diagram-card-badge {
+            font-size: 7.5pt;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .diagram-card-body {
+            padding: 14px 16px;
+            background: #ffffff;
+            text-align: center;
+        }
+        .diagram-card-body svg {
+            max-width: 90% !important;
+            max-height: 600px !important;
+            height: auto !important;
+            display: block;
+            margin: 0 auto;
+        }
+        .chapter-break {
+            page-break-before: always;
+        }
+    </style></head><body><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Buku Panduan & Dokumentasi Alur Sistem SIPADI - PT Sang Hyang Seri</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 18mm 14mm 18mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Segoe UI', Arial, sans-serif;
+                font-size: 8pt;
+                color: #64748b;
+            }
+        }
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.55;
+            color: #1e293b;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 1. EXECUTIVE COVER PAGE (PAGE 1) */
+        .executive-cover {
+            height: 940px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            page-break-after: always;
+            padding: 30px 24px 24px 24px;
+            box-sizing: border-box;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .cover-top {
+            border-bottom: 3px solid #0f172a;
+            padding-bottom: 18px;
+        }
+        .cover-company {
+            font-size: 16pt;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .cover-unit {
+            font-size: 9.5pt;
+            font-weight: 600;
+            color: #0369a1;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .cover-center {
+            margin: auto 0;
+            text-align: center;
+            padding: 30px 10px;
+        }
+        .cover-badge {
+            display: inline-block;
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 8.5pt;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 5px 18px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+        .cover-main-title {
+            font-size: 19pt;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.35;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+        .cover-subtitle {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #475569;
+            line-height: 1.55;
+            max-width: 620px;
+            margin: 0 auto;
+        }
+        .cover-bottom {
+            border-top: 1.5px solid #cbd5e1;
+            padding-top: 16px;
+        }
+        .cover-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            font-size: 8.5pt;
+        }
+        .cover-meta-item {
+            color: #334155;
+        }
+        .cover-meta-item strong {
+            color: #0f172a;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* 2. PROPOSAL / SKRIPSI MODERN TABLE OF CONTENTS (PAGE 2) */
+        .toc-page-container {
+            page-break-after: always;
+            padding-top: 6px;
+        }
+        .toc-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2.5px solid #0f172a;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
+        .toc-main-heading {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .toc-col-label {
+            font-size: 8.5pt;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .toc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .toc-item {
+            display: flex;
+            align-items: baseline;
+            width: 100%;
+            line-height: 1.35;
+        }
+        .toc-item.toc-bab {
+            font-size: 8.8pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 6px;
+            padding-bottom: 1px;
+        }
+        .toc-item.toc-bab .toc-title {
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+        .toc-item.toc-bab .toc-page {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .toc-item.toc-sub {
+            font-size: 8.2pt;
+            font-weight: 500;
+            color: #334155;
+            padding-left: 18px;
+        }
+        .toc-item.toc-sub .toc-title {
+            color: #334155;
+        }
+        .toc-title {
+            flex-shrink: 0;
+            max-width: 82%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .toc-dots {
+            flex-grow: 1;
+            border-bottom: 1.2px dotted #94a3b8;
+            margin: 0 8px;
+            height: 1px;
+            position: relative;
+            top: -3px;
+        }
+        .toc-page {
+            flex-shrink: 0;
+            text-align: right;
+            min-width: 22px;
+            font-variant-numeric: tabular-nums;
+            font-size: 8.2pt;
+            color: #475569;
+        }
+
+        /* 3. HEADINGS & CONTENT */
+        h1 { display: none; }
+        h2 {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #0f172a;
+            border-bottom: 2px solid #0284c7;
+            padding-bottom: 4px;
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #0369a1;
+            margin-top: 16px;
+            margin-bottom: 6px;
+        }
+        p {
+            margin: 6px 0;
+            text-align: justify;
+        }
+        ul, ol {
+            margin: 6px 0 10px 22px;
+            padding: 0;
+        }
+        li { margin-bottom: 4px; }
+        hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 18px 0;
+        }
+
+        /* TABLES */
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 16px 0;
+            font-size: 8.5pt;
+        }
+        .doc-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+            text-align: left;
+            padding: 7px 10px;
+            border: 1px solid #0f172a;
+        }
+        .doc-table td {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+        }
+        .doc-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        /* CALLOUTS */
+        .callout {
+            border-left: 4px solid #0284c7;
+            background-color: #f0f9ff;
+            padding: 10px 14px;
+            margin: 12px 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 9pt;
+        }
+        .callout-note {
+            border-left-color: #0284c7;
+            background-color: #f0f9ff;
+        }
+        .callout-tip {
+            border-left-color: #059669;
+            background-color: #f0fdf4;
+        }
+
+        /* 4. BALANCED ENTERPRISE CARD WRAPPER - PROPORTIONAL & NO OVERFLOW */
+        .diagram-card {
+            margin: 16px auto;
+            max-width: 96%;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+            page-break-inside: avoid;
+            overflow: hidden;
+        }
+        .diagram-card-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .diagram-card-title {
+            font-size: 9pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .diagram-card-badge {
+            font-size: 7.5pt;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .diagram-card-body {
+            padding: 14px 16px;
+            background: #ffffff;
+            text-align: center;
+        }
+        .diagram-card-body svg {
+            max-width: 90% !important;
+            max-height: 600px !important;
+            height: auto !important;
+            display: block;
+            margin: 0 auto;
+        }
+        .chapter-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+<body>
+    
+<div class="executive-cover">
+    <div class="cover-top">
+        <div class="cover-company">PT SANG HYANG SERI</div>
+        <div class="cover-unit">SISTEM INFORMASI PERSURATAN & ARSIP DIGITAL (SIPADI)</div>
+    </div>
+    <div class="cover-center">
+        <div class="cover-badge">DOKUMEN ARSITEKTUR & PANDUAN RESMI</div>
+        <div class="cover-main-title">BUKU PANDUAN & DOKUMENTASI ALUR SISTEM SIPADI</div>
+        <div class="cover-subtitle">Standard Operating Procedure, Blueprint Transisi Era SSOT Jabatan, Kamus Modul Aplikasi, dan Diagram Alur Persuratan Digital Enterprise</div>
+    </div>
+    <div class="cover-bottom">
+        <div class="cover-meta-grid">
+            <div class="cover-meta-item">
+                <strong>Penerbit & Pemilik Sistem:</strong>
+                PT Sang Hyang Seri - Divisi Teknologi Informasi
+            </div>
+            <div class="cover-meta-item">
+                <strong>Klasifikasi Dokumen:</strong>
+                Enterprise Architecture & User Operational Guide
+            </div>
+            <div class="cover-meta-item">
+                <strong>Kebijakan Proteksi Data:</strong>
+                Zero Database Alteration (Read-Only Persistent DB)
+            </div>
+            <div class="cover-meta-item">
+                <strong>Versi Dokumen:</strong>
+                Edisi 2.4 Enterprise - Kompatibel Multi-Assignment
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+<div class="toc-page-container">
+    <div class="toc-header-bar">
+        <div class="toc-main-heading">DAFTAR ISI</div>
+        <div class="toc-col-label">Halaman</div>
+    </div>
+
+    <div class="toc-list">
+        <!-- BAB 1 -->
+        <div class="toc-item toc-bab">
+            <span class="toc-title">BAB 1 &nbsp; PETA GLOBAL SISTEM & PRINSIP MULTI-ASSIGNMENT</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">3</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">1.1 Gambaran Umum & Siklus Dokumen SIPADI</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">3</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">1.2 Konsep Multi-Assignment (Definitif, Plh, Plt, Tim Khusus)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">3</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">1.3 Matriks Aktor Sistem & Wewenang</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">3</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">1.4 Flowchart Alur Global SIPADI</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">4</span>
+        </div>
+
+        <!-- BAB 2 -->
+        <div class="toc-item toc-bab">
+            <span class="toc-title">BAB 2 &nbsp; ARSITEKTUR TRANSISI ERA: 100% ASSIGNMENT</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">5</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">2.1 Karakteristik Dokumen SIPADI (Era Legacy, Hybrid, Modern SSOT)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">5</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">2.2 Strict Write Path (Gerbang Tunggal Penyimpanan Data Baru)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">5</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">2.3 Fallback Read Path (Mekanisme Tampil & Cetak Data Historis)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">5</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">2.4 Kebijakan Data: Zero Database Alteration & Proteksi Arsip</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">6</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">2.5 Diagram Resolusi Data (Dual-Engine Read Adapter)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">6</span>
+        </div>
+
+        <!-- BAB 3 -->
+        <div class="toc-item toc-bab">
+            <span class="toc-title">BAB 3 &nbsp; ALUR MODUL REKAM (SURAT KELUAR, MEMO, SURAT TUGAS)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">7</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">3.1 Perekaman Surat Keluar (Internal & Eksternal)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">7</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">3.2 Perekaman Memorandum Elektronik</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">7</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">3.3 Perekaman Surat Tugas & Surat Masuk</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">7</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">3.4 Validasi Tujuan (Kepada), Tembusan (Jabatan Saja) & Rantai Pemeriksa</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">7</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">3.5 Activity Diagram Modul Rekam</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">8</span>
+        </div>
+
+        <!-- BAB 4 -->
+        <div class="toc-item toc-bab">
+            <span class="toc-title">BAB 4 &nbsp; ALUR MODUL KOTAK PROSES (DRAFT, PERSETUJUAN, FINALISASI)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">9</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">4.1 Tahap 1: Draft & Penataan Urutan Pemeriksa</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">9</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">4.2 Tahap 2: Persetujuan / Review Berjenjang (Pemeriksa)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">9</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">4.3 Tahap 3: Penandatanganan Elektronik (TTE / QR Code Sah)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">9</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">4.4 Tahap 4: Finalisasi, Penomoran Otomatis & Trigger Distribusi</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">10</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">4.5 Sequence Diagram Kotak Proses</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">10</span>
+        </div>
+
+        <!-- BAB 5 -->
+        <div class="toc-item toc-bab">
+            <span class="toc-title">BAB 5 &nbsp; ALUR SURAT & MEMORANDUM (MASUK, TEMBUSAN, DISPOSISI)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">11</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">5.1 Distribusi Otomatis ke Kotak Masuk & Tembusan</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">11</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">5.2 Manajemen Status Baca (Tracking Unread → Read)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">11</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">5.3 Rantai Disposisi Berjenjang (Instruksi & Target Jabatan)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">11</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">5.4 Flowchart Alur Distribusi & Disposisi</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">12</span>
+        </div>
+
+        <!-- BAB 6 -->
+        <div class="toc-item toc-bab">
+            <span class="toc-title">BAB 6 &nbsp; ALUR MODUL ARSIP SIPADI</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">13</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">6.1 Repositori Dokumen Sah & Kode Klasifikasi Arsip</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">13</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">6.2 Hak Keterbacaan Dokumen (Unit Kerja vs Korporasi)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">13</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">6.3 Pencarian Cepat, Filter Metadata & Unduh PDF Resmi</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">13</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">6.4 Flowchart Modul Arsip SIPADI</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">14</span>
+        </div>
+
+        <!-- BAB 7 -->
+        <div class="toc-item toc-bab">
+            <span class="toc-title">BAB 7 &nbsp; ALUR MODUL BATAL (SURAT KELUAR & MEMORANDUM)</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">15</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">7.1 Pembatalan Dokumen Draft vs Pembatalan Dokumen Sah</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">15</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">7.2 Dampak Transaksional & Sistematis Pembatalan</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">15</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">7.3 Pengembalian Kuota Nomor & Audit Log Pembatalan</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">16</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">7.4 Flowchart Tata Kelola Pembatalan Dokumen</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">17</span>
+        </div>
+
+        <!-- BAB 8 -->
+        <div class="toc-item toc-bab">
+            <span class="toc-title">BAB 8 &nbsp; CLASS DIAGRAM & MODEL ENTITY RELATIONSHIP</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">18</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">8.1 Model Inti Transaksi Surat & Memorandum</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">18</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">8.2 Model Arsitektur SSOT Jabatan</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">18</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">8.3 Model Master Organisasi & Penugasan</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">18</span>
+        </div>
+        <div class="toc-item toc-sub">
+            <span class="toc-title">8.4 Entity Relationship Diagram Arsitektur SIPADI</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page">19</span>
+        </div>
+    </div>
+</div>
+
+    <h1>BUKU PANDUAN DAN DOKUMENTASI LENGKAP ALUR SISTEM SIPADI</h1>
+<h3>PT SANG HYANG SERI</h3>
+<em>(Sistem Informasi Pengarsipan Digital)</em>
+<hr/>
+</body></html>

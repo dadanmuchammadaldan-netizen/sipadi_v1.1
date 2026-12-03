@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="100%" height="100%" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08" />
+    </filter>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#6d28d9" />
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b5cf6" />
+    </marker>
+  </defs>
+
+  <!-- Title Box -->
+  <rect x="25" y="15" width="850" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="45" y="44" font-size="15" font-weight="700" fill="#0f172a">SKENARIO 2: PENAMBAHAN MULTI-ASSIGNMENT PLH (VP ASSET &amp; INFORMATION TECHNOLOGY)</text>
+  <rect x="740" y="27" width="120" height="24" rx="12" fill="#8b5cf6" />
+  <text x="800" y="43" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">PLH JABATAN</text>
+
+  <!-- STEP 1: Cek & Nonaktifkan Plh Lama -->
+  <g transform="translate(40, 85)" filter="url(#shadow)">
+    <rect x="0" y="0" width="250" height="150" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="2" />
+    <rect x="0" y="0" width="250" height="36" rx="12" fill="#fffbeb" />
+    <!-- Badge Step 1: separated clearly with wide comfortable margin -->
+    <circle cx="22" cy="18" r="12" fill="url(#amberGrad)" />
+    <text x="22" y="22.5" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="54" y="22.5" font-size="11" font-weight="700" fill="#92400e">VERIFIKASI PLH LAMA</text>
+    
+    <text x="16" y="60" font-size="11.5" font-weight="700" fill="#1e293b">VP Asset &amp; IT (ID: 1058/981)</text>
+    <text x="16" y="78" font-size="10.5" fill="#64748b">Definitif: Isma Rezza Indrata</text>
+    <text x="16" y="94" font-size="10.5" fill="#64748b">Cek status penugasan Plh aktif lain</text>
+
+    <rect x="14" y="108" width="222" height="28" rx="6" fill="#fef3c7" />
+    <text x="125" y="126" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="middle">Jika Ada Plh Lama: SELESAIKAN</text>
+  </g>
+
+  <!-- Arrow 1 to 2 -->
+  <line x1="295" y1="160" x2="335" y2="160" stroke="#8b5cf6" stroke-width="2.5" marker-end="url(#arrow-purple)" stroke-dasharray="4,3" />
+
+  <!-- STEP 2: Buka Profil TES BOD 1 -->
+  <g transform="translate(340, 85)" filter="url(#shadow)">
+    <rect x="0" y="0" width="250" height="150" rx="12" fill="#ffffff" stroke="#8b5cf6" stroke-width="2" />
+    <rect x="0" y="0" width="250" height="36" rx="12" fill="#f5f3ff" />
+    <!-- Badge Step 2: separated clearly with wide comfortable margin -->
+    <circle cx="22" cy="18" r="12" fill="url(#purpleGrad)" />
+    <text x="22" y="22.5" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="54" y="22.5" font-size="10.5" font-weight="700" fill="#5b21b6">TAMBAH MULTI-ASSIGNMENT</text>
+
+    <text x="16" y="60" font-size="11.5" font-weight="700" fill="#1e293b">TES BOD 1 (ID: 910)</text>
+    <text x="16" y="78" font-size="10.5" fill="#0284c7">Jabatan 1: AVP IT (Definitif)</text>
+    <text x="16" y="94" font-size="10.5" fill="#64748b">Card Riwayat Assignment Jabatan</text>
+
+    <rect x="14" y="108" width="222" height="28" rx="6" fill="#ede9fe" />
+    <text x="125" y="126" font-size="10.5" font-weight="700" fill="#6d28d9" text-anchor="middle">Klik: + Tambah Assignment</text>
+  </g>
+
+  <!-- Arrow 2 to 3 -->
+  <line x1="595" y1="160" x2="635" y2="160" stroke="#8b5cf6" stroke-width="2.5" marker-end="url(#arrow-purple)" />
+
+  <!-- STEP 3: Formulir Plh -->
+  <g transform="translate(640, 85)" filter="url(#shadow)">
+    <rect x="0" y="0" width="230" height="150" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="2" />
+    <rect x="0" y="0" width="230" height="36" rx="12" fill="#ecfdf5" />
+    <!-- Badge Step 3: separated clearly with wide comfortable margin -->
+    <circle cx="22" cy="18" r="12" fill="url(#emeraldGrad)" />
+    <text x="22" y="22.5" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+    <text x="54" y="22.5" font-size="11" font-weight="700" fill="#065f46">KONFIGURASI PLH</text>
+
+    <text x="14" y="58" font-size="10.5" fill="#1e293b"><tspan font-weight="700">Jabatan:</tspan> VP Asset &amp; IT</text>
+    <text x="14" y="76" font-size="10.5" fill="#1e293b"><tspan font-weight="700">Jenis:</tspan> Plh. (Pelaksana Harian)</text>
+    <text x="14" y="94" font-size="10.5" fill="#1e293b"><tspan font-weight="700">Periode:</tspan> TMT Mulai s.d. Selesai</text>
+
+    <rect x="14" y="108" width="202" height="28" rx="6" fill="#d1fae5" />
+    <text x="115" y="126" font-size="10.5" font-weight="700" fill="#047857" text-anchor="middle">Simpan Assignment Plh</text>
+  </g>
+
+  <!-- Flow down to Result -->
+  <path d="M 755 240 L 755 270 L 450 270 L 450 300" fill="none" stroke="#8b5cf6" stroke-width="2.5" marker-end="url(#arrow-purple)" />
+
+  <!-- RESULT CARD: Dual Active Roles -->
+  <g transform="translate(75, 310)" filter="url(#shadow)">
+    <rect x="0" y="0" width="750" height="125" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+    
+    <rect x="20" y="16" width="36" height="36" rx="8" fill="#8b5cf6" />
+    <text x="38" y="40" font-size="18" fill="#ffffff" text-anchor="middle">⚡</text>
+    
+    <text x="68" y="32" font-size="13" font-weight="700" fill="#0f172a">HASIL: STATUS DUAL-ASSIGNMENT AKTIF (TIDAK SALING MENGHAPUS)</text>
+    <text x="68" y="50" font-size="11" fill="#64748b">Pegawai memegang 2 wewenang resmi bersamaan: Definitif (Primer) &amp; Plh (Sekunder)</text>
+
+    <line x1="20" y1="64" x2="730" y2="64" stroke="#e2e8f0" stroke-width="1" />
+
+    <text x="30" y="85" font-size="11" fill="#334155"><tspan font-weight="700">• Role 1 (Definitif):</tspan> AVP Information Technology (Operasional harian unit kerja)</text>
+    <text x="30" y="104" font-size="11" fill="#334155"><tspan font-weight="700">• Role 2 (Plh):</tspan> Plh. VP Asset &amp; Information Technology (Wewenang TTE persetujuan pimpinan divisi)</text>
+  </g>
+</svg>

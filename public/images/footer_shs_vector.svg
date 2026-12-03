@@ -1,0 +1,45 @@
+<?xml version="1.0" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 21000 2200" width="21000" height="2200" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; fill-rule:evenodd; clip-rule:evenodd">
+ <defs>
+  <style type="text/css">
+    .str1 {stroke:#FEFEFE;stroke-width:10}
+    .str0 {stroke:#FEFEFE;stroke-width:10}
+    .fil1 {fill:none}
+    .fil2 {fill:#333333}
+    .fil0 {fill:#1E2B7B}
+    .fnt0 {font-weight:normal;font-size:330px;font-family:'Segoe UI', Calibri, Arial, sans-serif}
+    .fnt2 {font-weight:normal;font-size:350px;font-family:'Segoe UI', Calibri, Arial, sans-serif}
+    .fnt1 {font-weight:bold;font-size:410px;font-family:'Segoe UI', Calibri, Arial, sans-serif}
+  </style>
+ </defs>
+ <g id="Layer_Footer">
+  <!-- Left Column: Company Info -->
+  <text x="1600" y="480" class="fil0 fnt1">PT Sang Hyang Seri (Persero)</text>
+  <text x="1600" y="980" class="fil0 fnt1">Gedung Graha Gabah</text>
+  <text x="1600" y="1460" class="fil2 fnt2">Jalan Raya Pasar Minggu Pertani No.1, Jakarta Selatan 12760</text>
+  <text x="1600" y="1930" class="fil2 fnt2">Telp (021) 7993108</text>
+
+  <!-- Middle/Right Column: Email -->
+  <g id="EmailGroup">
+   <g>
+    <rect class="fil0 str0" x="11000" y="1170" width="420" height="320" rx="26" ry="26"/>
+    <path class="fil1 str0" d="M11000 1224l157 100 28 18c6,4 12,9 19,12l14 0 19 -10 118 -77c0,0 73,-45 65,-45"/>
+    <path class="fil1 str0" d="M11406 1488l-151 -156c0,0 -30,21 -33,22 -2,1 -17,0 -17,0 -10,-6 -20,-12 -29,-18l-8 -5 -146 159"/>
+   </g>
+   <text x="11490" y="1450" class="fil0 fnt0">pusat@ptsanghyangseri.co.id</text>
+  </g>
+
+  <!-- Right Column: Website -->
+  <g id="WebGroup">
+   <g>
+    <ellipse class="fil0 str0" cx="15750" cy="1330" rx="210" ry="160"/>
+    <path class="fil1 str1" d="M15893 1447c-37,26 -88,43 -143,43 -59,0 -111,-18 -149,-46 24,-28 80,-47 145,-47 67,0 125,21 147,51z"/>
+    <path class="fil1 str0" d="M15894 1215c-38,-27 -88,-43 -144,-43 -58,0 -111,18 -149,46 24,28 80,47 145,47 68,0 126,-21 148,-51z"/>
+    <ellipse class="fil1 str0" cx="15748" cy="1330" rx="113" ry="159"/>
+    <line class="fil1 str0" x1="15540" y1="1330" x2="15960" y2="1330"/>
+    <line class="fil1 str0" x1="15743" y1="1171" x2="15740" y2="1492"/>
+   </g>
+   <text x="16060" y="1450" class="fil0 fnt0">www.ptsanghyangseri.co.id</text>
+  </g>
+ </g>
+</svg>

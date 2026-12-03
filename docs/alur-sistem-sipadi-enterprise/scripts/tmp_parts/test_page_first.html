@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    @page {
+        size: A4 portrait;
+        margin: 18mm 14mm;
+    }
+    @page :first {
+        margin: 0;
+    }
+    body { margin: 0; padding: 0; font-family: sans-serif; }
+    .cover {
+        width: 100vw;
+        height: 100vh;
+        background: #005fa3;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        page-break-after: always;
+    }
+    .page2 {
+        padding: 20px;
+    }
+</style>
+</head>
+<body>
+    <div class="cover"><h1>COVER PAGE FULL BLEED</h1></div>
+    <div class="page2"><h1>PAGE 2 WITH MARGINS</h1></div>
+</body>
+</html>

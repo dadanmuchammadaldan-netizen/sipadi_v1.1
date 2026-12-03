@@ -1,0 +1,24 @@
+
+<!DOCTYPE html>
+<html>
+<body>
+<iframe id="doc-frame" src="file:///E:/Local/SIPADI/docs/alur-sistem-sipadi-enterprise/printable_enterprise.html" style="width: 210mm; height: 100000px; border: none;"></iframe>
+<script>
+    window.onload = () => {
+        setTimeout(() => {
+            const doc = document.getElementById('doc-frame').contentDocument;
+            const h2s = doc.querySelectorAll('h1, h2, .diagram-card');
+            const pageHeight = 1122.5; // A4 standard px height at 96dpi approx with margins
+            // Collect bounding rects
+            const results = {};
+            h2s.forEach(el => {
+                const text = el.innerText.trim().substring(0, 40);
+                const rect = el.getBoundingClientRect();
+                results[text] = rect.top;
+            });
+            fetch('/report?data=' + encodeURIComponent(JSON.stringify(results)));
+        }, 1500);
+    };
+</script>
+</body>
+</html>

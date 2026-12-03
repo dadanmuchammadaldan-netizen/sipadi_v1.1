@@ -1,0 +1,446 @@
+[
+  {
+    "tag": "H2",
+    "text": "BAB 1: Peta Global Sistem, Multi-Assignment & Tata Kelola Aktor",
+    "offsetTop": 2094,
+    "top": 2093.859375
+  },
+  {
+    "tag": "H3",
+    "text": "1.1 Gambaran Umum & Siklus Dokumen SIPADI",
+    "offsetTop": 2142,
+    "top": 2141.75
+  },
+  {
+    "tag": "H3",
+    "text": "1.2 Konsep Multi-Assignment (Definitif, Plh, Plt)",
+    "offsetTop": 2392,
+    "top": 2392.203125
+  },
+  {
+    "tag": "H3",
+    "text": "1.3 Matriks Aktor Sistem & Wewenang",
+    "offsetTop": 2663,
+    "top": 2663.109375
+  },
+  {
+    "tag": "H3",
+    "text": "1.4 Flowchart Alur Global SIPADI",
+    "offsetTop": 3212,
+    "top": 3211.828125
+  },
+  {
+    "tag": "H3",
+    "text": "1.5 Alur Aktivitas & Peran Aktor SIPADI",
+    "offsetTop": 3884,
+    "top": 3883.90625
+  },
+  {
+    "tag": "H3",
+    "text": "1.6 Tata Kelola Pembuatan & Penambahan Assignment Jabatan (Dual-Entry Path)",
+    "offsetTop": 5356,
+    "top": 5356.03125
+  },
+  {
+    "tag": "H2",
+    "text": "BAB 2: Arsitektur Transisi Era: 100% Assignment Tanpa Merusak Data Historis",
+    "offsetTop": 6508,
+    "top": 6507.984375
+  },
+  {
+    "tag": "H3",
+    "text": "2.1 Tiga Era Karakteristik Dokumen SIPADI",
+    "offsetTop": 6556,
+    "top": 6555.875
+  },
+  {
+    "tag": "H3",
+    "text": "2.2 Strict Write Path (Gerbang Tunggal Penyimpanan Data Baru)",
+    "offsetTop": 6940,
+    "top": 6940.0625
+  },
+  {
+    "tag": "H3",
+    "text": "2.3 Fallback Read Path (Mekanisme Tampil & Cetak Data Historis)",
+    "offsetTop": 7124,
+    "top": 7123.5
+  },
+  {
+    "tag": "H3",
+    "text": "2.4 Kebijakan Data: Zero Database Alteration & Proteksi Arsip",
+    "offsetTop": 7287,
+    "top": 7287.296875
+  },
+  {
+    "tag": "H3",
+    "text": "2.5 Diagram Resolusi Data (Dual-Engine Read Adapter)",
+    "offsetTop": 7428,
+    "top": 7427.546875
+  },
+  {
+    "tag": "H2",
+    "text": "BAB 3: Alur Modul Rekam (Surat Keluar, Memo, Surat Masuk & Surat Tugas)",
+    "offsetTop": 8100,
+    "top": 8099.625
+  },
+  {
+    "tag": "H3",
+    "text": "3.1 Perekaman Surat Keluar (Internal & Eksternal)",
+    "offsetTop": 8148,
+    "top": 8147.515625
+  },
+  {
+    "tag": "H3",
+    "text": "3.2 Perekaman Memorandum Elektronik (Tata Kelola Memo Mandiri & Kode MM)",
+    "offsetTop": 8417,
+    "top": 8416.875
+  },
+  {
+    "tag": "H3",
+    "text": "3.3 Perekaman Surat Masuk Eksternal (Scan PDF, Sekretariat & Agenda Masuk)",
+    "offsetTop": 8705,
+    "top": 8705.421875
+  },
+  {
+    "tag": "H3",
+    "text": "3.4 Perekaman Surat Tugas",
+    "offsetTop": 9846,
+    "top": 9845.9375
+  },
+  {
+    "tag": "H3",
+    "text": "3.5 Validasi Tujuan (Kepada), Tembusan (Jabatan Saja) & Rantai Pemeriksa",
+    "offsetTop": 10010,
+    "top": 10009.734375
+  },
+  {
+    "tag": "H3",
+    "text": "3.6 Activity Diagram Modul Rekam",
+    "offsetTop": 10195,
+    "top": 10195.265625
+  },
+  {
+    "tag": "H2",
+    "text": "BAB 4: Alur Modul Kotak Proses (Draft, Persetujuan, Finalisasi & Status)",
+    "offsetTop": 10882,
+    "top": 10881.609375
+  },
+  {
+    "tag": "H3",
+    "text": "4.1 Tahap 1: Draft & Penataan Urutan Pemeriksa (Surat Keluar vs Memo)",
+    "offsetTop": 10930,
+    "top": 10929.5
+  },
+  {
+    "tag": "H3",
+    "text": "4.2 Tahap 2: Persetujuan / Review Berjenjang (Pemeriksa & Approval Memo)",
+    "offsetTop": 11093,
+    "top": 11093.296875
+  },
+  {
+    "tag": "H3",
+    "text": "4.3 Tahap 3: Penandatanganan Elektronik (TTE / QR Code Sah)",
+    "offsetTop": 11352,
+    "top": 11351.65625
+  },
+  {
+    "tag": "H3",
+    "text": "4.4 Tahap 4: Finalisasi, Penomoran Otomatis & Trigger Distribusi",
+    "offsetTop": 11534,
+    "top": 11534.1875
+  },
+  {
+    "tag": "H3",
+    "text": "4.5 Sequence Diagram Kotak Proses",
+    "offsetTop": 11753,
+    "top": 11753.265625
+  },
+  {
+    "tag": "H2",
+    "text": "BAB 5: Alur Surat & Memorandum (Masuk, Tembusan, Disposisi)",
+    "offsetTop": 12295,
+    "top": 12295.390625
+  },
+  {
+    "tag": "H3",
+    "text": "5.1 Distribusi Otomatis ke Kotak Masuk & Tembusan (Surat & Memorandum)",
+    "offsetTop": 12343,
+    "top": 12343.28125
+  },
+  {
+    "tag": "H3",
+    "text": "5.2 Manajemen Status Baca (Tracking Unread → Read)",
+    "offsetTop": 12526,
+    "top": 12525.8125
+  },
+  {
+    "tag": "H3",
+    "text": "5.3 Rantai Disposisi Berjenjang (Surat Masuk Eksternal & Disposisi Memo)",
+    "offsetTop": 12666,
+    "top": 12666.0625
+  },
+  {
+    "tag": "H3",
+    "text": "5.4 Flowchart Alur Distribusi & Disposisi",
+    "offsetTop": 13019,
+    "top": 13019.078125
+  },
+  {
+    "tag": "H2",
+    "text": "BAB 6: Alur Modul Arsip SIPADI",
+    "offsetTop": 13691,
+    "top": 13691.15625
+  },
+  {
+    "tag": "H3",
+    "text": "6.1 Repositori Dokumen Sah & Kode Klasifikasi Arsip",
+    "offsetTop": 13739,
+    "top": 13739.046875
+  },
+  {
+    "tag": "H3",
+    "text": "6.2 Hak Keterbacaan Dokumen (Unit Kerja vs Korporasi)",
+    "offsetTop": 13900,
+    "top": 13899.84375
+  },
+  {
+    "tag": "H3",
+    "text": "6.3 Pencarian Cepat, Filter Metadata & Unduh PDF Resmi",
+    "offsetTop": 14060,
+    "top": 14059.734375
+  },
+  {
+    "tag": "H3",
+    "text": "6.4 Flowchart Modul Arsip SIPADI",
+    "offsetTop": 14248,
+    "top": 14248.265625
+  },
+  {
+    "tag": "H2",
+    "text": "BAB 7: Alur Modul Batal (Surat Keluar & Memorandum)",
+    "offsetTop": 14920,
+    "top": 14920.34375
+  },
+  {
+    "tag": "H3",
+    "text": "7.1 Pembatalan Dokumen Draft vs Pembatalan Dokumen Sah",
+    "offsetTop": 14968,
+    "top": 14968.234375
+  },
+  {
+    "tag": "H3",
+    "text": "7.2 Dampak Transaksional & Sistematis Pembatalan",
+    "offsetTop": 15256,
+    "top": 15256.328125
+  },
+  {
+    "tag": "H3",
+    "text": "7.3 Pengembalian Kuota Nomor & Audit Log Pembatalan",
+    "offsetTop": 15419,
+    "top": 15419.21875
+  },
+  {
+    "tag": "H3",
+    "text": "7.4 Siklus Status Dokumen SIPADI",
+    "offsetTop": 15557,
+    "top": 15557.46875
+  },
+  {
+    "tag": "H3",
+    "text": "7.5 Flowchart Tata Kelola Pembatalan Dokumen",
+    "offsetTop": 16100,
+    "top": 16099.59375
+  },
+  {
+    "tag": "H2",
+    "text": "BAB 8: Class Diagram & Model Entity Relationship SIPADI",
+    "offsetTop": 16772,
+    "top": 16771.671875
+  },
+  {
+    "tag": "H3",
+    "text": "8.1 Model Inti Transaksi Surat, Memorandum & Surat Masuk",
+    "offsetTop": 16820,
+    "top": 16819.5625
+  },
+  {
+    "tag": "H3",
+    "text": "8.2 Model Arsitektur SSOT Jabatan",
+    "offsetTop": 17032,
+    "top": 17032.265625
+  },
+  {
+    "tag": "H3",
+    "text": "8.3 Model Master Organisasi & Penugasan",
+    "offsetTop": 17282,
+    "top": 17282.15625
+  },
+  {
+    "tag": "H3",
+    "text": "8.4 Model Entity Relationship Arsitektur SIPADI",
+    "offsetTop": 17423,
+    "top": 17423.125
+  },
+  {
+    "tag": "H1",
+    "text": "PENUTUP: Komitmen Tata Kelola Digital & Integritas Dokumen PT Sang Hyang Seri",
+    "offsetTop": 18294,
+    "top": 18293.953125
+  },
+  {
+    "tag": "H3",
+    "text": "Tiga Pilar Strategis Keunggulan SIPADI:",
+    "offsetTop": 18451,
+    "top": 18450.875
+  },
+  {
+    "tag": "H1",
+    "text": "LAMPIRAN A: Suplemen Diagram Rekayasa Sistem",
+    "offsetTop": 18811,
+    "top": 18810.53125
+  },
+  {
+    "tag": "H3",
+    "text": "A.1 DFD Level 0 (Context Diagram Global)",
+    "offsetTop": 18936,
+    "top": 18936.453125
+  },
+  {
+    "tag": "H3",
+    "text": "A.2 DFD Level 1 (Aliran Data 5 Proses Inti SIPADI)",
+    "offsetTop": 19674,
+    "top": 19673.625
+  },
+  {
+    "tag": "H3",
+    "text": "A.3 DFD Level 2 (Dekomposisi Kotak Proses & Perekaman Surat Masuk)",
+    "offsetTop": 20709,
+    "top": 20709.3125
+  },
+  {
+    "tag": "H3",
+    "text": "A.4 UML Use Case Diagram Menyeluruh (5 Aktor SIPADI)",
+    "offsetTop": 21378,
+    "top": 21377.921875
+  },
+  {
+    "tag": "H3",
+    "text": "A.5 Flowchart Percabangan Keputusan Kotak Proses (Decision Tree)",
+    "offsetTop": 22118,
+    "top": 22117.546875
+  },
+  {
+    "tag": "H3",
+    "text": "A.6 Flowchart Integritas Hash SHA-256 & Verifikasi QR Code TTE",
+    "offsetTop": 22914,
+    "top": 22914
+  },
+  {
+    "tag": "H3",
+    "text": "A.7 DRD (Diagram Relasi Data / Physical Database ERD - Crow's Foot)",
+    "offsetTop": 23727,
+    "top": 23726.546875
+  },
+  {
+    "tag": "H3",
+    "text": "A.8 UML Class Diagram: Domain Models & Relasi Eloquent Laravel",
+    "offsetTop": 25107,
+    "top": 25107.28125
+  },
+  {
+    "tag": "H3",
+    "text": "A.9 UML Class Diagram: Service, Action & Controller Architecture",
+    "offsetTop": 25696,
+    "top": 25695.59375
+  },
+  {
+    "tag": "H3",
+    "text": "A.10 Topologi Infrastruktur Server & Deployment Environment",
+    "offsetTop": 26067,
+    "top": 26067.140625
+  },
+  {
+    "tag": "H1",
+    "text": "LAMPIRAN B: Panduan Logika Bisnis & Katalog Query SQL Kritis",
+    "offsetTop": 26842,
+    "top": 26841.859375
+  },
+  {
+    "tag": "H3",
+    "text": "B.1 Formula Spesifikasi Format Penomoran Dokumen",
+    "offsetTop": 26948,
+    "top": 26948.140625
+  },
+  {
+    "tag": "H3",
+    "text": "B.2 Logika Dual-Engine Read Adapter (Transisi Data Historis vs SSOT)",
+    "offsetTop": 27498,
+    "top": 27497.6875
+  },
+  {
+    "tag": "H3",
+    "text": "B.3 Katalog Query SQL Kritis untuk Investigasi & Audit (DBA / DevOps)",
+    "offsetTop": 28061,
+    "top": 28060.875
+  },
+  {
+    "tag": "H1",
+    "text": "LAMPIRAN C: Laporan Kesehatan Sistem & Bug Tracking",
+    "offsetTop": 29424,
+    "top": 29424.40625
+  },
+  {
+    "tag": "H3",
+    "text": "C.1 Matriks Status Kesehatan Sistem Terkini (System Health Matrix)",
+    "offsetTop": 29550,
+    "top": 29550.328125
+  },
+  {
+    "tag": "H3",
+    "text": "C.2 Log Bug Terselesaikan (Resolved Issues Log)",
+    "offsetTop": 29939,
+    "top": 29938.671875
+  },
+  {
+    "tag": "H3",
+    "text": "C.3 Daftar Isu Terbuka / Bug Backlog & Rencana Aksi (Open Issues & Action Plan)",
+    "offsetTop": 30332,
+    "top": 30332.3125
+  },
+  {
+    "tag": "H1",
+    "text": "LAMPIRAN D: Tanya-Jawab Teknis & Operasional (FAQ / Q&A)",
+    "offsetTop": 30786,
+    "top": 30785.578125
+  },
+  {
+    "tag": "H3",
+    "text": "Q1: Bagaimana sistem menangani kondisi jika pejabat definitif sedang cuti atau penugasan luar kota dan ada naskah mendesak yang butuh TTE?",
+    "offsetTop": 30872,
+    "top": 30872.21875
+  },
+  {
+    "tag": "H3",
+    "text": "Q2: Apakah aman melakukan restrukturisasi nama atau pemecahan divisi tanpa merusak arsip dokumen yang terbit tahun-tahun lalu?",
+    "offsetTop": 31049,
+    "top": 31048.796875
+  },
+  {
+    "tag": "H3",
+    "text": "Q3: Apa yang harus dilakukan jika naskah resmi terlanjur terbit sah (SELESAI) namun ditemukan kesalahan data fatal yang mengharuskan pencabutan?",
+    "offsetTop": 31206,
+    "top": 31205.734375
+  },
+  {
+    "tag": "H3",
+    "text": "Q4: Bagaimana cara auditor eksternal memverifikasi keabsahan dokumen PDF SIPADI tanpa perlu memiliki akun login sistem?",
+    "offsetTop": 31431,
+    "top": 31431.40625
+  },
+  {
+    "tag": "H3",
+    "text": "Q5: Bagaimana jika pengguna membuka dokumen naskah terbitan tahun lama yang masih menggunakan format teks bebas tanpa relasi SSOT?",
+    "offsetTop": 31609,
+    "top": 31608.890625
+  }
+]

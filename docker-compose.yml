@@ -1,0 +1,123 @@
+services:
+    mysql:
+        image: mysql:8.0
+        container_name: sipadi-mysql
+        environment:
+            MYSQL_DATABASE: sipadi
+            MYSQL_ROOT_PASSWORD: root
+        ports:
+            - "3306:3306"
+        volumes:
+            - mysql_data:/var/lib/mysql
+        networks:
+            - sipadi_network
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+            timeout: 20s
+            retries: 10
+
+    php:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: sipadi-php
+        working_dir: /var/www
+        command: sh /var/www/docker/boot-php.sh
+        volumes:
+            - .:/var/www
+            - vendor_data:/var/www/vendor
+            - ./docker/php-fpm.dev.conf:/usr/local/etc/php-fpm.d/zz-sipadi.conf
+            - ./docker/php-opcache.dev.ini:/usr/local/etc/php/conf.d/zz-opcache.ini
+            - ./docker/php-upload-limits.ini:/usr/local/etc/php/conf.d/zz-upload-limits.ini
+        environment:
+            DB_HOST: mysql
+            DB_DATABASE: sipadi
+            DB_USERNAME: root
+            DB_PASSWORD: root
+            BROADCAST_CONNECTION: reverb
+            REVERB_APP_ID: 882552
+            REVERB_APP_KEY: tb1fbdvmw8v9qbtaoug4
+            REVERB_APP_SECRET: fkbvb10wecsgui6gc5t5
+            REVERB_HOST: reverb
+            REVERB_PORT: 8081
+            REVERB_SCHEME: http
+        depends_on:
+            mysql:
+                condition: service_healthy
+        networks:
+            - sipadi_network
+
+    reverb:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: sipadi-reverb
+        working_dir: /var/www
+        command: sh /var/www/docker/boot-reverb.sh
+        volumes:
+            - .:/var/www
+            - vendor_data:/var/www/vendor
+            - ./docker/php-opcache.dev.ini:/usr/local/etc/php/conf.d/zz-opcache.ini
+            - ./docker/php-upload-limits.ini:/usr/local/etc/php/conf.d/zz-upload-limits.ini
+        environment:
+            BROADCAST_CONNECTION: reverb
+            REVERB_APP_ID: 882552
+            REVERB_APP_KEY: tb1fbdvmw8v9qbtaoug4
+            REVERB_APP_SECRET: fkbvb10wecsgui6gc5t5
+            REVERB_HOST: reverb
+            REVERB_PORT: 8081
+            REVERB_SCHEME: http
+        depends_on:
+            mysql:
+                condition: service_healthy
+            php:
+                condition: service_started
+        ports:
+            - "8081:8081"
+        networks:
+            - sipadi_network
+
+    nginx:
+        image: nginx:alpine
+        container_name: sipadi-nginx
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - .:/var/www
+            - ./nginx.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - php
+        networks:
+            - sipadi_network
+
+    mailpit:
+        image: axllent/mailpit
+        container_name: sipadi-mailpit
+        ports:
+            - "1025:1025"
+            - "8025:8025"
+        networks:
+            - sipadi_network
+
+    phpmyadmin:
+        image: phpmyadmin:latest
+        container_name: sipadi-phpmyadmin
+        ports:
+            - "8080:80"
+        environment:
+            PMA_HOST: mysql
+            PMA_PORT: 3306
+            MYSQL_ROOT_PASSWORD: root
+        depends_on:
+            - mysql
+        networks:
+            - sipadi_network
+
+volumes:
+    mysql_data:
+    vendor_data:
+
+networks:
+    sipadi_network:
+        driver: bridge
