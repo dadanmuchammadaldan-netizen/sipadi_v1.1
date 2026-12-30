@@ -19,7 +19,7 @@
     if ($tinymcePreserveSuratSpacing) {
         $tinymcePlugins .= ' nonbreaking';
     }
-    $tinymceExtendedValidElements = 'ol[type|style|class],ul[type|style|class],li[style|class],table[style|border|cellpadding|cellspacing|width|height],thead[style],tbody[style],tr[style|height],td[style|colspan|rowspan|width|height],th[style|colspan|rowspan|width|height],p[style],div[style],span[style],blockquote[style|class],strong/b,em/i,u,br';
+    $tinymceExtendedValidElements = 'ol[type|start|style|class],ul[type|style|class],li[style|class],table[style|border|cellpadding|cellspacing|width|height],colgroup[span|width|style],col[span|width|style],thead[style],tbody[style],tr[style|height],td[style|colspan|rowspan|width|height],th[style|colspan|rowspan|width|height],p[style],div[style],span[style],blockquote[style|class],strong/b,em/i,u,br';
     $tinymcePasteRetainStyleProperties = $tinymcePreserveSuratSpacing
         ? 'margin-left margin-right margin-top margin-bottom padding padding-left padding-right text-indent line-height text-align font-family font-size font-weight font-style text-decoration color background-color vertical-align width height border border-collapse table-layout list-style-type'
         : '';
@@ -39,7 +39,7 @@
         $tinymceContentStyleRules[] = 'font-size: ' . $tinymceFontSize;
     }
     $tinymceContentStyleRules[] = 'line-height: ' . $tinymceLineHeight;
-    $tinymceContentStyleRules[] = 'padding: 19px 27px';
+    $tinymceContentStyleRules[] = 'padding: 20mm 20mm';
     $tinymcePaperContentExtra = $tinymcePaperMode
         ? ' html { height: auto !important; min-height: 100%; }'
             . ' body { overflow: visible; }'
@@ -49,7 +49,7 @@
         . ' box-sizing: border-box; width: 210mm; max-width: calc(100% - ' . $tinymcePaperSideGap . 'px); min-height: 297mm;'
         . ' margin: 24px auto; background: #fff;'
         . ' box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16); }'
-        . ' table { table-layout: fixed; max-width: 100%; }'
+        . ' table { border-collapse: collapse; max-width: 100%; }'
         . ' td, th { overflow-wrap: anywhere; }'
         . $tinymcePaperContentExtra
         . ($tinymceContentStyleExtra !== '' ? ' ' . $tinymceContentStyleExtra : '');
@@ -293,8 +293,10 @@
         font_family_formats: 'Segoe UI=Segoe UI,sans-serif;Andale Mono=andale mono,monospace;Arial=arial,helvetica,sans-serif;Arial Black=arial black,sans-serif;Book Antiqua=book antiqua,palatino,serif;Comic Sans MS=comic sans ms,sans-serif;Courier New=courier new,courier,monospace;Georgia=georgia,palatino,serif;Helvetica=helvetica,arial,sans-serif;Impact=impact,sans-serif;Symbol=symbol;Tahoma=tahoma,arial,helvetica,sans-serif;Terminal=terminal,monaco,monospace;Times New Roman=times new roman,times,serif;Trebuchet MS=trebuchet ms,geneva,sans-serif;Verdana=verdana,geneva,sans-serif;Webdings=webdings;Wingdings=wingdings,zapf dingbats',
         advlist_number_styles: 'default,decimal,lower-alpha,upper-alpha,lower-roman,upper-roman',
         advlist_bullet_styles: 'default,disc,circle,square',
+        table_sizing_mode: 'relative',
+        table_column_resizing: 'preservetable',
         indentation: '24pt',
-        indent_use_margin: @json($tinymcePreserveSuratSpacing),
+        indent_use_margin: true,
         content_style: @json($tinymceContentStyle),
         extended_valid_elements: @json($tinymceExtendedValidElements),
         valid_children: '+ol[li],+ul[li],+li[ol|ul]',
@@ -303,6 +305,40 @@
         paste_word_valid_elements: 'p,b,strong,i,em,u,s,strike,h1,h2,h3,h4,h5,h6,table,thead,tbody,tr,td,th,ol,ul,li,br,blockquote,span',
         paste_retain_style_properties: @json($tinymcePasteRetainStyleProperties),
         setup: function(editor) {
+            editor.on('keydown', function(event) {
+                if (event.key !== 'Tab') {
+                    return;
+                }
+
+                const node = editor.selection ? editor.selection.getNode() : null;
+                const listItem = node ? editor.dom.getParent(node, 'li') : null;
+                if (!listItem) {
+                    return;
+                }
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                editor.execCommand(event.shiftKey ? 'Outdent' : 'Indent');
+
+                const currentLi = editor.selection ? editor.selection.getNode() : null;
+                const parentOl = currentLi ? editor.dom.getParent(currentLi, 'ol') : null;
+                if (parentOl) {
+                    let depth = 0;
+                    let ancestor = parentOl.parentElement;
+                    while (ancestor) {
+                        if (ancestor.tagName && ancestor.tagName.toLowerCase() === 'ol') {
+                            depth++;
+                        }
+                        ancestor = ancestor.parentElement;
+                    }
+                    const levelTypes = ['1', 'a', 'i'];
+                    const targetType = levelTypes[depth % levelTypes.length];
+                    if (depth > 0 && !parentOl.getAttribute('type')) {
+                        parentOl.setAttribute('type', targetType);
+                    }
+                }
+            });
+
             editor.on('init', function() {
                 const editorBody = editor.getBody();
 

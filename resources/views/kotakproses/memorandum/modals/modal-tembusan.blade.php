@@ -162,7 +162,7 @@
 <div class="modal fade" id="modalTembusan" tabindex="-1" role="dialog" aria-labelledby="modalTembusanLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
-        <form method="POST" action="{{ route('kotakproses.memorandum.updateTembusan', $memo->id_memo) }}" id="formUbahTembusan">
+        <form method="POST" action="{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'updateTembusan', $memo->id_memo) }}" id="formUbahTembusan">
             @csrf
             @method('PUT')
 

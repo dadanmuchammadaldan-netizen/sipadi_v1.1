@@ -61,6 +61,13 @@ class NavbarNotificationComposer
                 'memoDraftCount' => 0,
                 'memoPersetujuanCount' => 0,
                 'memoFinalisasiCount' => 0,
+                'ndDraftCount' => 0,
+                'ndRevisiCount' => 0,
+                'ndPersetujuanCount' => 0,
+                'ndFinalisasiCount' => 0,
+                'ndMasukCount' => 0,
+                'ndTembusanCount' => 0,
+                'ndDisposisiMasukCount' => 0,
                 'suratKeluarDraftCount' => 0,
                 'suratTugasDraftCount' => 0,
                 'suratTugasPersetujuanCount' => 0,
@@ -114,6 +121,15 @@ class NavbarNotificationComposer
         // Revisi tetap dipisah di notification payload dan digabung di sidebar Draft.
         $memoDraftCount = $counts['memo_draft'];
 
+        // Nota Dinas counts (from service)
+        $ndDraftCount = $counts['nd_draft'] ?? 0;
+        $ndRevisiCount = $counts['nd_revisi'] ?? 0;
+        $ndPersetujuanCount = $counts['nd_persetujuan'] ?? 0;
+        $ndFinalisasiCount = $counts['nd_ttd'] ?? 0;
+        $ndMasukCount = $counts['nd_masuk'] ?? 0;
+        $ndTembusanCount = $counts['nd_tembusan'] ?? 0;
+        $ndDisposisiMasukCount = $counts['nd_disposisi_masuk'] ?? 0;
+
         // Memo persetujuan (from service)
         $memoPersetujuanCount = $counts['memo_persetujuan'];
 
@@ -163,6 +179,13 @@ class NavbarNotificationComposer
             'memoDraftCount',
             'memoPersetujuanCount',
             'memoFinalisasiCount',
+            'ndDraftCount',
+            'ndRevisiCount',
+            'ndPersetujuanCount',
+            'ndFinalisasiCount',
+            'ndMasukCount',
+            'ndTembusanCount',
+            'ndDisposisiMasukCount',
             'suratKeluarDraftCount',
             'suratTugasDraftCount',
             'suratTugasPersetujuanCount',

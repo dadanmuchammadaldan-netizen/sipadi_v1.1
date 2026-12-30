@@ -55,10 +55,10 @@ class RekamSuratKeluarController extends Controller
                 ->where('jabatan_id', (int) $activeAssignment->jabatan_id)
                 ->value('kuota') ?? 0)
             : 0;
-        $kodeNaskah = KodeNaskah::whereIn('kode_naskah', ['SE', 'SKL'])
+        $kodeNaskah = KodeNaskah::forRekamModule('surat_keluar')
             ->orderBy('kode_naskah')
             ->get();
-        $kodeArsip = KodeArsip::orderBy('kode_arsip')->get();
+        $kodeArsip = KodeArsip::where('status_id', 1)->orderBy('kode_arsip')->get();
         $karyawan = $this->suratKeluarInternalCandidates();
         $penandatanganKaryawanList = $this->suratKeluarActiveAssignmentCandidates()
             ->filter(fn (JabatanAssignment $row): bool => $this->isEligiblePenandatanganAssignment($row))
@@ -340,7 +340,7 @@ class RekamSuratKeluarController extends Controller
                 ->withInput();
         }
 
-        $kodeNaskah = KodeNaskah::whereIn('kode_naskah', ['SE', 'SKL'])
+        $kodeNaskah = KodeNaskah::forRekamModule('surat_keluar')
             ->orderBy('kode_naskah')
             ->firstOrFail();
 

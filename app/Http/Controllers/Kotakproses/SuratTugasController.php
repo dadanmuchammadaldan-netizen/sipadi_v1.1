@@ -20,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -158,13 +159,91 @@ class SuratTugasController extends Controller
         return array_values(array_unique(array_filter(array_map('intval', $ids))));
     }
 
-    public function status(): View
+    public function status(Request $request): View
     {
         $user = Auth::user();
+        $query = $this->buildSuratTugasStatusQuery($user);
+        $this->applySuratTugasStatusFilters($query, $request);
+
+        $list = $query->orderByDesc('created_at')->get();
+
+        return view('kotakproses.surattugas.status', [
+            'list' => $list,
+            'filterStatus' => trim((string) $request->query('filter_status', '')),
+            'filterTanggalDari' => trim((string) $request->query('filter_tanggal_dari', '')),
+            'filterTanggalSampai' => trim((string) $request->query('filter_tanggal_sampai', '')),
+        ]);
+    }
+
+    public function exportStatusExcel(Request $request)
+    {
+        $user = Auth::user();
+        $query = $this->buildSuratTugasStatusQuery($user);
+        $this->applySuratTugasStatusFilters($query, $request);
+
+        $rows = $this->mapSuratTugasExcelRows($query->orderByDesc('created_at')->get());
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\ArrayExport($rows, ['No', 'Tgl', 'No. Surat Tugas', 'Perihal', 'Penandatangan', 'Status']),
+            'status-surat-tugas-'.now()->format('Ymd-His').'.xlsx'
+        );
+    }
+
+    public function exportStatusZip(Request $request, \App\Services\RekapZipService $rekapZipService)
+    {
+        $user = Auth::user();
+        $query = $this->buildSuratTugasStatusQuery($user)->with(['penandatangan.jabatan.kodeJabatan']);
+        $this->applySuratTugasStatusFilters($query, $request);
+        $items = $query->orderByDesc('created_at')->get();
+
+        $excelRows = $this->mapSuratTugasExcelRows($items);
+        $kopSuratService = $this->kopSuratService;
+
+        return $rekapZipService->download(
+            $items,
+            'Rekap-SuratTugas_'.now()->format('Ymd-His').'.zip',
+            '00_Rekap_Indeks_Surat_Tugas.xlsx',
+            $excelRows,
+            ['No', 'Tgl', 'No. Surat Tugas', 'Perihal', 'Penandatangan', 'Status'],
+            static function (SuratTugas $surat) use ($kopSuratService): array {
+                $tgl = $surat->tanggal_surat ? \Carbon\Carbon::parse($surat->tanggal_surat)->format('Y-m-d') : 'tanpa-tanggal';
+                $nomor = \App\Services\RekapZipService::sanitizeSegment($surat->nomor_surat ?: ('st-'.$surat->id_surat_tugas), 'st-'.$surat->id_surat_tugas);
+                $folder = $tgl.'_'.$nomor;
+                $files = [];
+
+                $targetKopDate = $surat->tanggal_surat
+                    ?? ((string) $surat->status_surat === SuratTugas::STATUS_SELESAI ? ($surat->updated_at ?? $surat->created_at) : null);
+                $kopSurat = $kopSuratService->resolveKopForDate($targetKopDate);
+                $pdf = Pdf::loadView('kotakproses.suratkeluar.pdf.cetak_surat', [
+                    'surat' => $surat,
+                    'kopSurat' => $kopSurat,
+                    'signatureMode' => 'blank',
+                    'suratTugasMode' => true,
+                ])->setPaper('A4', 'portrait');
+                $files[] = ['name' => 'Surat_Tugas_'.$nomor.'.pdf', 'content' => $pdf->output()];
+
+                $lampiranList = json_decode((string) ($surat->lampiran ?? '[]'), true);
+                if (is_array($lampiranList)) {
+                    foreach ($lampiranList as $idx => $lampiran) {
+                        $rawPath = is_array($lampiran) ? ($lampiran['path_file'] ?? ($lampiran['path'] ?? '')) : (string) $lampiran;
+                        $lampiranPath = \App\Services\StoragePathService::resolveExistingAbsolutePath((string) $rawPath);
+                        if ($lampiranPath !== null && is_file($lampiranPath)) {
+                            $files[] = ['name' => 'Lampiran_'.($idx + 1).'_'.basename($lampiranPath), 'path' => $lampiranPath];
+                        }
+                    }
+                }
+
+                return ['folder' => $folder, 'files' => $files];
+            }
+        );
+    }
+
+    private function buildSuratTugasStatusQuery($user)
+    {
         $userId = $user->id_karyawan;
         $isSuperAdmin = method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
 
-        $list = SuratTugas::with([
+        return SuratTugas::with([
             'pembuat.jabatan',
             'pemeriksa.jabatan',
             'penandatangan.jabatan',
@@ -232,11 +311,51 @@ class SuratTugasController extends Controller
                         });
                     }
                 });
-            })
-            ->orderByDesc('created_at')
-            ->get();
+            });
+    }
 
-        return view('kotakproses.surattugas.status', compact('list'));
+    private function applySuratTugasStatusFilters($query, Request $request): void
+    {
+        $filterStatus = trim((string) $request->query('filter_status', ''));
+        if ($filterStatus !== '') {
+            match ($filterStatus) {
+                'draft' => $query->where('status_surat', SuratTugas::STATUS_DRAFT),
+                'revisi' => $query->where('status_surat', SuratTugas::STATUS_REVISI),
+                'menunggu_persetujuan' => $query->where('status_surat', SuratTugas::STATUS_MENUNGGU_PERSETUJUAN),
+                'menunggu_ttd' => $query->where('status_surat', SuratTugas::STATUS_MENUNGGU_TTD),
+                'selesai' => $query->where('status_surat', SuratTugas::STATUS_SELESAI),
+                'batal' => $query->where('status_surat', SuratTugas::STATUS_BATAL),
+                default => null,
+            };
+        }
+
+        $dari = trim((string) $request->query('filter_tanggal_dari', ''));
+        if ($dari !== '') {
+            $query->whereDate('tanggal_surat', '>=', $dari);
+        }
+
+        $sampai = trim((string) $request->query('filter_tanggal_sampai', ''));
+        if ($sampai !== '') {
+            $query->whereDate('tanggal_surat', '<=', $sampai);
+        }
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, SuratTugas>  $items
+     * @return array<int, array<int, mixed>>
+     */
+    private function mapSuratTugasExcelRows($items): array
+    {
+        return $items->values()->map(static function (SuratTugas $st, int $idx): array {
+            return [
+                $idx + 1,
+                optional($st->tanggal_surat ?? $st->created_at)->format('d-m-Y'),
+                $st->nomor_surat ?: '-',
+                $st->perihal,
+                $st->penandatangan?->nama_karyawan ?: '-',
+                strtoupper((string) $st->status_surat),
+            ];
+        })->all();
     }
 
     public function canViewSuratTugas(SuratTugas $surat, ?Karyawan $user): bool
@@ -1066,23 +1185,25 @@ class SuratTugasController extends Controller
 
     private function assignmentOptions(): \Illuminate\Support\Collection
     {
-        return JabatanAssignment::query()
-            ->with(['jabatan', 'karyawan'])
-            ->where('status', JabatanAssignment::STATUS_AKTIF)
-            ->get()
-            ->filter(fn (JabatanAssignment $assignment): bool => filled($assignment->karyawan?->nama_karyawan))
-            ->sortBy(function (JabatanAssignment $assignment): array {
-                $namaJabatan = trim((string) ($assignment->jabatan?->nama_jabatan ?? ''));
-                $namaKaryawan = trim((string) ($assignment->karyawan?->nama_karyawan ?? ''));
+        return Cache::remember('st_assignment_options_v1', 60, static function () {
+            return JabatanAssignment::query()
+                ->with(['jabatan', 'karyawan'])
+                ->where('status', JabatanAssignment::STATUS_AKTIF)
+                ->get()
+                ->filter(fn (JabatanAssignment $assignment): bool => filled($assignment->karyawan?->nama_karyawan))
+                ->sortBy(function (JabatanAssignment $assignment): array {
+                    $namaJabatan = trim((string) ($assignment->jabatan?->nama_jabatan ?? ''));
+                    $namaKaryawan = trim((string) ($assignment->karyawan?->nama_karyawan ?? ''));
 
-                return [
-                    ...\App\Support\JabatanOrder::sortKey($namaJabatan, $namaKaryawan),
-                    strtolower($namaJabatan),
-                    strtolower($namaKaryawan),
-                    (int) ($assignment->id ?? 0),
-                ];
-            })
-            ->values();
+                    return [
+                        ...\App\Support\JabatanOrder::sortKey($namaJabatan, $namaKaryawan),
+                        strtolower($namaJabatan),
+                        strtolower($namaKaryawan),
+                        (int) ($assignment->id ?? 0),
+                    ];
+                })
+                ->values();
+        });
     }
 
     private function matchesPemeriksa(SuratTugas $surat, int $userId): bool

@@ -6,6 +6,7 @@ use App\Models\Memo;
 use App\Models\MemoApproval;
 use App\Models\DocumentActor;
 use App\Models\DocumentRecipient;
+use App\Models\NotaDinas\NotaDinas;
 use App\Models\SuratKeluar;
 use App\Models\SuratTugas;
 use App\Support\Surat\SuratKeluarDocumentPresenter;
@@ -22,9 +23,49 @@ class DokumenFinalVerificationController extends Controller
         return match ($jenis) {
             'surat-keluar' => $this->suratKeluar($id),
             'memorandum' => $this->memorandum($id),
+            'nota-dinas' => $this->dokumenNaskah($id),
             'surat-tugas' => $this->suratTugas($id),
             default => abort(404),
         };
+    }
+
+    private function dokumenNaskah(int $id): View
+    {
+        $document = \App\Models\DokumenNaskah\DokumenNaskah::with([
+            'penandatangan',
+            'penandatanganAssignment.assignmentType',
+            'penandatanganAssignment.jabatan',
+            'approvals.karyawan',
+            'approvals.assignment.jabatan',
+        ])->whereKey($id)->firstOrFail();
+
+        $pemeriksa = $document->approvals
+            ->where('role', \App\Models\DokumenNaskah\DokumenNaskahApproval::ROLE_PEMERIKSA)
+            ->sortBy('urutan')
+            ->map(static fn ($a): string => trim((string) (
+                $a->assignment?->displayJabatanLabel() ?: $a->karyawan?->nama_karyawan ?: '-'
+            )))
+            ->filter()
+            ->values()
+            ->all();
+
+        return view('verifikasi.dokumen-final.surat-keluar', $this->verificationData(
+            document: $document,
+            isCancelled: $document->status === \App\Models\DokumenNaskah\DokumenNaskah::STATUS_BATAL,
+            status: (string) $document->status,
+            values: [
+                'jenisLabel' => 'Nota Dinas',
+                'cardTitle' => 'Informasi Nota Dinas',
+                'nomorLabel' => 'Nomor Nota Dinas',
+                'nomorDokumen' => $document->nomor_dokumen,
+                'tanggalLabel' => 'Tanggal Nota Dinas',
+                'tanggalDokumen' => $document->tanggal_dokumen,
+                'pemeriksa' => $pemeriksa,
+                'penandatangan' => $document->penandatanganAssignment?->displayJabatanLabel()
+                    ?: $document->penandatangan?->nama_karyawan
+                    ?: '-',
+            ],
+        ));
     }
 
     private function suratTugas(int $id): View
@@ -499,6 +540,72 @@ class DokumenFinalVerificationController extends Controller
                 'tembusan' => ($canonicalTembusan->isNotEmpty()
                     ? $canonicalTembusan->map(fn (DocumentRecipient $recipient): ?string => $this->documentRecipientAssignmentDisplay($recipient, $refDate))
                     : collect($legacyTembusanPenerima)->concat($legacyTembusanMemo))
+                    ->filter()
+                    ->values()
+                    ->all(),
+                'pemeriksa' => $reviewers,
+                'penandatangan' => $this->memoSignerAssignmentLabel($document),
+            ],
+        ));
+    }
+
+    private function notaDinas(int $id): View
+    {
+        $document = NotaDinas::with([
+            'pembatalFinal',
+            'documentActors.assignment.assignmentType',
+            'documentActors.assignment.jabatan',
+            'documentRecipients.assignment.assignmentType',
+            'documentRecipients.assignment.jabatan',
+            'documentRecipients.assignment.karyawan',
+            'pemeriksaApprovals.assignment.assignmentType',
+            'pemeriksaApprovals.assignment.jabatan',
+            'penandatanganAssignment.assignmentType',
+            'penandatanganAssignment.jabatan',
+            'penerima.assignment.assignmentType',
+            'penerima.assignment.jabatan',
+            'tembusanMemo.assignment.assignmentType',
+            'tembusanMemo.assignment.jabatan',
+        ])->whereKey($id)->firstOrFail();
+
+        $status = (string) $document->status_memo;
+        $isCancelled = $status === NotaDinas::STATUS_FINAL_DIBATALKAN;
+        $refDate = $document->tanggal_memo ?? $document->created_at;
+
+        $reviewers = $document->pemeriksaApprovals
+            ->sortBy('urutan')
+            ->map(fn (MemoApproval $approval): string => $this->memoApprovalAssignmentLabel($document, $approval))
+            ->filter()
+            ->values()
+            ->all();
+
+        $canonicalKepada = $document->documentRecipients
+            ->where('recipient_group', DocumentRecipient::GROUP_KEPADA)
+            ->sortBy('sequence')
+            ->values();
+        $canonicalTembusan = $document->documentRecipients
+            ->where('recipient_group', DocumentRecipient::GROUP_TEMBUSAN)
+            ->sortBy('sequence')
+            ->values();
+
+        return view('verifikasi.dokumen-final.nota-dinas', $this->verificationData(
+            document: $document,
+            isCancelled: $isCancelled,
+            status: $status,
+            values: [
+                'jenisLabel' => 'Nota Dinas',
+                'cardTitle' => 'Informasi Nota Dinas',
+                'nomorLabel' => 'Nomor Nota Dinas',
+                'nomorDokumen' => $document->nomor_memo,
+                'tanggalLabel' => 'Tanggal Nota Dinas',
+                'tanggalDokumen' => $document->tanggal_memo,
+                'kepada' => $canonicalKepada
+                    ->map(fn (DocumentRecipient $recipient): ?string => $this->documentRecipientAssignmentDisplay($recipient, $refDate))
+                    ->filter()
+                    ->values()
+                    ->all(),
+                'tembusan' => $canonicalTembusan
+                    ->map(fn (DocumentRecipient $recipient): ?string => $this->documentRecipientAssignmentDisplay($recipient, $refDate))
                     ->filter()
                     ->values()
                     ->all(),

@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html>
 
+@php
+    $isNotaDinasDoc = isset($memo) && method_exists($memo, 'isNotaDinas') && $memo->isNotaDinas();
+    $historyDocLabel = $isNotaDinasDoc ? 'Nota Dinas' : 'Memorandum';
+@endphp
 <head>
     <meta charset="utf-8">
-    <title>Riwayat Disposisi Memorandum</title>
+    <title>Riwayat Disposisi {{ $historyDocLabel }}</title>
 
     <style>
         @page {
@@ -187,7 +191,7 @@
             printed date {{ now()->format('d-m-Y h:i:sa') }}
         </div>
 
-        <h2 class="title">Riwayat Disposisi Memorandum</h2>
+        <h2 class="title">Riwayat Disposisi {{ $historyDocLabel }}</h2>
         <table class="meta">
             <tr>
                 <td class="meta-label">Nomor</td>

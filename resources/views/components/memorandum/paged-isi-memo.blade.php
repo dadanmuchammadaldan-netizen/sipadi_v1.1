@@ -61,13 +61,15 @@
             border-radius: 0.375rem;
         }
         .memo-static-viewer .surat-a4-sheet__content table {
-            width: 100% !important;
             max-width: 100% !important;
             border-collapse: collapse;
             margin: 1rem 0;
             table-layout: auto;
             border: 1px solid #cbd5e1;
             background: #ffffff;
+        }
+        .memo-static-viewer .surat-a4-sheet__content table:not([style*="width"]):not([width]) {
+            width: 100%;
         }
         .memo-static-viewer .surat-a4-sheet__content th,
         .memo-static-viewer .surat-a4-sheet__content td {

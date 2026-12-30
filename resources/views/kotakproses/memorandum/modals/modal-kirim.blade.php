@@ -12,7 +12,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                <form method="POST" action="{{ route('kotakproses.memorandum.kirim', $memo->id_memo) }}"
+                <form method="POST" action="{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'kirim', $memo->id_memo) }}"
                     class="form-kirim-memorandum">
                     @csrf
                     <button type="submit" class="btn btn-success btn-submit-kirim-memorandum">

@@ -464,7 +464,7 @@
                 $('#loadingKepadaCustom').show();
 
                 $.ajax({
-                    url: '{{ route('kotakproses.memorandum.updateKepadaCustom', $memo->id_memo) }}',
+                    url: '{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'updateKepadaCustom', $memo->id_memo) }}',
                     method: 'PUT',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),

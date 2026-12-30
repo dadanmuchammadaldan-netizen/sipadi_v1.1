@@ -1,6 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Isi Memorandum')
+@php
+    $isNotaDinasDoc = $memo->isNotaDinas();
+    $docLabel = $isNotaDinasDoc ? 'Nota Dinas' : 'Memorandum';
+    $docLower = strtolower($docLabel);
+    $kpPrefix = $isNotaDinasDoc ? 'kotakproses.notadinas.' : 'kotakproses.memorandum.';
+@endphp
+
+@section('title', 'Edit Isi '.$docLabel)
 
 @push('styles')
     <style>
@@ -16,9 +23,9 @@
 
     <section class="content-header">
         <div class="container-fluid">
-            <h4 class="mb-0">Edit Isi Memorandum</h4>
+            <h4 class="mb-0">Edit Isi {{ $docLabel }}</h4>
             <small class="text-muted">
-                Perbarui isi memorandum draft dengan format surat resmi
+                Perbarui isi {{ $docLower }} draft dengan format surat resmi
             </small>
         </div>
     </section>
@@ -29,12 +36,12 @@
             <div class="card shadow-sm border-0">
 
                 <div class="card-header bg-primary text-white">
-                    <b><i class="fas fa-file-alt"></i> Edit Isi Memorandum</b>
+                    <b><i class="fas fa-file-alt"></i> Edit Isi {{ $docLabel }}</b>
                 </div>
 
                 <div class="card-body">
 
-                    <form method="POST" action="{{ route('kotakproses.memorandum.updateIsi', $memo->id_memo) }}"
+                    <form method="POST" action="{{ route($kpPrefix.'updateIsi', $memo->id_memo) }}"
                         id="memo-edit-isi-form">
                         @csrf
                         @method('PUT')
@@ -52,7 +59,7 @@
 
                         <div class="mt-4 d-flex justify-content-end">
 
-                            <a href="{{ route('kotakproses.memorandum.show', $memo->id_memo) }}"
+                            <a href="{{ route($kpPrefix.'show', $memo->id_memo) }}"
                                 class="btn btn-secondary px-4 mr-2">
                                 <i class="fas fa-arrow-left"></i> Batal
                             </a>

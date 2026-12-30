@@ -6,7 +6,7 @@
 
         <div class="modal-content border-0 shadow-lg">
 
-            <form method="POST" action="{{ route('kotakproses.memorandum.batalkan', $memo->id_memo) }}">
+            <form method="POST" action="{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'batalkan', $memo->id_memo) }}">
                 @csrf
                 @method('PUT')
 

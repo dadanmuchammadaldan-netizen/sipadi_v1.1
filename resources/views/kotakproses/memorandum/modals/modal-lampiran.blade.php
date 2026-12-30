@@ -101,7 +101,7 @@
 
     <div class="modal-dialog modal-md" role="document">
 
-        <form id="form_modal_memo_lampiran" method="POST" action="{{ route('kotakproses.memorandum.lampiran.store', $memo->id_memo) }}"
+        <form id="form_modal_memo_lampiran" method="POST" action="{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'lampiran.store', $memo->id_memo) }}"
             enctype="multipart/form-data">
 
             @csrf

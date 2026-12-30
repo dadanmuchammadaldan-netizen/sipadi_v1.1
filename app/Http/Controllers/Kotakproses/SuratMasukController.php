@@ -17,12 +17,89 @@ use Illuminate\View\View;
 
 class SuratMasukController extends Controller
 {
-    public function status(): View
+    public function status(\Illuminate\Http\Request $request): View
     {
         /** @var Karyawan $user */
         $user = Auth::user();
 
-        $list = SuratMasuk::query()
+        $query = $this->buildSuratMasukStatusQuery($user);
+        $this->applySuratMasukStatusFilters($query, $request);
+
+        $list = $query->orderByDesc('created_at')
+            ->get()
+            ->map(function (SuratMasuk $suratMasuk): SuratMasuk {
+                $this->decorateSuratMasukReadContext($suratMasuk);
+
+                return $suratMasuk;
+            })
+            ->values();
+
+        return view('kotakproses.suratmasuk.status', [
+            'list' => $list,
+            'filterTanggalDari' => trim((string) $request->query('filter_tanggal_dari', '')),
+            'filterTanggalSampai' => trim((string) $request->query('filter_tanggal_sampai', '')),
+        ]);
+    }
+
+    public function exportStatusExcel(\Illuminate\Http\Request $request)
+    {
+        /** @var Karyawan $user */
+        $user = Auth::user();
+        $query = $this->buildSuratMasukStatusQuery($user);
+        $this->applySuratMasukStatusFilters($query, $request);
+
+        $rows = $this->mapSuratMasukExcelRows($query->orderByDesc('created_at')->get());
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\ArrayExport($rows, ['No', 'Tanggal', 'Nomor Agenda', 'Nomor Surat', 'Perihal', 'Tujuan']),
+            'status-surat-masuk-'.now()->format('Ymd-His').'.xlsx'
+        );
+    }
+
+    public function exportStatusZip(\Illuminate\Http\Request $request, \App\Services\RekapZipService $rekapZipService)
+    {
+        /** @var Karyawan $user */
+        $user = Auth::user();
+        $query = $this->buildSuratMasukStatusQuery($user)->with('lampiranFile');
+        $this->applySuratMasukStatusFilters($query, $request);
+        $items = $query->orderByDesc('created_at')->get();
+
+        $excelRows = $this->mapSuratMasukExcelRows($items);
+
+        return $rekapZipService->download(
+            $items,
+            'Rekap-SuratMasuk_'.now()->format('Ymd-His').'.zip',
+            '00_Rekap_Indeks_Surat_Masuk.xlsx',
+            $excelRows,
+            ['No', 'Tanggal', 'Nomor Agenda', 'Nomor Surat', 'Perihal', 'Tujuan'],
+            static function (SuratMasuk $suratMasuk): array {
+                $tgl = $suratMasuk->tanggal_surat ? \Carbon\Carbon::parse($suratMasuk->tanggal_surat)->format('Y-m-d') : 'tanpa-tanggal';
+                $nomor = \App\Services\RekapZipService::sanitizeSegment($suratMasuk->nomor_agenda ?: ($suratMasuk->nomor_surat ?: 'sm-'.$suratMasuk->id_surat_masuk), 'sm-'.$suratMasuk->id_surat_masuk);
+                $folder = $tgl.'_'.$nomor;
+                $files = [];
+
+                if (! empty($suratMasuk->file_surat)) {
+                    $mainPath = \App\Services\StoragePathService::resolveExistingAbsolutePath((string) $suratMasuk->file_surat);
+                    if ($mainPath !== null && is_file($mainPath)) {
+                        $files[] = ['name' => 'Surat_Masuk_'.$nomor.'.'.pathinfo($mainPath, PATHINFO_EXTENSION), 'path' => $mainPath];
+                    }
+                }
+
+                foreach (($suratMasuk->lampiranFile ?? collect()) as $idx => $lampiran) {
+                    $lampiranPath = \App\Services\StoragePathService::resolveExistingAbsolutePath((string) ($lampiran->path_file ?? ''));
+                    if ($lampiranPath !== null && is_file($lampiranPath)) {
+                        $files[] = ['name' => 'Lampiran_'.($idx + 1).'_'.basename((string) ($lampiran->nama_file ?: $lampiranPath)), 'path' => $lampiranPath];
+                    }
+                }
+
+                return ['folder' => $folder, 'files' => $files];
+            }
+        );
+    }
+
+    private function buildSuratMasukStatusQuery(Karyawan $user): Builder
+    {
+        return SuratMasuk::query()
             ->with([
                 'tujuan.jabatan',
                 'diinputOleh.jabatan',
@@ -44,17 +121,34 @@ class SuratMasukController extends Controller
                         }
                     }
                 });
-            })
-            ->orderByDesc('created_at')
-            ->get()
-            ->map(function (SuratMasuk $suratMasuk): SuratMasuk {
-                $this->decorateSuratMasukReadContext($suratMasuk);
+            });
+    }
 
-                return $suratMasuk;
-            })
-            ->values();
+    private function applySuratMasukStatusFilters(Builder $query, \Illuminate\Http\Request $request): void
+    {
+        $dari = trim((string) $request->query('filter_tanggal_dari', ''));
+        if ($dari !== '') {
+            $query->whereDate('tanggal_surat', '>=', $dari);
+        }
 
-        return view('kotakproses.suratmasuk.status', compact('list'));
+        $sampai = trim((string) $request->query('filter_tanggal_sampai', ''));
+        if ($sampai !== '') {
+            $query->whereDate('tanggal_surat', '<=', $sampai);
+        }
+    }
+
+    private function mapSuratMasukExcelRows($items): array
+    {
+        return $items->values()->map(static function (SuratMasuk $sm, int $idx): array {
+            return [
+                $idx + 1,
+                $sm->tanggal_surat ? \Carbon\Carbon::parse($sm->tanggal_surat)->format('d-m-Y') : '-',
+                $sm->nomor_agenda ?: '-',
+                $sm->nomor_surat ?: '-',
+                $sm->perihal ?: '-',
+                $sm->tujuan?->nama_karyawan ?: '-',
+            ];
+        })->all();
     }
 
     public function show(SuratMasuk $suratMasuk): View|RedirectResponse

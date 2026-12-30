@@ -69,7 +69,9 @@ class KodeNaskahController extends Controller
 
     public function store(StoreKodeNaskahRequest $request): RedirectResponse
     {
-        MasterKodeNaskah::create($request->validated());
+        $data = $request->validated();
+        $data['allowed_modules'] = array_values($request->input('allowed_modules', []));
+        MasterKodeNaskah::create($data);
 
         return redirect()
             ->route('kode-naskah.index')
@@ -86,7 +88,11 @@ class KodeNaskahController extends Controller
 
     public function update(UpdateKodeNaskahRequest $request, MasterKodeNaskah $kodeNaskah): RedirectResponse
     {
-        $kodeNaskah->update($request->validated());
+        $data = $request->validated();
+        $data['allowed_modules'] = (int) ($data['status_id'] ?? 0) === 1
+            ? array_values($data['allowed_modules'] ?? [])
+            : [];
+        $kodeNaskah->update($data);
 
         return redirect()
             ->route('kode-naskah.index', $this->indexQueryParams($request))
@@ -95,7 +101,11 @@ class KodeNaskahController extends Controller
 
     public function updateStatus(UpdateKodeNaskahStatusRequest $request, MasterKodeNaskah $kodeNaskah): RedirectResponse
     {
-        $kodeNaskah->update($request->validated());
+        $data = $request->validated();
+        if ((int) ($data['status_id'] ?? 0) !== 1) {
+            $data['allowed_modules'] = [];
+        }
+        $kodeNaskah->update($data);
 
         return redirect()
             ->route('kode-naskah.index', $this->indexQueryParams($request))

@@ -112,7 +112,10 @@ class MemorandumController extends Controller
         if (request()->query('view') === 'history_modal') {
             return view('memorandum.partials.modal-riwayat-disposisi', [
                 'history' => $disposisiHistory,
-                'historyPrintUrl' => route('kotakproses.memorandum.history.cetak', $memo->id_memo),
+                'historyPrintUrl' => route(
+                    $memo->isNotaDinas() ? 'kotakproses.notadinas.history.cetak' : 'kotakproses.memorandum.history.cetak',
+                    $memo->id_memo
+                ),
                 'historyModalId' => 'modalHistoryDisposisi',
                 'historyModalTitle' => 'Riwayat Disposisi',
                 'memo' => $memo,
@@ -175,6 +178,7 @@ class MemorandumController extends Controller
 
         // Base query for access
         $baseQuery = Memo::query()
+            ->excludeNotaDinas()
             ->whereIn('status_memo', [Memo::STATUS_SELESAI, Memo::STATUS_FINAL_DIBATALKAN]);
 
         if (! $user->isSuperAdmin()) {
@@ -678,6 +682,7 @@ class MemorandumController extends Controller
 
         // Base query
         $baseQuery = Memo::query()
+            ->excludeNotaDinas()
             ->whereIn('tb_memo.status_memo', [Memo::STATUS_SELESAI, Memo::STATUS_FINAL_DIBATALKAN]);
 
         if (! $user->isSuperAdmin()) {
@@ -1015,6 +1020,7 @@ class MemorandumController extends Controller
 
         // Base query for access
         $baseQuery = Memo::query()
+            ->excludeNotaDinas()
             ->whereIn('status_memo', [Memo::STATUS_SELESAI, Memo::STATUS_FINAL_DIBATALKAN]);
 
         if (! $user->isSuperAdmin()) {
@@ -1979,6 +1985,7 @@ class MemorandumController extends Controller
         $hasAssignmentColumn = Schema::hasColumn('tb_memo_penerima', 'assignment_id');
 
         $memos = Memo::with($this->incomingMemoEagerRelations())
+            ->excludeNotaDinas()
             ->whereIn('status_memo', [Memo::STATUS_SELESAI, Memo::STATUS_FINAL_DIBATALKAN])
             ->where(function ($q) use ($user, $allowedRecipientIds, $allowedRecipientAssignmentIds, $hasDocRecipients, $hasAssignmentColumn) {
                 if ($user->isSuperAdmin()) {
@@ -2294,6 +2301,7 @@ class MemorandumController extends Controller
             'documentActors.assignment.jabatan',
             'documentActors.assignment.karyawan',
         ])
+            ->excludeNotaDinas()
             ->whereIn('status_memo', [Memo::STATUS_SELESAI, Memo::STATUS_FINAL_DIBATALKAN])
             ->where(function ($query) use ($user, $userId) {
                 if ($user->isSuperAdmin()) {
@@ -2384,6 +2392,7 @@ class MemorandumController extends Controller
             'documentRecipients.assignment.jabatan',
             'documentRecipients.assignment.karyawan',
         ])
+            ->excludeNotaDinas()
             ->whereIn('status_memo', [Memo::STATUS_SELESAI, Memo::STATUS_FINAL_DIBATALKAN])
             ->whereHas('tembusanMemo', function ($tembusan) use ($user, $allowedRecipientIds, $allowedRecipientAssignmentIds, $hasAssignmentColumn) {
                 // Modul Tembusan Memorandum hanya memakai relasi tb_tembusan_memo.

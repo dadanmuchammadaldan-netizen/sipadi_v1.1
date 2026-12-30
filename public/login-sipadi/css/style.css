@@ -34,7 +34,7 @@
 .bg {
     position: absolute;
     inset: 0;
-    background: url("../img/Background_New_Mural.jpeg") center / cover no-repeat;
+    background: url("../img/Background_New_Mural_opt.jpg") center / cover no-repeat;
     z-index: 1;
 }
 

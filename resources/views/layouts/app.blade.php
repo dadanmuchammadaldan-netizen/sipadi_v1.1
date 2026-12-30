@@ -28,12 +28,8 @@
     <!-- Icons -->
     <link href="{{ asset('adminshs/vendor/css/bootstrap-icons.css') }}" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('adminshs/vendor/css/fontawesome.min.css') }}" />
-    <!-- Font Poppins (lokal) -->
+    <!-- Font Poppins (lokal - bebas ketergantungan CDN internet) -->
     <link href="{{ asset('adminshs/vendor/css/poppins.css') }}?v={{ filemtime(public_path('adminshs/vendor/css/poppins.css')) }}" rel="stylesheet">
-    <!-- Font Poppins (Google Fonts CDN) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- DataTables -->
     <link rel="stylesheet" href="{{ asset('adminshs/vendor/css/dataTables.bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminshs/vendor/css/responsive.bootstrap4.min.css') }}">
@@ -534,6 +530,11 @@
             });
         }
     </script>
+<script>
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+    });
+</script>
 </body>
 
 </html>

@@ -30,6 +30,8 @@ class UpdateKodeNaskahRequest extends FormRequest
             ],
             'deskripsi' => ['nullable', 'string'],
             'status_id' => ['required', 'integer', 'exists:tb_status,id_status'],
+            'allowed_modules' => ['nullable', 'array'],
+            'allowed_modules.*' => ['string', Rule::in(array_keys(\App\Models\KodeNaskah\KodeNaskah::REKAM_MODULES))],
         ];
     }
 

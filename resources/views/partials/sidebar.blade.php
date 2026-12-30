@@ -26,6 +26,16 @@
     $revisiCount = $pendingRevisi ?? 0;
     $persetujuanCount = $memoPersetujuanCount ?? 0;
     $finalisasiCount = $memoFinalisasiCount ?? 0;
+    $ndDraftCount = $ndDraftCount ?? 0;
+    $ndRevisiCount = $ndRevisiCount ?? 0;
+    $ndPersetujuanCount = $ndPersetujuanCount ?? 0;
+    $ndFinalisasiCount = $ndFinalisasiCount ?? 0;
+    $ndMasukCount = $ndMasukCount ?? 0;
+    $ndTembusanCount = $ndTembusanCount ?? 0;
+    $ndDisposisiMasukCount = $ndDisposisiMasukCount ?? 0;
+    $ndMainMenuCount = $ndMasukCount + $ndTembusanCount + $ndDisposisiMasukCount;
+    $ndDraftSidebarCount = $ndDraftCount + $ndRevisiCount;
+    $ndSidebarCount = $ndDraftSidebarCount + $ndPersetujuanCount + $ndFinalisasiCount;
     $suratKeluarDraftCount = $suratKeluarDraftCount ?? 0;
     $suratTugasDraftCount = $suratTugasDraftCount ?? 0;
     $suratTugasPersetujuanCount = $suratTugasPersetujuanCount ?? 0;
@@ -49,7 +59,7 @@
     $suratKeluarDraftRevisiSidebarCount +
     $suratKeluarPersetujuanCount +
     $suratKeluarFinalisasiCount;
-    $kotakProsesCount = $memoSidebarCount + $suratKeluarSidebarCount + $suratTugasSidebarCount;
+    $kotakProsesCount = $memoSidebarCount + $ndSidebarCount + $suratKeluarSidebarCount + $suratTugasSidebarCount;
     $showKotakProses = $memoSidebarCount > 0;
     $showKotakMemo = $draftSidebarCount > 0 || $persetujuanCount > 0 || $finalisasiCount > 0;
     $suratKeluarContext = $suratKeluarContext ?? null;
@@ -90,9 +100,23 @@
     request()->routeIs('memorandum.finalisasi.show') ||
     request()->routeIs('memorandum.status*');
 
-    $isKotakprosesActive = (request()->is('kotakproses/*') || $isMemoWorkflow) && $suratKeluarContext !== 'surat';
+    $isNotaDinasWorkflow =
+    request()->is('nota-dinas/pemeriksa*') ||
+    request()->is('nota-dinas/penandatangan*') ||
+    request()->is('nota-dinas/status*') ||
+    request()->routeIs('nota-dinas.pemeriksa*') ||
+    request()->routeIs('nota-dinas.persetujuan.show') ||
+    request()->routeIs('nota-dinas.penandatangan*') ||
+    request()->routeIs('nota-dinas.finalisasi.show') ||
+    request()->routeIs('nota-dinas.status*');
+
+    $isNdFromMenu = request()->routeIs('naskah-dinas.kotakproses.show') && in_array(request('from'), ['masuk', 'tembusan', 'keluar'], true);
+    $isNdKotakProsesRoute = request()->routeIs('naskah-dinas.kotakproses.*') && ! $isNdFromMenu;
+    $isKotakprosesActive = (request()->is('kotakproses/*') || $isMemoWorkflow || $isNotaDinasWorkflow || $isNdKotakProsesRoute) && $suratKeluarContext !== 'surat';
 
     $isKotakMemoActive = request()->is('kotakproses/memorandum*') || $isMemoWorkflow;
+    $isKotakNotaDinasActive = request()->is('kotakproses/nota-dinas*') || $isNotaDinasWorkflow || $isNdKotakProsesRoute;
+    $isNotaDinasMenuActive = (request()->routeIs('nota-dinas.*') || request()->routeIs('naskah-dinas.menu.*') || request()->routeIs('naskah-dinas.disposisi.*') || $isNdFromMenu) && ! $isNotaDinasWorkflow;
     $isKotakSuratKeluarActive = request()->is('kotakproses/suratkeluar*') && $suratKeluarContext !== 'surat';
     $isKotakSuratTugasActive = request()->routeIs('kotakproses.surattugas.*');
     $isSuratKeluarSuratActive =
@@ -172,6 +196,19 @@
     $canAccessRekamSuratMasuk = $currentUserWithLvJabatan instanceof \App\Models\Karyawan
         && $currentUserWithLvJabatan->canAccessRekamSuratMasuk();
     $rekamRestrictionTitle = 'Akses Rekam tidak tersedia untuk level Bod-4';
+
+    $moduleLifecycle = app(\App\Services\ModuleLifecycleService::class);
+    $canCreateNotaDinas = $moduleLifecycle->canCreate('nota_dinas');
+    $canCreateMemorandum = $moduleLifecycle->canCreate('memorandum');
+    $canCreateSuratTugas = $moduleLifecycle->canCreate('surat_tugas');
+    $canCreateSuratKeluar = $moduleLifecycle->canCreate('surat_keluar');
+    $canCreateSuratMasuk = $moduleLifecycle->canCreate('surat_masuk');
+    $showNotaDinasMenu = $moduleLifecycle->isVisibleInSidebar('nota_dinas');
+    $showMemorandumMenu = $moduleLifecycle->isVisibleInSidebar('memorandum');
+    $showSuratTugasMenu = $moduleLifecycle->isVisibleInSidebar('surat_tugas');
+    $showSuratKeluarMenu = $moduleLifecycle->isVisibleInSidebar('surat_keluar');
+    $showSuratMasukMenu = $moduleLifecycle->isVisibleInSidebar('surat_masuk');
+    $showSuratMenu = $showSuratKeluarMenu || $showSuratMasukMenu;
     @endphp
 
     @php
@@ -350,9 +387,10 @@
                     $isKopSuratActive = request()->routeIs('superadmin.kop-surat.*');
                     $isKelolaDataMasterActive = request()->routeIs('superadmin.manage');
                     $isVersiRilisActive = request()->routeIs('superadmin.konfigurasi-sistem.*');
+                    $isManajemenModulActive = request()->routeIs('superadmin.manajemen-modul.*');
                     $isSuaraNotifikasiActive = request()->routeIs('superadmin.suara-notifikasi.*');
                     $isPengkinianKontakActive = request()->routeIs('superadmin.pengkinian-kontak.*');
-                    $isKonfigurasiSistemActive = $isVersiRilisActive || $isSuaraNotifikasiActive || $isPengkinianKontakActive;
+                    $isKonfigurasiSistemActive = $isVersiRilisActive || $isManajemenModulActive || $isSuaraNotifikasiActive || $isPengkinianKontakActive;
                     $isPengaturanActive = $isKopSuratActive || $isKelolaDataMasterActive || $isKonfigurasiSistemActive;
                 @endphp
                 <li class="nav-item {{ $isPengaturanActive ? 'menu-open' : '' }}">
@@ -391,6 +429,12 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
+                                    <a href="{{ route('superadmin.manajemen-modul.index') }}"
+                                        class="nav-link {{ $isManajemenModulActive ? 'active' : '' }}">
+                                        <p>Manajemen Modul</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
                                     <a href="{{ route('superadmin.suara-notifikasi.index') }}"
                                         class="nav-link {{ $isSuaraNotifikasiActive ? 'active' : '' }}">
                                         <p>Notifikasi Suara</p>
@@ -420,6 +464,16 @@
                         <i class="right fas fa-angle-left"></i>
                     </a>
                     <ul class="nav nav-treeview">
+                        @if ($canCreateNotaDinas)
+                        <li class="nav-item">
+                            <a href="{{ $isBod4RestrictedRekam ? 'javascript:void(0)' : route('rekam.naskah-dinas.create') }}"
+                                class="nav-link {{ request()->routeIs('rekam.naskah-dinas.*') && ! $isBod4RestrictedRekam ? 'active' : '' }} {{ $isBod4RestrictedRekam ? 'disabled text-muted' : '' }}"
+                                @if ($isBod4RestrictedRekam) title="{{ $rekamRestrictionTitle }}" style="pointer-events:none; opacity:.55;" aria-disabled="true" @endif>
+                                <p>Nota Dinas</p>
+                            </a>
+                        </li>
+                        @endif
+                        @if ($canCreateMemorandum)
                         <li class="nav-item">
                             <a href="{{ $isBod4RestrictedRekam ? 'javascript:void(0)' : route('rekam.memorandum.create') }}"
                                 class="nav-link {{ request()->routeIs('rekam.memorandum.*') && ! $isBod4RestrictedRekam ? 'active' : '' }} {{ $isBod4RestrictedRekam ? 'disabled text-muted' : '' }}"
@@ -427,6 +481,8 @@
                                 <p>Memorandum</p>
                             </a>
                         </li>
+                        @endif
+                        @if ($canCreateSuratTugas)
                         <li class="nav-item">
                             <a href="{{ $isBod4RestrictedRekam ? 'javascript:void(0)' : route('rekam.surattugas.create') }}"
                                 class="nav-link {{ request()->routeIs('rekam.surattugas.*') && ! $isBod4RestrictedRekam ? 'active' : '' }} {{ $isBod4RestrictedRekam ? 'disabled text-muted' : '' }}"
@@ -434,6 +490,8 @@
                                 <p>Surat Tugas</p>
                             </a>
                         </li>
+                        @endif
+                        @if ($canCreateSuratKeluar)
                         <li class="nav-item">
                             <a href="{{ $isBod4RestrictedRekam ? 'javascript:void(0)' : route('rekam.suratkeluar.create') }}"
                                 class="nav-link {{ request()->routeIs('rekam.suratkeluar.*') && ! $isBod4RestrictedRekam ? 'active' : '' }} {{ $isBod4RestrictedRekam ? 'disabled text-muted' : '' }}"
@@ -441,7 +499,8 @@
                                 <p>Surat Keluar</p>
                             </a>
                         </li>
-                        @if ($canAccessRekamSuratMasuk || $isBod4RestrictedRekam)
+                        @endif
+                        @if ($canCreateSuratMasuk && ($canAccessRekamSuratMasuk || $isBod4RestrictedRekam))
                         <li class="nav-item">
                             <a href="{{ $isBod4RestrictedRekam ? 'javascript:void(0)' : route('rekam.suratmasuk.create') }}"
                                 class="nav-link {{ request()->routeIs('rekam.suratmasuk.*') && ! $isBod4RestrictedRekam ? 'active' : '' }} {{ $isBod4RestrictedRekam ? 'disabled text-muted' : '' }}"
@@ -453,6 +512,7 @@
                     </ul>
                 </li>
 
+                @if ($showSuratMenu)
                 <li class="nav-item has-treeview {{ $isSuratActive ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ $isSuratActive ? 'active' : '' }}">
                         <i class="nav-icon bi bi-envelope"></i>
@@ -534,7 +594,75 @@
                         </li>
                     </ul>
                 </li>
+                @endif
 
+                @if ($showNotaDinasMenu)
+                <li class="nav-item has-treeview {{ $isNotaDinasMenuActive ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ $isNotaDinasMenuActive ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-file-earmark-text"></i>
+                        <p>
+                            Nota Dinas
+                            <span id="sidebar-notadinas-parent-count" class="badge badge-danger ml-1"
+                                style="min-width:18px;height:18px;padding:2.5px 5px 0 5px;border-radius:999px;font-size:11px;display: {{ $ndMainMenuCount > 0 ? 'inline-flex' : 'none' }} !important;">
+                                {{ $ndMainMenuCount }}
+                            </span>
+                        </p>
+                        <i class="right fas fa-angle-left"></i>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('naskah-dinas.menu.masuk') }}"
+                                class="nav-link {{ request()->routeIs('naskah-dinas.menu.masuk*') || (request()->routeIs('naskah-dinas.kotakproses.show') && request('from') === 'masuk') ? 'active' : '' }}">
+                                <p>
+                                    Nota Dinas Masuk
+                                    <span id="sidebar-notadinas-masuk-count" class="badge badge-danger ml-1"
+                                        style="min-width:18px;height:18px;padding:2.5px 5px 0 5px;border-radius:999px;font-size:11px;display: {{ $ndMasukCount > 0 ? 'inline-flex' : 'none' }} !important;">
+                                        {{ $ndMasukCount }}
+                                    </span>
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('naskah-dinas.menu.keluar') }}"
+                                class="nav-link {{ request()->routeIs('naskah-dinas.menu.keluar*') || (request()->routeIs('naskah-dinas.kotakproses.show') && request('from') === 'keluar') ? 'active' : '' }}">
+                                <p>Nota Dinas Keluar</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('naskah-dinas.menu.tembusan') }}"
+                                class="nav-link {{ request()->routeIs('naskah-dinas.menu.tembusan*') || (request()->routeIs('naskah-dinas.kotakproses.show') && request('from') === 'tembusan') ? 'active' : '' }}">
+                                <p>
+                                    Tembusan Nota Dinas
+                                    <span id="sidebar-notadinas-tembusan-count" class="badge badge-danger ml-1"
+                                        style="min-width:18px;height:18px;padding:2.5px 5px 0 5px;border-radius:999px;font-size:11px;display: {{ $ndTembusanCount > 0 ? 'inline-flex' : 'none' }} !important;">
+                                        {{ $ndTembusanCount }}
+                                    </span>
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('naskah-dinas.disposisi.masuk') }}"
+                                class="nav-link {{ request()->routeIs('naskah-dinas.disposisi.masuk*') || (request()->routeIs('naskah-dinas.disposisi.show') && request('from', 'masuk') === 'masuk') ? 'active' : '' }}">
+                                <p>
+                                    Disposisi Masuk
+                                    <span id="sidebar-notadinas-disposisi-masuk-count" class="badge badge-danger ml-1"
+                                        style="min-width:18px;height:18px;padding:2.5px 5px 0 5px;border-radius:999px;font-size:11px;display: {{ $ndDisposisiMasukCount > 0 ? 'inline-flex' : 'none' }} !important;">
+                                        {{ $ndDisposisiMasukCount }}
+                                    </span>
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('naskah-dinas.disposisi.keluar') }}"
+                                class="nav-link {{ request()->routeIs('naskah-dinas.disposisi.keluar*') || (request()->routeIs('naskah-dinas.disposisi.show') && request('from') === 'keluar') ? 'active' : '' }}">
+                                <p>Disposisi Keluar</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                @endif
+
+                @if ($showMemorandumMenu)
                 <li class="nav-item has-treeview {{ $isMemoMenuActive ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ $isMemoMenuActive ? 'active' : '' }}">
                         <i class="nav-icon bi bi-folder"></i>
@@ -612,6 +740,7 @@
                         </li>
                     </ul>
                 </li>
+                @endif
 
                 <li class="nav-item has-treeview {{ $isKotakprosesActive ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ $isKotakprosesActive ? 'active' : '' }}">
@@ -786,7 +915,68 @@
                             </ul>
                         </li>
 
+                        {{-- ================= NOTA DINAS ================= --}}
+                        @if ($showNotaDinasMenu)
+                        <li class="nav-item has-treeview {{ request()->routeIs('naskah-dinas.kotakproses.*') ? 'menu-open' : '' }}">
+                            <a href="#" class="nav-link {{ request()->routeIs('naskah-dinas.kotakproses.*') ? 'active' : '' }}">
+                                <p>
+                                    Nota Dinas
+                                    <span id="sidebar-kotak-proses-nd-count" class="badge badge-danger ml-1" style="min-width:18px;height:18px;padding:2.5px 5px 0 5px;border-radius:999px;font-size:11px;display: {{ $ndSidebarCount > 0 ? 'inline-flex' : 'none' }} !important;">
+                                        {{ $ndSidebarCount }}
+                                    </span>
+                                </p>
+                                <i class="right fas fa-angle-left"></i>
+                            </a>
+
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('naskah-dinas.kotakproses.draft') }}"
+                                        class="nav-link {{ request()->routeIs('naskah-dinas.kotakproses.draft') || (request()->routeIs('naskah-dinas.kotakproses.show') && request('from') === 'draft') ? 'active' : '' }}">
+                                        <p>
+                                            Draft
+                                            <span id="sidebar-notadinas-draft-count" class="badge badge-danger ml-1"
+                                                style="min-width:18px;height:18px;padding:2.5px 5px 0 5px;border-radius:999px;font-size:11px;display: {{ $ndDraftSidebarCount > 0 ? 'inline-flex' : 'none' }} !important;">
+                                                {{ $ndDraftSidebarCount }}
+                                            </span>
+                                        </p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('naskah-dinas.kotakproses.persetujuan') }}"
+                                        class="nav-link {{ request()->routeIs('naskah-dinas.kotakproses.persetujuan') || (request()->routeIs('naskah-dinas.kotakproses.show') && request('from') === 'persetujuan') ? 'active' : '' }}">
+                                        <p>
+                                            Persetujuan
+                                            <span id="sidebar-notadinas-approve-count" class="badge badge-danger ml-1"
+                                                style="min-width:18px;height:18px;padding:2.5px 5px 0 5px;border-radius:999px;font-size:11px;display: {{ $ndPersetujuanCount > 0 ? 'inline-flex' : 'none' }} !important;">
+                                                {{ $ndPersetujuanCount }}
+                                            </span>
+                                        </p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('naskah-dinas.kotakproses.finalisasi') }}"
+                                        class="nav-link {{ request()->routeIs('naskah-dinas.kotakproses.finalisasi') || (request()->routeIs('naskah-dinas.kotakproses.show') && request('from') === 'finalisasi') ? 'active' : '' }}">
+                                        <p>
+                                            Finalisasi
+                                            <span id="sidebar-notadinas-finalisasi-count" class="badge badge-danger ml-1"
+                                                style="min-width:18px;height:18px;padding:2.5px 5px 0 5px;border-radius:999px;font-size:11px;display: {{ $ndFinalisasiCount > 0 ? 'inline-flex' : 'none' }} !important;">
+                                                {{ $ndFinalisasiCount }}
+                                            </span>
+                                        </p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('naskah-dinas.kotakproses.status') }}"
+                                        class="nav-link {{ request()->routeIs('naskah-dinas.kotakproses.status') || (request()->routeIs('naskah-dinas.kotakproses.show') && ! in_array(request('from'), ['draft', 'persetujuan', 'finalisasi', 'masuk', 'tembusan', 'keluar'], true)) ? 'active' : '' }}">
+                                        <p>Status</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        @endif
+
                         {{-- ================= MEMORANDUM ================= --}}
+                        @if ($showMemorandumMenu)
                         <li class="nav-item has-treeview {{ $isKotakMemoActive ? 'menu-open' : '' }}">
                             <a href="#" class="nav-link {{ $isKotakMemoActive ? 'active' : '' }}">
                                 <p>
@@ -849,6 +1039,7 @@
 
                             </ul>
                         </li>
+                        @endif
 
                     </ul>
                 </li>
@@ -863,6 +1054,12 @@
                         <i class="right fas fa-angle-left"></i>
                     </a>
                     <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('kuota-backdate.nota-dinas.index') }}"
+                                class="nav-link {{ request()->routeIs('kuota-backdate.nota-dinas.*') ? 'active' : '' }}">
+                                <p>Kuota Nota Dinas</p>
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a href="{{ route('kuota-backdate.memorandum.index') }}"
                                 class="nav-link {{ $isKuotaBackdateMemorandumActive ? 'active' : '' }}">
@@ -881,14 +1078,12 @@
                                 <p>Kuota Surat Masuk</p>
                             </a>
                         </li>
-                        @if (auth()->user()->isSuperAdmin())
                         <li class="nav-item">
                             <a href="{{ route('kuota-backdate.history.index') }}"
                                 class="nav-link {{ $isKuotaBackdateHistoryActive ? 'active' : '' }}">
                                 <p>Riwayat Backdate</p>
                             </a>
                         </li>
-                        @endif
                     </ul>
                 </li>
                 @endif

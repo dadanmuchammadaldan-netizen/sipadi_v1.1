@@ -804,9 +804,8 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                                     <b class="col-lg-4 required">Jenis Naskah</b>
                                     <div class="col-lg-8">
 
-                                        <select name="kodenaskah_id" class="form-control select2" required
-                                            data-placeholder="Cari jenis naskah...">
-                                            <option value="">-- Pilih --</option>
+                                        <select id="sk_kodenaskah_id" class="form-control select2 suratkeluar-select2-single-inline" multiple required
+                                            data-placeholder="Cari jenis naskah..." data-sync-target="#sk_kodenaskah_id_hidden">
                                             @foreach ($kodeNaskahList as $naskah)
                                             @php
                                             $label =
@@ -819,6 +818,7 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                                             </option>
                                             @endforeach
                                         </select>
+                                        <input type="hidden" name="kodenaskah_id" id="sk_kodenaskah_id_hidden" value="{{ old('kodenaskah_id', $surat?->kodenaskah_id ?? '') }}">
 
                                         <div id="pemeriksa_ids_ordered_container" class="d-none">
                                             @foreach ($selectedPemeriksaIds as $orderedId)
@@ -836,10 +836,8 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                                     </label>
                                     <div class="col-lg-8">
 
-                                        <select name="kodearsip_id" class="form-control select2" required
-                                            data-placeholder="Cari kode arsip...">
-
-                                            <option value="">-- Pilih --</option>
+                                        <select id="sk_kodearsip_id" class="form-control select2 suratkeluar-select2-single-inline" multiple required
+                                            data-placeholder="Cari kode arsip..." data-sync-target="#sk_kodearsip_id_hidden">
 
                                             @foreach ($kodeArsip as $arsip)
                                             <option value="{{ $arsip->id_kodearsip }}" data-kode-arsip="{{ $arsip->kode_arsip }}" @selected(old('kodearsip_id',
@@ -852,6 +850,7 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                                             @endforeach
 
                                         </select>
+                                        <input type="hidden" name="kodearsip_id" id="sk_kodearsip_id_hidden" value="{{ old('kodearsip_id', $surat?->kodearsip_id ?? '') }}">
 
                                     </div>
                                 </div>
@@ -1048,10 +1047,8 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
 
                                     <div class="col-lg-8">
 
-                                        <select name="penandatangan_id" class="form-control select2 suratkeluar-select2-person-search" required
-                                            data-placeholder="Pilih penandatangan...">
-
-                                            <option value="">-- Pilih --</option>
+                                        <select id="sk_penandatangan_id" class="form-control select2 suratkeluar-select2-person-search suratkeluar-select2-single-inline" multiple required
+                                            data-placeholder="Pilih penandatangan..." data-sync-target="#sk_penandatangan_id_hidden">
 
                                             @foreach ($penandatanganKaryawanList as $row)
                                             <option value="{{ $row->id }}"
@@ -1071,6 +1068,7 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                                             @endforeach
 
                                         </select>
+                                        <input type="hidden" name="penandatangan_id" id="sk_penandatangan_id_hidden" value="{{ old('penandatangan_id', $canonicalActors->where('actor_role', \App\Models\DocumentActor::ROLE_SIGNER)->first()?->assignment_id ?? '') }}">
 
                                     </div>
                                 </div>
@@ -1250,9 +1248,9 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
         const suratKeluarFormWrapper = document.getElementById('suratKeluarFormWrapper');
         const nomorSuratPreviewInput = document.getElementById('nomor_surat_preview_display');
         const formatSelect = $('select[name="format_surat"]');
-        const kodeNaskahSelect = $('select[name="kodenaskah_id"]');
-        const kodeArsipSelect = $('select[name="kodearsip_id"]');
-        const penandatanganSelect = $('select[name="penandatangan_id"]');
+        const kodeNaskahSelect = $('#sk_kodenaskah_id');
+        const kodeArsipSelect = $('#sk_kodearsip_id');
+        const penandatanganSelect = $('#sk_penandatangan_id');
         const externalSection = $('[data-format-section="external"]');
         const internalSection = $('[data-format-section="internal"]');
         const kodeJabatanPenandatanganInput = $('input[name="kode_jabatan_penandatangan"]');
@@ -1928,6 +1926,7 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                 return searchText.includes(term) ? data : null;
             }
 
+            const isSingleInline = $select.hasClass('suratkeluar-select2-single-inline');
             $select.select2({
                 width: '100%',
                 dropdownAutoWidth: false,
@@ -1935,6 +1934,7 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                 dropdownCssClass: 'suratkeluar-rekam-select2-dropdown',
                 placeholder: $select.data('placeholder') || 'Cari dan pilih...',
                 allowClear: !isMultiple,
+                maximumSelectionLength: isSingleInline ? 1 : 0,
                 closeOnSelect: true,
                 minimumResultsForSearch: 0,
                 minimumInputLength: 0,
@@ -1980,6 +1980,16 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                 syncHybridSelectToHidden($select);
             }
 
+            if (isSingleInline) {
+                const syncTarget = $select.data('sync-target');
+                $select.on('change select2:select select2:unselect', function() {
+                    const val = $select.val();
+                    if (syncTarget) {
+                        $(syncTarget).val(Array.isArray(val) ? (val[0] || '') : (val || ''));
+                    }
+                });
+            }
+
             $select.on('select2:select', function() {
                 clearSelect2SearchTerm($select);
 
@@ -1999,7 +2009,7 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
             }
         });
 
-        $('select[name="penandatangan_id"]').on('change', function() {
+        penandatanganSelect.on('change', function() {
             const kode = $(this).find(':selected').data('kode-jabatan') || '';
             kodeJabatanPenandatanganInput.val(kode);
             updateNomorSuratPreview();

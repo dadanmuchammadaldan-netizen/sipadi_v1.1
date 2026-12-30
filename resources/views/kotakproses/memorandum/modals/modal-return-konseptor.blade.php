@@ -8,8 +8,8 @@
 
             @php
                 $returnRoute = $memo->status_memo === 'menunggu_ttd'
-                    ? route('memorandum.penandatangan.return', $memo->id_memo)
-                    : route('memorandum.pemeriksa.return', $memo->id_memo);
+                    ? route(($modPrefix ?? 'memorandum.').'penandatangan.return', $memo->id_memo)
+                    : route(($modPrefix ?? 'memorandum.').'pemeriksa.return', $memo->id_memo);
             @endphp
             <form method="POST" action="{{ $returnRoute }}" onsubmit="var f = this; if(f.checkValidity()){ setTimeout(function(){ var b = f.querySelector('button[type=submit]'); if(b){ b.disabled = true; b.innerHTML = '<i class=\'fas fa-spinner fa-spin mr-1\'></i> Mengembalikan...'; } }, 10); }">
                 @csrf

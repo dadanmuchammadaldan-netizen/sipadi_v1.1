@@ -14,7 +14,7 @@
         #memoKeluarTable {
             width: 100% !important;
             table-layout: fixed;
-            min-width: 1240px;
+            min-width: 880px;
             margin-bottom: 0 !important;
         }
 

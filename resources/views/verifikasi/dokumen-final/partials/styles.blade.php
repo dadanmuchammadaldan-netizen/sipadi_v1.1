@@ -489,4 +489,83 @@
             box-shadow: none;
         }
     }
+    html, body {
+        overflow-x: hidden;
+        max-width: 100%;
+    }
+    .info-value {
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+    @media (max-width: 640px) {
+        .verification-page {
+            padding: 16px 12px 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .verification-top-row {
+            gap: 8px;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .verification-brand-logo {
+            max-height: 26px !important;
+            width: auto !important;
+            max-width: 28%;
+            object-fit: contain;
+        }
+        .verification-kicker {
+            font-size: 9px !important;
+            padding: 4px 8px !important;
+            white-space: nowrap;
+        }
+        .sipadi-logo {
+            max-height: 62px !important;
+            width: auto !important;
+        }
+        .verification-card {
+            border-radius: 12px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .verification-card-header {
+            padding: 14px 16px !important;
+        }
+        .verification-card-title {
+            font-size: 16px !important;
+        }
+        .verification-info {
+            padding: 6px 16px 10px !important;
+        }
+        .info-row {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 4px !important;
+            padding: 12px 0 !important;
+        }
+        .info-separator {
+            display: none !important;
+        }
+        .info-label {
+            font-size: 12px !important;
+            color: #64748b !important;
+            width: 100% !important;
+        }
+        .info-value {
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            color: #0f172a !important;
+            padding-left: 34px;
+            width: 100% !important;
+            box-sizing: border-box;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+        .verification-notice {
+            padding: 12px 14px !important;
+            font-size: 12px !important;
+        }
+    }
 </style>

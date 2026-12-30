@@ -251,7 +251,7 @@
     {{-- ================= INFORMASI MEMO ================= --}}
     <table class="memo-meta">
         <tr>
-            <td class="memo-label">Kepada Yth</td>
+            <td class="memo-label" style="font-weight: normal;">Kepada Yth</td>
             <td class="memo-titik">:</td>
             <td>
                 @php
@@ -326,9 +326,9 @@
         </tr>
 
         <tr>
-            <td class="memo-label">Perihal</td>
+            <td class="memo-label" style="font-weight: bold;">Perihal</td>
             <td class="memo-titik">:</td>
-            <td>{{ ($memo->perihal ?? null) ?: '-' }}</td>
+            <td style="font-weight: bold;">{{ ($memo->perihal ?? null) ?: '-' }}</td>
         </tr>
     </table>
 

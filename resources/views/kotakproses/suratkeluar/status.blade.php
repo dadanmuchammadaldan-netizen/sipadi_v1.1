@@ -211,21 +211,36 @@
 
 <section class="content">
     <div class="container-fluid">
-        @include('kotakproses.components.filter-panel', ['tableId' => 'tableStatusSuratKeluar'])
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show">
+                {{ session('error') }}
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        @endif
         <div class="card">
             <div class="card-header card-header-bumn">
                 <h3 class="card-title">Daftar Status Surat Keluar</h3>
-                <div class="card-tools ml-auto d-inline-flex align-items-center">
-                    <a href="{{ route('kotakproses.suratkeluar.status.export.excel', array_filter(['stage' => $activeStage])) }}"
-                        class="btn btn-success btn-sm mr-1">
-                        <i class="fas fa-file-excel mr-1"></i>Export Excel
+                <div class="card-tools ml-auto d-inline-flex align-items-center" style="gap: 6px;">
+                    <a href="{{ route('kotakproses.suratkeluar.status.export.excel', array_merge(array_filter(['stage' => $activeStage]), request()->query())) }}"
+                        class="btn btn-success btn-sm font-weight-bold">
+                        <i class="fas fa-file-excel mr-1"></i> Export Excel
+                    </a>
+                    <a href="{{ route('kotakproses.suratkeluar.status.export.zip', array_merge(array_filter(['stage' => $activeStage]), request()->query())) }}"
+                        class="btn btn-primary btn-sm font-weight-bold">
+                        <i class="fas fa-file-archive mr-1"></i> Download Rekap ZIP
                     </a>
                     <button type="button" id="statusSuratKeluarExportPdf" class="btn btn-danger btn-sm">
-                        <i class="fas fa-file-pdf mr-1"></i>Export PDF
+                        <i class="fas fa-file-pdf mr-1"></i> Export PDF
                     </button>
                 </div>
             </div>
             <div class="card-body">
+                @include('kotakproses.components.status-filter-bar', [
+                    'action' => route('kotakproses.suratkeluar.status', array_filter(['stage' => $activeStage])),
+                    'filterStatus' => $filterStatus ?? '',
+                    'filterTanggalDari' => $filterTanggalDari ?? '',
+                    'filterTanggalSampai' => $filterTanggalSampai ?? '',
+                ])
                 <table id="tableStatusSuratKeluar" class="table table-bordered table-striped table-hover table-sm">
                     <thead class="thead-light">
                         <tr>

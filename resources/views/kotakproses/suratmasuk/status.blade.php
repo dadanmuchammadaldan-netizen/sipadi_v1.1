@@ -138,12 +138,31 @@
 
     <section class="content">
         <div class="container-fluid">
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show">
+                    {{ session('error') }}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            @endif
             <div class="card">
-                <div class="card-header card-header-bumn d-flex align-items-center justify-content-between">
+                <div class="card-header card-header-bumn">
                     <h3 class="card-title mb-0">Status Surat Masuk</h3>
-                    <span class="badge badge-info">{{ $list->count() }} Surat</span>
+                    <div class="card-tools ml-auto d-inline-flex align-items-center" style="gap: 6px;">
+                        <a href="{{ route('kotakproses.suratmasuk.status.export.excel', request()->query()) }}" class="btn btn-success btn-sm font-weight-bold">
+                            <i class="fas fa-file-excel mr-1"></i> Export Excel
+                        </a>
+                        <a href="{{ route('kotakproses.suratmasuk.status.export.zip', request()->query()) }}" class="btn btn-primary btn-sm font-weight-bold">
+                            <i class="fas fa-file-archive mr-1"></i> Download Rekap ZIP
+                        </a>
+                    </div>
                 </div>
                 <div class="card-body">
+                    @include('kotakproses.components.status-filter-bar', [
+                        'action' => route('kotakproses.suratmasuk.status'),
+                        'showStatus' => false,
+                        'filterTanggalDari' => $filterTanggalDari ?? '',
+                        'filterTanggalSampai' => $filterTanggalSampai ?? '',
+                    ])
                     <table id="statusSuratMasukTable" class="table table-bordered table-striped table-hover table-sm">
                         <thead class="thead-light">
                             <tr>

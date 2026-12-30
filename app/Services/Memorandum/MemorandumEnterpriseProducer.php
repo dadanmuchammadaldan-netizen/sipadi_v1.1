@@ -7,6 +7,7 @@ use App\Models\DocumentRecipient;
 use App\Models\JabatanAssignment;
 use App\Models\Karyawan;
 use App\Models\Memo;
+use App\Models\NotaDinas\NotaDinas;
 use App\Services\DocumentActorService;
 use App\Services\DocumentRecipientService;
 use Illuminate\Support\Collection;
@@ -56,9 +57,10 @@ class MemorandumEnterpriseProducer
         int $signerAssignmentId
     ): void {
         $documentId = $this->documentId($memo);
+        $documentType = $this->documentType($memo);
 
         DocumentActor::query()
-            ->where('document_type', Memo::DOCUMENT_TYPE)
+            ->where('document_type', $documentType)
             ->where('document_id', $documentId)
             ->whereIn('actor_role', [
                 DocumentActor::ROLE_CREATOR,
@@ -68,7 +70,7 @@ class MemorandumEnterpriseProducer
             ->delete();
 
         $this->documentActorService->record(
-            Memo::DOCUMENT_TYPE,
+            $documentType,
             $documentId,
             DocumentActor::ROLE_CREATOR,
             $this->selectedAssignmentForCreator($creator),
@@ -77,7 +79,7 @@ class MemorandumEnterpriseProducer
 
         foreach ($this->uniquePositiveIds($reviewerAssignmentIds)->values() as $index => $assignmentId) {
             $this->documentActorService->record(
-                Memo::DOCUMENT_TYPE,
+                $documentType,
                 $documentId,
                 DocumentActor::ROLE_REVIEWER,
                 $this->activeAssignmentById((int) $assignmentId, 'pemeriksa'),
@@ -86,7 +88,7 @@ class MemorandumEnterpriseProducer
         }
 
         $this->documentActorService->record(
-            Memo::DOCUMENT_TYPE,
+            $documentType,
             $documentId,
             DocumentActor::ROLE_SIGNER,
             $this->activeAssignmentById($signerAssignmentId, 'penandatangan'),
@@ -104,9 +106,10 @@ class MemorandumEnterpriseProducer
         array $manualRecipientLabels = []
     ): void {
         $documentId = $this->documentId($memo);
+        $documentType = $this->documentType($memo);
 
         DocumentRecipient::query()
-            ->where('document_type', Memo::DOCUMENT_TYPE)
+            ->where('document_type', $documentType)
             ->where('document_id', $documentId)
             ->where('recipient_group', DocumentRecipient::GROUP_KEPADA)
             ->delete();
@@ -115,7 +118,7 @@ class MemorandumEnterpriseProducer
 
         foreach ($this->uniquePositiveIds($internalRecipientAssignmentIds) as $assignmentId) {
             $this->documentRecipientService->recordAssignment(
-                Memo::DOCUMENT_TYPE,
+                $documentType,
                 $documentId,
                 DocumentRecipient::GROUP_KEPADA,
                 DocumentRecipient::ROLE_DOCUMENT_RECIPIENT,
@@ -126,7 +129,7 @@ class MemorandumEnterpriseProducer
 
         foreach ($this->uniqueLabels($manualRecipientLabels) as $label) {
             $this->documentRecipientService->recordManual(
-                Memo::DOCUMENT_TYPE,
+                $documentType,
                 $documentId,
                 DocumentRecipient::GROUP_KEPADA,
                 DocumentRecipient::ROLE_DOCUMENT_RECIPIENT,
@@ -146,9 +149,10 @@ class MemorandumEnterpriseProducer
         array $manualCcLabels = []
     ): void {
         $documentId = $this->documentId($memo);
+        $documentType = $this->documentType($memo);
 
         DocumentRecipient::query()
-            ->where('document_type', Memo::DOCUMENT_TYPE)
+            ->where('document_type', $documentType)
             ->where('document_id', $documentId)
             ->where('recipient_group', DocumentRecipient::GROUP_TEMBUSAN)
             ->delete();
@@ -157,7 +161,7 @@ class MemorandumEnterpriseProducer
 
         foreach ($this->uniquePositiveIds($ccAssignmentIds) as $assignmentId) {
             $this->documentRecipientService->recordAssignment(
-                Memo::DOCUMENT_TYPE,
+                $documentType,
                 $documentId,
                 DocumentRecipient::GROUP_TEMBUSAN,
                 DocumentRecipient::ROLE_DOCUMENT_CC,
@@ -168,7 +172,7 @@ class MemorandumEnterpriseProducer
 
         foreach ($this->uniqueLabels($manualCcLabels) as $label) {
             $this->documentRecipientService->recordManual(
-                Memo::DOCUMENT_TYPE,
+                $documentType,
                 $documentId,
                 DocumentRecipient::GROUP_TEMBUSAN,
                 DocumentRecipient::ROLE_DOCUMENT_CC,
@@ -230,10 +234,17 @@ class MemorandumEnterpriseProducer
         $documentId = (int) ($memo->id_memo ?? 0);
 
         if ($documentId <= 0) {
-            throw new \RuntimeException('Producer Memorandum membutuhkan id_memo valid.');
+            throw new \RuntimeException('Producer membutuhkan id_memo valid.');
         }
 
         return $documentId;
+    }
+
+    private function documentType(Memo $memo): string
+    {
+        return ($memo instanceof NotaDinas || $memo->isNotaDinas())
+            ? NotaDinas::DOCUMENT_TYPE
+            : Memo::DOCUMENT_TYPE;
     }
 
     /**

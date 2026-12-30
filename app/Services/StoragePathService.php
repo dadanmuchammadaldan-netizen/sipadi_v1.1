@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\JabatanAssignment;
+use App\Models\KodeJabatan;
 use App\Models\SuratKeluar;
 use App\Models\SuratMasuk;
 use Illuminate\Support\Carbon;
@@ -55,6 +57,67 @@ class StoragePathService
     public static function targetMemorandumFinalDirectory(int $memoId): string
     {
         return 'documents/memorandum/'.$memoId;
+    }
+
+    public static function targetNotaDinasBaseDirectory(
+        int $documentId,
+        ?string $kodeJabatanAssignment,
+        mixed $dateSource = null
+    ): string {
+        $year = self::resolveStorageYear($dateSource);
+        $kodeSegment = self::safeStorageSegment((string) $kodeJabatanAssignment);
+
+        if ($kodeSegment === '' || $kodeSegment === '-') {
+            $kodeSegment = 'tanpa-kode-jabatan';
+        }
+
+        return implode('/', [
+            'documents/nota-dinas',
+            $year,
+            $kodeSegment,
+            'nd-'.max(0, $documentId),
+        ]);
+    }
+
+    public static function targetNotaDinasFinalDirectory(
+        int $documentId,
+        ?string $kodeJabatanAssignment,
+        mixed $dateSource = null
+    ): string {
+        return self::targetNotaDinasBaseDirectory($documentId, $kodeJabatanAssignment, $dateSource).'/final';
+    }
+
+    public static function targetNotaDinasAttachmentDirectory(
+        int $documentId,
+        ?string $kodeJabatanAssignment,
+        mixed $dateSource = null
+    ): string {
+        return self::targetNotaDinasBaseDirectory($documentId, $kodeJabatanAssignment, $dateSource).'/attachments';
+    }
+
+    public static function targetNotaDinasDisposisiDirectory(
+        int $documentId,
+        ?string $kodeJabatanAssignment,
+        mixed $dateSource = null
+    ): string {
+        return self::targetNotaDinasBaseDirectory($documentId, $kodeJabatanAssignment, $dateSource).'/disposisi';
+    }
+
+    /**
+     * Resolusi direktori Nota Dinas murni berdasarkan JabatanAssignment penandatangan
+     * (tidak bergantung pada id_karyawan / NIK).
+     */
+    public static function targetNotaDinasDirectoryForAssignment(
+        int $documentId,
+        ?JabatanAssignment $signerAssignment,
+        mixed $dateSource = null,
+        string $subFolder = ''
+    ): string {
+        $kodeJabatan = self::resolveKodeJabatanFromAssignment($signerAssignment);
+        $base = self::targetNotaDinasBaseDirectory($documentId, $kodeJabatan, $dateSource);
+        $cleanSubFolder = self::safeStorageSegment($subFolder);
+
+        return $cleanSubFolder !== '' ? $base.'/'.$cleanSubFolder : $base;
     }
 
     public static function legacySuratKeluarFinalDirectory(int $suratKeluarId): string
@@ -578,6 +641,60 @@ class StoragePathService
         $segment = preg_replace('/[^A-Za-z0-9._-]+/', '-', trim($value)) ?: '';
 
         return trim($segment, '-_.');
+    }
+
+    private static function resolveStorageYear(mixed $dateSource): string
+    {
+        if ($dateSource instanceof \DateTimeInterface) {
+            return Carbon::instance($dateSource)->format('Y');
+        }
+
+        if (is_string($dateSource) && trim($dateSource) !== '') {
+            return Carbon::parse($dateSource)->format('Y');
+        }
+
+        return Carbon::now()->format('Y');
+    }
+
+    private static function resolveKodeJabatanFromAssignment(?JabatanAssignment $assignment): ?string
+    {
+        if ($assignment === null) {
+            return null;
+        }
+
+        $jabatan = $assignment->relationLoaded('jabatan')
+            ? $assignment->getRelation('jabatan')
+            : $assignment->jabatan;
+
+        if ($jabatan !== null && $jabatan->relationLoaded('kodeJabatan')) {
+            $kodeRelation = $jabatan->getRelation('kodeJabatan');
+
+            if ($kodeRelation instanceof KodeJabatan) {
+                $val = trim((string) $kodeRelation->kode_jabatan);
+
+                return $val !== '' ? $val : null;
+            }
+
+            if ($kodeRelation instanceof \Illuminate\Support\Collection) {
+                $found = $kodeRelation->first(
+                    static fn ($row): bool => $row instanceof KodeJabatan && trim((string) $row->kode_jabatan) !== ''
+                );
+
+                return $found ? trim((string) $found->kode_jabatan) : null;
+            }
+        }
+
+        $jabatanId = (int) ($jabatan?->id_jabatan ?? $assignment->jabatan_id ?? 0);
+        if ($jabatanId <= 0) {
+            return null;
+        }
+
+        $kode = KodeJabatan::query()
+            ->where('pemilik_kode', $jabatanId)
+            ->where('kode_jabatan', '!=', '')
+            ->value('kode_jabatan');
+
+        return filled($kode) ? trim((string) $kode) : null;
     }
 
     /**

@@ -57,8 +57,9 @@ class RekamMemorandumController extends Controller
             ->values();
 
         return view('rekam.memorandum.create', [
-            'kodeNaskah' => KodeNaskah::where('kode_naskah', 'MM')->first(),
-            'kodeArsip' => KodeArsip::orderBy('kode_arsip', 'asc')->get(),
+            'kodeNaskahList' => $kodeNaskahList = KodeNaskah::forRekamModule('memorandum')->orderBy('kode_naskah')->get(),
+            'kodeNaskah' => $kodeNaskahList->first() ?? KodeNaskah::where('kode_naskah', 'MM')->first(),
+            'kodeArsip' => KodeArsip::where('status_id', 1)->orderBy('kode_arsip', 'asc')->get(),
             'assignmentCandidateList' => $assignmentCandidateList,
             'pemeriksaCandidateList' => $pemeriksaCandidateList,
             'penandatanganCandidateList' => $penandatanganCandidateList,

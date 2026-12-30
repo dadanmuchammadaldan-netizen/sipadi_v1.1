@@ -22,13 +22,15 @@ class RekamSuratTugasController extends Controller
         $this->denyIfBod4Rekam();
 
         $user = Auth::user();
-        $kodeNaskah = KodeNaskah::where('kode_naskah', 'ST')->firstOrFail();
-        $kodeArsip = KodeArsip::orderBy('kode_arsip')->get();
+        $kodeNaskahList = KodeNaskah::forRekamModule('surat_tugas')->orderBy('kode_naskah')->get();
+        $kodeNaskah = $kodeNaskahList->first() ?? KodeNaskah::where('kode_naskah', 'ST')->firstOrFail();
+        $kodeArsip = KodeArsip::where('status_id', 1)->orderBy('kode_arsip')->get();
         $assignmentOptions = $this->assignmentOptions();
 
         return view('rekam.surattugas.create', compact(
             'user',
             'kodeNaskah',
+            'kodeNaskahList',
             'kodeArsip',
             'assignmentOptions'
         ));
@@ -78,7 +80,9 @@ class RekamSuratTugasController extends Controller
                 ->withInput();
         }
 
-        $kodeNaskah = KodeNaskah::where('kode_naskah', 'ST')->firstOrFail();
+        $kodeNaskah = $request->filled('kodenaskah_id')
+            ? KodeNaskah::findOrFail((int) $request->input('kodenaskah_id'))
+            : (KodeNaskah::forRekamModule('surat_tugas')->first() ?? KodeNaskah::where('kode_naskah', 'ST')->firstOrFail());
         $assignmentMap = $this->assignmentOptions()->keyBy('id');
 
         DB::transaction(function () use ($validated, $statusSurat, $kodeNaskah, $request, $assignmentMap) {

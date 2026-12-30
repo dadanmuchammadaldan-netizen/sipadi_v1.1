@@ -11,6 +11,7 @@ use App\Services\AssignmentLifecycle\Adapters\SuratTugasPenandatanganWorkAdapter
 use App\Services\AssignmentLifecycle\OpenWorkResolver;
 use App\Services\AssignmentLifecycle\WorkAdapter;
 use App\Services\AssignmentLifecycle\WorkReassignmentEngine;
+use App\Services\ModuleLifecycleService;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->scoped(ModuleLifecycleService::class, static fn (): ModuleLifecycleService => new ModuleLifecycleService());
         $this->app->bind(OpenWorkResolver::class, fn ($app): OpenWorkResolver => new OpenWorkResolver([
             $app->make(DocumentInboxWorkAdapter::class),
             $app->make(SuratKeluarPemeriksaWorkAdapter::class),

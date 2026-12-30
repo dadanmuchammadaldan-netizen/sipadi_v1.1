@@ -2758,6 +2758,9 @@ class SuratController extends Controller
                 'initialRows' => $initialData['data'] ?? [],
                 'recordsTotal' => $initialData['recordsTotal'] ?? 0,
                 'recordsFiltered' => $initialData['recordsFiltered'] ?? 0,
+                'filterStatus' => trim((string) $request->query('filter_status', '')),
+                'filterTanggalDari' => trim((string) $request->query('filter_tanggal_dari', '')),
+                'filterTanggalSampai' => trim((string) $request->query('filter_tanggal_sampai', '')),
             ])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             ->header('Pragma', 'no-cache')
@@ -2767,6 +2770,101 @@ class SuratController extends Controller
     public function keluarDataTablesJson(Request $request): JsonResponse
     {
         return response()->json($this->buildKeluarData($request));
+    }
+
+    public function exportKeluarZip(Request $request, \App\Services\RekapZipService $rekapZipService)
+    {
+        /** @var Karyawan $user */
+        $user = Auth::user();
+
+        $query = SuratKeluar::query()
+            ->with(['pembuat.jabatan', 'penandatangan.jabatan.kodeJabatan', 'fileSurat', 'lampiranFile'])
+            ->whereIn('status_surat', [SuratKeluar::STATUS_SELESAI, SuratKeluar::STATUS_FINAL_DIBATALKAN])
+            ->where(function ($q) use ($user) {
+                if ($this->isSuperAdmin($user)) {
+                    return;
+                }
+
+                $userId = (int) $user->id_karyawan;
+                $userAssignmentAccessIds = $this->suratMasukAssignmentAccessIds($user);
+                $superiorUserIds = $user->isSekretaris()
+                    ? $user->getAtasanKaryawanIdsForSekretaris()
+                    : [];
+                $allowedUserIds = array_values(array_unique(array_merge([$userId], $superiorUserIds)));
+
+                $q->whereIn('pembuat_id', $allowedUserIds)
+                    ->orWhereIn('pemeriksa_id', $allowedUserIds)
+                    ->orWhereIn('penandatangan_id', $allowedUserIds)
+                    ->orWhereIn('penandatangan_lain_id', $allowedUserIds);
+
+                if (! empty($userAssignmentAccessIds) && Schema::hasTable('tb_document_actors')) {
+                    $q->orWhereHas('documentActors', function ($actorQuery) use ($userAssignmentAccessIds): void {
+                        $actorQuery->whereIn('assignment_id', $userAssignmentAccessIds);
+                    });
+                }
+            });
+
+        $startDate = trim((string) $request->query('filter_tanggal_dari', ''));
+        $endDate = trim((string) $request->query('filter_tanggal_sampai', ''));
+        DatePeriodFilterHelper::applyToQuery($query, 'tb_surat_keluar.tanggal_surat', $startDate !== '' || $endDate !== '' ? 'custom' : '', $startDate, $endDate);
+
+        $filterStatus = trim((string) $request->query('filter_status', ''));
+        if ($filterStatus === 'selesai') {
+            $query->where('status_surat', SuratKeluar::STATUS_SELESAI);
+        } elseif (in_array($filterStatus, ['final_dibatalkan', 'batal'], true)) {
+            $query->where('status_surat', SuratKeluar::STATUS_FINAL_DIBATALKAN);
+        }
+
+        $items = $query->orderByDesc('tanggal_surat')->orderByDesc('created_at')->get();
+
+        $excelRows = $items->values()->map(static function (SuratKeluar $sk, int $idx): array {
+            return [
+                $idx + 1,
+                optional($sk->tanggal_surat)->format('d-m-Y') ?: '-',
+                $sk->nomor_surat ?: '-',
+                $sk->perihal ?: '-',
+                $sk->tujuan_surat ?: '-',
+                strtoupper((string) $sk->status_surat),
+            ];
+        })->all();
+
+        return $rekapZipService->download(
+            $items,
+            'Rekap-SuratKeluar_'.now()->format('Ymd-His').'.zip',
+            '00_Rekap_Indeks_Surat_Keluar.xlsx',
+            $excelRows,
+            ['No', 'Tgl', 'No. Surat', 'Perihal', 'Tujuan', 'Status'],
+            static function (SuratKeluar $surat): array {
+                $kodeJabatan = \App\Services\RekapZipService::extractKodeJabatan(
+                    $surat->penandatangan?->jabatan,
+                    'UMUM'
+                );
+                $tgl = $surat->tanggal_surat ? \Carbon\Carbon::parse($surat->tanggal_surat)->format('Y-m-d') : 'tanpa-tanggal';
+                $nomor = \App\Services\RekapZipService::sanitizeSegment($surat->nomor_surat ?: ('sk-'.$surat->id_surat_keluar), 'sk-'.$surat->id_surat_keluar);
+                $folder = $kodeJabatan.'/'.$tgl.'_'.$nomor;
+                $files = [];
+
+                $finalFile = $surat->fileSurat->firstWhere('jenis_file', 'final') ?? $surat->fileSurat->first();
+                $finalPath = $finalFile ? \App\Services\StoragePathService::resolveExistingAbsolutePath((string) $finalFile->path_file) : null;
+                if ($finalPath !== null && is_file($finalPath)) {
+                    $files[] = ['name' => 'Surat_Keluar_'.$nomor.'.pdf', 'path' => $finalPath];
+                } else {
+                    $kopSurat = \App\Models\KopSurat::where('is_active', true)->first();
+                    $signatureMode = '';
+                    $pdf = Pdf::loadView('kotakproses.suratkeluar.pdf.cetak_surat', compact('surat', 'signatureMode', 'kopSurat'))->setPaper('A4', 'portrait');
+                    $files[] = ['name' => 'Surat_Keluar_'.$nomor.'.pdf', 'content' => $pdf->output()];
+                }
+
+                foreach (($surat->lampiranFile ?? collect()) as $idx => $lampiran) {
+                    $lampiranPath = \App\Services\StoragePathService::resolveExistingAbsolutePath((string) ($lampiran->path_file ?? ''));
+                    if ($lampiranPath !== null && is_file($lampiranPath)) {
+                        $files[] = ['name' => 'Lampiran_'.($idx + 1).'_'.basename((string) ($lampiran->nama_file ?: $lampiranPath)), 'path' => $lampiranPath];
+                    }
+                }
+
+                return ['folder' => $folder, 'files' => $files];
+            }
+        );
     }
 
     public function buildKeluarData(Request $request, ?bool $paginate = null): array
@@ -2813,8 +2911,8 @@ class SuratController extends Controller
 
         // Date period filtering
         $datePeriod = trim((string) $request->input('date_period', ''));
-        $startDate = trim((string) $request->input('start_date', ''));
-        $endDate = trim((string) $request->input('end_date', ''));
+        $startDate = trim((string) ($request->input('start_date') ?: $request->query('filter_tanggal_dari', '')));
+        $endDate = trim((string) ($request->input('end_date') ?: $request->query('filter_tanggal_sampai', '')));
         DatePeriodFilterHelper::applyToQuery($filteredQuery, 'tb_surat_keluar.tanggal_surat', $datePeriod, $startDate, $endDate);
 
         $searchValue = trim((string) $request->input('search.value', ''));
@@ -2826,10 +2924,10 @@ class SuratController extends Controller
             });
         }
 
-        $actionFilter = trim((string) $request->input('action_filter', ''));
+        $actionFilter = trim((string) ($request->input('action_filter') ?: $request->query('filter_status', '')));
         if ($actionFilter === 'selesai') {
             $filteredQuery->where('status_surat', SuratKeluar::STATUS_SELESAI);
-        } elseif ($actionFilter === 'final_dibatalkan') {
+        } elseif (in_array($actionFilter, ['final_dibatalkan', 'batal'], true)) {
             $filteredQuery->where('status_surat', SuratKeluar::STATUS_FINAL_DIBATALKAN);
         }
 

@@ -6,7 +6,7 @@
 
         <div class="modal-content shadow-lg border-0">
 
-            <form method="POST" action="{{ route('kotakproses.memorandum.storeCatatan', $memo->id_memo) }}">
+            <form method="POST" action="{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'storeCatatan', $memo->id_memo) }}">
                 @csrf
                 <input type="hidden" name="memo_context" value="{{ $memoContext ?? 'draft' }}">
 

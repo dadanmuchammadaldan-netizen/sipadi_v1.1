@@ -1198,11 +1198,18 @@
 @section('content')
 @php
 $memoContext = $memoContext ?? (string) request()->route('memo_context', 'draft');
+$ndKodeNaskahId = \App\Models\NotaDinas\NotaDinas::resolveKodeNaskahId();
+$isNotaDinasDoc = $ndKodeNaskahId !== null && (int) ($memo->kodenaskah_id ?? 0) === (int) $ndKodeNaskahId;
+$docTitle = $isNotaDinasDoc ? 'Nota Dinas' : 'Memorandum';
+$docShort = $isNotaDinasDoc ? 'Nota Dinas' : 'Memo';
+$docLower = strtolower($docTitle);
+$kpPrefix = $isNotaDinasDoc ? 'kotakproses.notadinas.' : 'kotakproses.memorandum.';
+$modPrefix = $isNotaDinasDoc ? 'nota-dinas.' : 'memorandum.';
 $memoBreadcrumbs = $pageContext['breadcrumbs'] ?? [];
 $memoDetailBreadcrumbLabel = match ($memoContext) {
-    'masuk' => 'Detail Memorandum Masuk',
-    'keluar' => 'Detail Memorandum Keluar',
-    'tembusan' => 'Detail Tembusan Memorandum',
+    'masuk' => "Detail {$docTitle} Masuk",
+    'keluar' => "Detail {$docTitle} Keluar",
+    'tembusan' => "Detail Tembusan {$docTitle}",
     'disposisi_masuk' => 'Detail Disposisi Masuk',
     'disposisi_keluar' => 'Detail Disposisi Keluar',
     'tembusan_disposisi' => 'Detail Tembusan Disposisi',
@@ -1213,12 +1220,14 @@ $memoDetailBreadcrumbLabel = match ($memoContext) {
 };
 $memoBreadcrumbItems = collect($memoBreadcrumbs)
     ->values()
-    ->map(function (array $breadcrumb, int $index) use ($memoDetailBreadcrumbLabel, $memoBreadcrumbs): array {
+    ->map(function (array $breadcrumb, int $index) use ($memoDetailBreadcrumbLabel, $memoBreadcrumbs, $isNotaDinasDoc): array {
         $breadcrumb['active'] = $index === count($memoBreadcrumbs) - 1;
 
         if ($index === count($memoBreadcrumbs) - 1) {
             $breadcrumb['label'] = $memoDetailBreadcrumbLabel;
             $breadcrumb['url'] = null;
+        } elseif ($isNotaDinasDoc && isset($breadcrumb['label']) && is_string($breadcrumb['label'])) {
+            $breadcrumb['label'] = str_replace('Memorandum', 'Nota Dinas', $breadcrumb['label']);
         }
 
         return $breadcrumb;
@@ -1468,7 +1477,7 @@ $activeTab = 'tab-info';
         <div class="memo-page-header mb-3">
             <div class="memo-page-header-main d-flex justify-content-between align-items-center flex-wrap">
                 <h3 class="memo-page-title mb-0">
-                    {{ $memoContext === 'tembusan_disposisi' ? 'Tembusan Disposisi Memorandum' : 'Memorandum' }}
+                    {{ $memoContext === 'tembusan_disposisi' ? "Tembusan Disposisi {$docTitle}" : $docTitle }}
                 </h3>
                 <div class="memo-breadcrumb-rows" aria-label="Breadcrumb">
                     @foreach (array_chunk($memoBreadcrumbItems, 3) as $breadcrumbRow)
@@ -1964,10 +1973,16 @@ $activeTab = 'tab-info';
                             <div class="disposisi-source-date">{{ $tanggalDisposisiKeluar }}</div>
                         </div>
 
+                        @php
+                            $ndKodeId = \App\Models\NotaDinas\NotaDinas::resolveKodeNaskahId();
+                            $cetakRouteName = ($ndKodeId !== null && (int) ($memo->kodenaskah_id ?? 0) === (int) $ndKodeId)
+                                ? 'kotakproses.notadinas.cetak'
+                                : 'kotakproses.memorandum.cetak';
+                        @endphp
                         <div class="disposisi-actions disposisi-print-row">
-                            <a href="{{ route('kotakproses.memorandum.cetak', $memo->id_memo) }}" target="_blank"
+                            <a href="{{ route($cetakRouteName.'.slug', ['id' => $memo->id_memo, 'nomor' => \App\Support\PdfUrlHelper::nomorSlug($memo->nomor_memo)]) }}" target="_blank"
                                 class="btn btn-success btn-sm">
-                                <i class="fas fa-print"></i> Cetak Memo
+                                <i class="fas fa-print"></i> Cetak {{ $cetakRouteName === 'kotakproses.notadinas.cetak' ? 'Nota Dinas' : 'Memo' }}
                             </a>
                         </div>
 
@@ -2089,7 +2104,7 @@ $activeTab = 'tab-info';
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <form
-                                action="{{ route('memorandum.disposisi.detail.selesai', $detailTanggapanAktif->id_detail) }}"
+                                action="{{ route($modPrefix.'disposisi.detail.selesai', $detailTanggapanAktif->id_detail) }}"
                                 method="GET">
                                 
                                 @method('PATCH')
@@ -2122,10 +2137,16 @@ $activeTab = 'tab-info';
                 <div class="memo-detail-card">
                 <div class="card">
                     <div class="card-header card-header-bumn">
-                        <h3 class="card-title mb-0">Detail Memorandum</h3>
+                        <h3 class="card-title mb-0">Detail {{ $docTitle }}</h3>
                         @unless ($memoContext === 'tembusan_disposisi')
+                        @php
+                            $ndKodeId = \App\Models\NotaDinas\NotaDinas::resolveKodeNaskahId();
+                            $cetakRouteName = ($ndKodeId !== null && (int) ($memo->kodenaskah_id ?? 0) === (int) $ndKodeId)
+                                ? 'kotakproses.notadinas.cetak'
+                                : 'kotakproses.memorandum.cetak';
+                        @endphp
                         <div class="memo-detail-card-header-actions">
-                            <a href="{{ route('kotakproses.memorandum.cetak', $memo->id_memo) }}" target="_blank"
+                            <a href="{{ route($cetakRouteName.'.slug', ['id' => $memo->id_memo, 'nomor' => \App\Support\PdfUrlHelper::nomorSlug($memo->nomor_memo)]) }}" target="_blank"
                                 class="btn btn-success btn-sm">
                                 <i class="fas fa-print"></i> Cetak
                             </a>
@@ -2134,10 +2155,10 @@ $activeTab = 'tab-info';
                                 <i class="fas fa-search"></i> Riwayat Disposisi
                             </button>
                             @if ($canCreateDisposisiMemoMasuk && ! $isSekretarisPendampingView && ! $isSekretarisReadOnlyTembusanContext)
-                            <form action="{{ route('disposisi.memo.buat', $memo->id_memo) }}" method="POST" class="d-inline">
+                            <form action="{{ route(($isNotaDinasDoc ?? false) ? 'nota-dinas.disposisi.memo.buat' : 'disposisi.memo.buat', $memo->id_memo) }}" method="POST" class="d-inline">
                                 @csrf
                                 <input type="hidden" name="source" value="{{ $memoContext === 'tembusan' ? 'tembusan' : 'masuk' }}">
-                                <input type="hidden" name="from" value="{{ $memoContext === 'tembusan' ? 'tembusan' : 'memorandum_masuk' }}">
+                                <input type="hidden" name="from" value="{{ $memoContext === 'tembusan' ? 'tembusan' : (($isNotaDinasDoc ?? false) ? 'nota_dinas_masuk' : 'memorandum_masuk') }}">
                                 <button type="submit" class="btn btn-primary btn-sm">
                                     <i class="fas fa-share"></i> Buat Disposisi
                                 </button>
@@ -2193,7 +2214,7 @@ $activeTab = 'tab-info';
 
                                         {{-- ================= NOMOR MEMO ================= --}}
                                         <div class="row info-row">
-                                            <div class="col-md-3 info-label">Nomor Memorandum</div>
+                                            <div class="col-md-3 info-label">Nomor {{ $docTitle }}</div>
                                             <div class="col-md-9">
 
                                                 @if (in_array((string) $memo->status_memo, [\App\Models\Memo::STATUS_SELESAI, \App\Models\Memo::STATUS_FINAL_DIBATALKAN], true) && $memo->nomor_memo)
@@ -2205,7 +2226,7 @@ $activeTab = 'tab-info';
                                                 <br>
                                                 <small class="text-success fst-italic">
                                                     <i class="fas fa-check-circle"></i>
-                                                    Nomor memorandum resmi
+                                                    Nomor {{ $docLower }} resmi
                                                 </small>
                                                 @else
                                                 {{-- PREVIEW --}}
@@ -2214,7 +2235,7 @@ $activeTab = 'tab-info';
                                                 </span>
 
                                                 <br>
-                                                <small class="text-danger">
+                                                <small style="color: #c24141 !important; font-weight: 500;">
                                                     Nomor final muncul setelah penandatangan menyetujui.
                                                 </small>
                                                 @endif
@@ -2224,21 +2245,21 @@ $activeTab = 'tab-info';
 
 
                                         <div class="row info-row">
-                                            <div class="col-md-3 info-label">Status Memorandum</div>
+                                            <div class="col-md-3 info-label">Status {{ $docTitle }}</div>
                                             <div class="col-md-9">
                                                 <span class="badge {{ $memoStatusBadgeClass }} memo-status-badge">{{ $memoStatusLabel }}</span>
                                             </div>
                                         </div>
                                         {{-- ================= TANGGAL MEMO ================= --}}
                                         <div class="row info-row">
-                                            <div class="col-md-3 info-label">Tanggal Memorandum</div>
+                                            <div class="col-md-3 info-label">Tanggal {{ $docTitle }}</div>
                                             <div class="col-md-9">
                                                 {{ $tanggalMemoResmi }}
                                             </div>
                                         </div>
 
                                         <div class="row info-row">
-                                            <div class="col-md-3 info-label">Tanggal Draft Memorandum</div>
+                                            <div class="col-md-3 info-label">Tanggal Draft {{ $docTitle }}</div>
                                             <div class="col-md-9">
                                                 {{ $tanggalDraftMemo }}
                                             </div>
@@ -2246,7 +2267,7 @@ $activeTab = 'tab-info';
 
                                         {{-- ================= SIFAT MEMO ================= --}}
                                         <div class="row info-row">
-                                            <div class="col-md-3 info-label">Sifat Memo</div>
+                                            <div class="col-md-3 info-label">Sifat {{ $docShort }}</div>
 
                                             <div class="col-md-9">
 
@@ -2591,12 +2612,12 @@ $activeTab = 'tab-info';
                                             {{-- HEADER ISI MEMO --}}
                                             <div class="memo-detail-subheader d-flex justify-content-between align-items-center">
 
-                                                <b>Isi Memo</b>
+                                                <b>Isi {{ $docShort }}</b>
 
                                                 @if ($canEditMemo)
-                                                <a href="{{ route('kotakproses.memorandum.edit-isi', $memo->id_memo) }}"
+                                                <a href="{{ route($kpPrefix.'edit-isi', $memo->id_memo) }}"
                                                     class="btn btn-warning btn-sm px-3">
-                                                    <i class="fas fa-edit"></i> Ubah Isi Memo
+                                                    <i class="fas fa-edit"></i> Ubah Isi {{ $docShort }}
                                                 </a>
                                                 @endif
 
@@ -2620,10 +2641,10 @@ $activeTab = 'tab-info';
                                                         ? $memo->getRelation('lampiran')
                                                         : collect();
                                                     $lampiranDisplayItems = $lampiranFiles
-                                                        ->map(static function ($file) use ($memo, $memoContext, $bolehEdit): array {
+                                                        ->map(static function ($file) use ($memo, $memoContext, $bolehEdit, $kpPrefix): array {
                                                             return [
                                                                 'label' => $file->nama_file ?? 'Lampiran Memo',
-                                                                'preview_url' => route('kotakproses.memorandum.lampiran.preview', [
+                                                                'preview_url' => route($kpPrefix.'lampiran.preview', [
                                                                     'id' => $memo->id_memo,
                                                                     'lampiranId' => $file->id,
                                                                     'memo_context' => $memoContext ?? 'draft',
@@ -2631,7 +2652,7 @@ $activeTab = 'tab-info';
                                                                 'download_url' => null,
                                                                 'size_bytes' => (int) ($file->ukuran_file ?? 0),
                                                                 'delete_url' => $bolehEdit
-                                                                    ? route('kotakproses.memorandum.lampiran.destroy', [
+                                                                    ? route($kpPrefix.'lampiran.destroy', [
                                                                         'id' => $memo->id_memo,
                                                                         'lampiranId' => $file->id,
                                                                     ])
@@ -2647,7 +2668,7 @@ $activeTab = 'tab-info';
                                                     'lampiranJumlah' => $lampiranText,
                                                     'lampiranJudul' => 'Lampiran Memo',
                                                     'lampiranEditTarget' => $bolehEdit ? '#modalLampiran' : null,
-                                                    'lampiranZipUrl' => route('kotakproses.memorandum.lampiran.zip', [
+                                                    'lampiranZipUrl' => route($kpPrefix.'lampiran.zip', [
                                                         'id' => $memo->id_memo,
                                                         'context' => $memoContext ?? 'draft',
                                                     ]),
@@ -2781,7 +2802,7 @@ $activeTab = 'tab-info';
                                 <div class="modal-dialog modal-md modal-dialog-centered" role="document">
                                     <div class="modal-content">
                                         <form method="POST"
-                                            action="{{ route('kotakproses.memorandum.storeCatatan', $memo->id_memo) }}">
+                                            action="{{ route($kpPrefix.'storeCatatan', $memo->id_memo) }}">
                                             @csrf
                                             <input type="hidden" name="jenis" value="balasan_revisi">
                                             <input type="hidden" name="memo_context" value="{{ $memoContext ?? 'draft' }}">
@@ -2834,7 +2855,7 @@ $activeTab = 'tab-info';
                                 <div class="modal-dialog modal-md modal-dialog-centered" role="document">
                                     <div class="modal-content">
                                         <form method="POST"
-                                            action="{{ route('kotakproses.memorandum.storeCatatan', $memo->id_memo) }}">
+                                            action="{{ route($kpPrefix.'storeCatatan', $memo->id_memo) }}">
                                             @csrf
                                             <input type="hidden" name="jenis" value="balasan_penerima">
                                             <input type="hidden" name="memo_context" value="{{ $memoContext ?? 'draft' }}">
@@ -2994,7 +3015,7 @@ $activeTab = 'tab-info';
 
                 {{-- ================= PEMERIKSA ================= --}}
                 @if ($canActAsActivePemeriksa)
-                <form method="POST" action="{{ route('memorandum.pemeriksa.approve', $memo->id_memo) }}"
+                <form method="POST" action="{{ route($modPrefix.'pemeriksa.approve', $memo->id_memo) }}"
                     class="d-inline" onsubmit="var f = this; setTimeout(function(){ var b = f.querySelector('button[type=submit]'); if(b){ b.disabled = true; b.innerHTML = '<i class=\'fas fa-spinner fa-spin mr-1\'></i> Memproses...'; } }, 10);">
                     @csrf
                     <button type="submit" class="btn btn-success">
@@ -3195,29 +3216,6 @@ $(document).on('submit', '.js-memo-lampiran-delete-form', function(event) {
 
     if (!confirm('Hapus file lampiran ini?')) {
         event.preventDefault();
-    }
-});
-
-$(document).on('show.bs.modal', '#modalHistoryDisposisi', function() {
-    var $modal = $(this);
-    var url = $modal.data('ajax-url');
-    if (url && !$modal.data('loaded')) {
-        $.get(url, function(html) {
-            var $parsed = $('<div>').html(html);
-            var $styles = $parsed.find('style');
-            if ($styles.length && !$('#memoHistoryModalStyles').length) {
-                $('head').append($styles.attr('id', 'memoHistoryModalStyles'));
-            }
-            var $newContent = $parsed.find('.modal-content');
-            if ($newContent.length) {
-                $modal.find('.modal-content').html($newContent.html());
-            } else {
-                $modal.html(html);
-            }
-            $modal.data('loaded', true);
-        }).fail(function() {
-            $modal.find('.modal-body').html('<p class="text-danger mb-0 text-center py-4">Gagal memuat riwayat disposisi. Silakan coba kembali.</p>');
-        });
     }
 });
 

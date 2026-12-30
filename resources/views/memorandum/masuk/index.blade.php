@@ -14,7 +14,7 @@
         #memoMasukTable {
             width: 100% !important;
             table-layout: fixed;
-            min-width: 1240px;
+            min-width: 880px;
             margin-bottom: 0 !important;
         }
 
@@ -125,28 +125,28 @@
         }
 
         .memo-masuk-col-date {
-            width: 104px;
+            width: 72px;
         }
 
         .memo-masuk-col-number {
-            width: 210px;
+            width: 180px;
         }
 
         .memo-masuk-col-subject {
             width: auto;
-            min-width: 320px;
+            min-width: 180px;
         }
 
         .memo-masuk-col-signer {
-            width: 230px;
+            width: 175px;
         }
 
         .memo-masuk-col-tujuan {
-            width: 260px;
+            width: 180px;
         }
 
         .memo-masuk-col-action {
-            width: 130px;
+            width: 112px;
             white-space: nowrap;
             text-align: center;
         }

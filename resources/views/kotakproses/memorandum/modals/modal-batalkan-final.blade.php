@@ -1,6 +1,6 @@
 <div class="modal fade" id="modalBatalkanFinalMemo" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-md modal-dialog-centered" role="document">
-        <form method="POST" action="{{ route('kotakproses.memorandum.batalkanFinal', $memo->id_memo) }}">
+        <form method="POST" action="{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'batalkanFinal', $memo->id_memo) }}">
             @csrf
             @method('PUT')
 

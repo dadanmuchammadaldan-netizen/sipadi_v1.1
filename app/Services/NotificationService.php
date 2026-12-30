@@ -531,6 +531,7 @@ class NotificationService
         $memoDraftCount = 0;
         if ($this->hasTable('tb_memo')) {
             $memoDraftCount = Memo::query()
+                ->excludeNotaDinas()
                 ->whereIn('pembuat_id', $infoActorIds)
                 ->where('status_memo', Memo::STATUS_DRAFT)
                 ->count();
@@ -540,6 +541,7 @@ class NotificationService
         $memoRevisiCount = 0;
         if ($this->hasTable('tb_memo')) {
             $memoRevisiCount = Memo::query()
+                ->excludeNotaDinas()
                 ->whereIn('pembuat_id', $infoActorIds)
                 ->where('status_memo', Memo::STATUS_REVISI)
                 ->count();
@@ -556,7 +558,7 @@ class NotificationService
                     ->where('role', 'pemeriksa')
                     ->where('status', 'pending')
                     ->whereHas('memo', function ($query) {
-                        $query->whereIn('status_memo', $this->memoApprovalStatuses());
+                        $query->excludeNotaDinas()->whereIn('status_memo', $this->memoApprovalStatuses());
                     })
                     ->get();
 
@@ -584,6 +586,7 @@ class NotificationService
                     ->all();
 
                 $legacyMemoIds = Memo::query()
+                    ->excludeNotaDinas()
                     ->whereIn('status_memo', $this->memoApprovalStatuses())
                     ->whereIn('pemeriksa_id', $infoActorIds)
                     ->whereDoesntHave('approval', function ($query) {
@@ -595,6 +598,7 @@ class NotificationService
                 $memoPersetujuanCount = count(array_unique(array_merge($legacyMemoIds, $approvalMemoIds)));
             } else {
                 $memoPersetujuanCount = Memo::query()
+                    ->excludeNotaDinas()
                     ->whereIn('status_memo', $this->memoApprovalStatuses())
                     ->whereIn('pemeriksa_id', $infoActorIds)
                     ->count();
@@ -610,7 +614,7 @@ class NotificationService
                 ->where('role', 'penandatangan')
                 ->where('status', 'pending')
                 ->whereHas('memo', function ($query) {
-                    $query->where('status_memo', Memo::STATUS_MENUNGGU_TTD);
+                    $query->excludeNotaDinas()->where('status_memo', Memo::STATUS_MENUNGGU_TTD);
                 })
                 ->get();
 
@@ -1129,6 +1133,7 @@ class NotificationService
             $hasActiveAssignment = filled($user->current_assignment_id) && (int) $user->current_assignment_id > 0;
 
             $memorandumMasukCount = Memo::query()
+                ->excludeNotaDinas()
                 ->where('status_memo', Memo::STATUS_SELESAI)
                 ->whereHas('penerima', function ($query) use ($infoActorIds, $memoAssignmentIds, $hasMemoAssignmentCol, $hasActiveAssignment) {
                     // Sidebar unread Memorandum Masuk follows the same read source of truth as the list/detail flow.
@@ -1174,6 +1179,7 @@ class NotificationService
             $hasActiveAssignment = filled($user->current_assignment_id) && (int) $user->current_assignment_id > 0;
 
             $memorandumTembusanCount = Memo::query()
+                ->excludeNotaDinas()
                 ->where('status_memo', Memo::STATUS_SELESAI)
                 ->whereHas('tembusanMemo', function ($query) use ($infoActorIds, $memoAssignmentIds, $hasTembusanAssignmentCol, $hasActiveAssignment) {
                     // Sidebar unread Tembusan Memorandum must follow the same base query as the list.
@@ -1215,7 +1221,7 @@ class NotificationService
                     $query->where('status', 'aktif');
                 })
                 ->whereHas('disposisiMemo.memo', function ($memoQuery) {
-                    $memoQuery->where('status_memo', Memo::STATUS_SELESAI);
+                    $memoQuery->excludeNotaDinas()->where('status_memo', Memo::STATUS_SELESAI);
                 });
 
             if (! empty($memoAssignmentIds)) {
@@ -1250,7 +1256,7 @@ class NotificationService
                 ->whereHas('disposisiMemo', function ($query) {
                     $query->where('status', 'aktif')
                         ->whereHas('memo', function ($memoQuery) {
-                            $memoQuery->where('status_memo', Memo::STATUS_SELESAI);
+                            $memoQuery->excludeNotaDinas()->where('status_memo', Memo::STATUS_SELESAI);
                         });
                 });
 
@@ -1277,8 +1283,11 @@ class NotificationService
             $memorandumTembusanDisposisiCount = $tembusanDisposisiQuery->count();
         }
 
+        $ndCounts = $this->computeNotaDinasCounts($user);
+
         $total = $memoDraftCount + $memoRevisiCount + $memoPersetujuanCount + $memoTtdCount
             + $memorandumMasukCount + $memorandumTembusanCount + $memorandumTembusanDisposisiCount + $memorandumDisposisiMasukCount
+            + $ndCounts['nota_dinas']
             + $suratDraftCount + $suratTugasDraftCount + $suratTugasPersetujuanCount + $suratTugasFinalisasiCount
             + $suratRevisiCount + $suratPersetujuanCount + $suratFinalisasiCount
             + $suratMasukCount + $suratDisposisiMasukCount + $suratTembusanMasukCount + $suratTembusanDisposisiCount;
@@ -1293,6 +1302,14 @@ class NotificationService
             'memo_revisi' => $memoRevisiCount,
             'memo_persetujuan' => $memoPersetujuanCount,
             'memo_ttd' => $memoTtdCount,
+            'nd_draft' => $ndCounts['nd_draft'],
+            'nd_revisi' => $ndCounts['nd_revisi'],
+            'nd_persetujuan' => $ndCounts['nd_persetujuan'],
+            'nd_ttd' => $ndCounts['nd_ttd'],
+            'nd_masuk' => $ndCounts['nd_masuk'],
+            'nd_tembusan' => $ndCounts['nd_tembusan'],
+            'nd_disposisi_masuk' => $ndCounts['nd_disposisi_masuk'],
+            'nota_dinas' => $ndCounts['nota_dinas'],
             'surat_draft' => $suratDraftCount,
             'surat_tugas_draft' => $suratTugasDraftCount,
             'surat_tugas_persetujuan' => $suratTugasPersetujuanCount,
@@ -1314,6 +1331,103 @@ class NotificationService
             'memorandum' => $memorandumTotal,
             'surat_keluar' => $suratKeluarTotal,
             'total' => $total,
+        ];
+    }
+
+    /**
+     * Hitung notifikasi khusus modul Nota Dinas (ND) berbasis JabatanAssignment.
+     *
+     * @return array{nd_draft:int, nd_revisi:int, nd_persetujuan:int, nd_ttd:int, nd_masuk:int, nd_tembusan:int, nd_disposisi_masuk:int, nota_dinas:int}
+     */
+    private function computeNotaDinasCounts(Karyawan $user): array
+    {
+        $zero = [
+            'nd_draft' => 0,
+            'nd_revisi' => 0,
+            'nd_persetujuan' => 0,
+            'nd_ttd' => 0,
+            'nd_masuk' => 0,
+            'nd_tembusan' => 0,
+            'nd_disposisi_masuk' => 0,
+            'nota_dinas' => 0,
+        ];
+
+        $assignmentIds = \App\Models\NotaDinas\NotaDinas::allowedAssignmentIdsForUser($user);
+        if (! $this->hasTable('tb_dokumen_naskah') || (empty($assignmentIds) && ! $user->isSuperAdmin())) {
+            return $zero;
+        }
+
+        $ndDraft = \App\Models\DokumenNaskah\DokumenNaskah::query()
+            ->where('status', \App\Models\DokumenNaskah\DokumenNaskah::STATUS_DRAFT)
+            ->when(! $user->isSuperAdmin(), static fn ($q) => $q->whereIn('pembuat_assignment_id', $assignmentIds))
+            ->count();
+
+        $ndRevisi = \App\Models\DokumenNaskah\DokumenNaskah::query()
+            ->where('status', \App\Models\DokumenNaskah\DokumenNaskah::STATUS_REVISI)
+            ->when(! $user->isSuperAdmin(), static fn ($q) => $q->whereIn('pembuat_assignment_id', $assignmentIds))
+            ->count();
+
+        $ndPersetujuan = 0;
+        $ndTtd = 0;
+        if ($this->hasTable('tb_dokumen_naskah_approval')) {
+            $ndPersetujuan = \App\Models\DokumenNaskah\DokumenNaskahApproval::query()
+                ->where('role', \App\Models\DokumenNaskah\DokumenNaskahApproval::ROLE_PEMERIKSA)
+                ->where('status', \App\Models\DokumenNaskah\DokumenNaskahApproval::STATUS_PENDING)
+                ->when(! $user->isSuperAdmin(), static fn ($q) => $q->whereIn('assignment_id', $assignmentIds))
+                ->whereHas('dokumen', static fn ($q) => $q->where('status', \App\Models\DokumenNaskah\DokumenNaskah::STATUS_MENUNGGU_PERSETUJUAN))
+                ->distinct('dokumen_id')
+                ->count('dokumen_id');
+
+            $ndTtd = \App\Models\DokumenNaskah\DokumenNaskahApproval::query()
+                ->where('role', \App\Models\DokumenNaskah\DokumenNaskahApproval::ROLE_PENANDATANGAN)
+                ->where('status', \App\Models\DokumenNaskah\DokumenNaskahApproval::STATUS_PENDING)
+                ->when(! $user->isSuperAdmin(), static fn ($q) => $q->whereIn('assignment_id', $assignmentIds))
+                ->whereHas('dokumen', static fn ($q) => $q->where('status', \App\Models\DokumenNaskah\DokumenNaskah::STATUS_MENUNGGU_TTD))
+                ->distinct('dokumen_id')
+                ->count('dokumen_id');
+        }
+
+        $ndMasuk = 0;
+        $ndTembusan = 0;
+        if ($this->hasTable('tb_dokumen_naskah_penerima') && ! empty($assignmentIds)) {
+            $ndMasuk = \App\Models\DokumenNaskah\DokumenNaskah::query()
+                ->where('status', \App\Models\DokumenNaskah\DokumenNaskah::STATUS_SELESAI)
+                ->whereHas('penerima', static function ($q) use ($assignmentIds): void {
+                    $q->where('tipe', \App\Models\DokumenNaskah\DokumenNaskahPenerima::TIPE_KEPADA)
+                        ->whereIn('assignment_id', $assignmentIds)
+                        ->whereNull('dilihat_at');
+                })
+                ->count();
+
+            $ndTembusan = \App\Models\DokumenNaskah\DokumenNaskah::query()
+                ->where('status', \App\Models\DokumenNaskah\DokumenNaskah::STATUS_SELESAI)
+                ->whereHas('penerima', static function ($q) use ($assignmentIds): void {
+                    $q->where('tipe', \App\Models\DokumenNaskah\DokumenNaskahPenerima::TIPE_TEMBUSAN)
+                        ->whereIn('assignment_id', $assignmentIds)
+                        ->whereNull('dilihat_at');
+                })
+                ->count();
+        }
+
+        $ndDisposisiMasuk = 0;
+        if ($this->hasTable('tb_dokumen_naskah_disposisi_detail') && ! empty($assignmentIds)) {
+            $ndDisposisiMasuk = \App\Models\DokumenNaskah\DokumenNaskahDisposisiDetail::query()
+                ->whereIn('kepada_assignment_id', $assignmentIds)
+                ->whereNull('dilihat_at')
+                ->count();
+        }
+
+        $totalNd = $ndDraft + $ndRevisi + $ndPersetujuan + $ndTtd + $ndMasuk + $ndTembusan + $ndDisposisiMasuk;
+
+        return [
+            'nd_draft' => $ndDraft,
+            'nd_revisi' => $ndRevisi,
+            'nd_persetujuan' => $ndPersetujuan,
+            'nd_ttd' => $ndTtd,
+            'nd_masuk' => $ndMasuk,
+            'nd_tembusan' => $ndTembusan,
+            'nd_disposisi_masuk' => $ndDisposisiMasuk,
+            'nota_dinas' => $totalNd,
         ];
     }
 }

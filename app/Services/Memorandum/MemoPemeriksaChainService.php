@@ -153,7 +153,8 @@ class MemoPemeriksaChainService
             ? $memo->documentActors->firstWhere('actor_role', DocumentActor::ROLE_SIGNER)
             : $memo->documentActors()->where('actor_role', DocumentActor::ROLE_SIGNER)->first();
 
-        $signerAssignmentId = (int) ($signerActor?->assignment_id ?? 0);
+        $signerAssignmentId = (int) ($memo->penandatangan_assignment_id ?? 0)
+            ?: (int) ($signerActor?->assignment_id ?? 0);
 
         $approval = MemoApproval::query()
             ->where('memo_id', $memo->id_memo)
@@ -448,7 +449,8 @@ class MemoPemeriksaChainService
             ? $memo->documentActors->firstWhere('actor_role', DocumentActor::ROLE_SIGNER)
             : $memo->documentActors()->where('actor_role', DocumentActor::ROLE_SIGNER)->first();
 
-        $assignmentId = (int) ($signerActor?->assignment_id ?? 0) ?: null;
+        $assignmentId = (int) ($memo->penandatangan_assignment_id ?? 0)
+            ?: ((int) ($signerActor?->assignment_id ?? 0) ?: null);
 
         MemoApproval::query()->updateOrCreate(
             [

@@ -908,6 +908,26 @@ class Memo extends Model
         });
     }
 
+    public function scopeExcludeNotaDinas($query)
+    {
+        $ndId = \App\Models\NotaDinas\NotaDinas::resolveKodeNaskahId();
+        if ($ndId !== null) {
+            $column = $this->getTable().'.kodenaskah_id';
+            $query->where(function ($q) use ($column, $ndId): void {
+                $q->whereNull($column)->orWhere($column, '!=', $ndId);
+            });
+        }
+
+        return $query;
+    }
+
+    public function isNotaDinas(): bool
+    {
+        $ndId = \App\Models\NotaDinas\NotaDinas::resolveKodeNaskahId();
+
+        return $ndId !== null && (int) $this->kodenaskah_id === $ndId;
+    }
+
     public function getPerihalAttribute(?string $value): string
     {
         return \App\Services\MemoHtmlSanitizer::cleanPlainText($value);

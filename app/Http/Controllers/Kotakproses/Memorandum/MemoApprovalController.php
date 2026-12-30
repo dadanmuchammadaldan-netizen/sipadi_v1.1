@@ -90,7 +90,7 @@ class MemoApprovalController extends Controller
                 });
             })
             ->whereHas('memo', function ($q) {
-                $q->where('status_memo', Memo::STATUS_MENUNGGU_PERSETUJUAN);
+                $q->excludeNotaDinas()->where('status_memo', Memo::STATUS_MENUNGGU_PERSETUJUAN);
             })
             ->latest()
             ->get()
@@ -459,7 +459,7 @@ class MemoApprovalController extends Controller
                 });
             })
             ->whereHas('memo', function ($q) {
-                $q->where('status_memo', Memo::STATUS_MENUNGGU_TTD);
+                $q->excludeNotaDinas()->where('status_memo', Memo::STATUS_MENUNGGU_TTD);
             })
             ->latest()
             ->get()
@@ -685,6 +685,7 @@ class MemoApprovalController extends Controller
                     'disposisiDetail',
                 ]);
 
+                $memoId = (int) $memo->id_memo;
                 $safeNomor = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $memo->nomor_memo);
                 $safeNomor = trim((string) $safeNomor, '-');
                 if ($safeNomor === '') {
@@ -692,28 +693,45 @@ class MemoApprovalController extends Controller
                 }
 
                 $filename = 'memo-'.$safeNomor.'.pdf';
-                $directory = StoragePathService::targetMemorandumFinalDirectory((int) $memo->id_memo);
+                $directory = StoragePathService::targetMemorandumFinalDirectory($memoId);
                 $relativePath = $directory.'/'.$filename;
 
-                $pdfContent = Pdf::loadView('kotakproses.memorandum.pdf.cetak_memo', ['memo' => $memo])
-                    ->setPaper('A4', 'portrait')
-                    ->output();
-                $stored = Storage::disk('public')->put($relativePath, $pdfContent);
-                if (! $stored) {
-                    throw new \RuntimeException('Gagal menyimpan file final memorandum.');
-                }
-
-                FileMemo::create([
-                    'memo_id' => $memo->id_memo,
-                    'jenis_file' => 'final',
-                    'nama_file' => $filename,
-                    'path_file' => $relativePath,
-                    'mime_type' => 'application/pdf',
-                    'ukuran_file' => strlen($pdfContent),
-                    'created_by' => $userId,
-                ]);
-
                 $this->dispatchMemorandumNotificationRefresh($memo);
+
+                dispatch(static function () use ($memoId, $relativePath, $filename, $userId): void {
+                    $memoForPdf = Memo::query()->with([
+                        'pembuat.jabatan',
+                        'penandatangan.jabatan',
+                        'penerima.jabatan',
+                        'penerima.karyawan',
+                        'approval.karyawan',
+                        'approval.assignment.jabatan',
+                        'tembusan.karyawan',
+                        'tembusan.jabatan',
+                        'disposisiDetail',
+                    ])->find($memoId);
+
+                    if (! $memoForPdf) {
+                        return;
+                    }
+
+                    $pdfContent = Pdf::loadView('kotakproses.memorandum.pdf.cetak_memo', ['memo' => $memoForPdf])
+                        ->setPaper('A4', 'portrait')
+                        ->output();
+
+                    if (Storage::disk('public')->put($relativePath, $pdfContent)) {
+                        FileMemo::firstOrCreate(
+                            ['memo_id' => $memoId, 'jenis_file' => 'final'],
+                            [
+                                'nama_file' => $filename,
+                                'path_file' => $relativePath,
+                                'mime_type' => 'application/pdf',
+                                'ukuran_file' => strlen($pdfContent),
+                                'created_by' => $userId,
+                            ]
+                        );
+                    }
+                })->afterResponse();
             });
         } catch (HttpExceptionInterface $exception) {
             if ($exception->getStatusCode() === 403) {

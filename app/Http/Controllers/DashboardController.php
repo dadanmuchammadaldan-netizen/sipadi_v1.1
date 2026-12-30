@@ -70,102 +70,110 @@ class DashboardController extends Controller
         }
 
         $userId = $user->id_karyawan;
+        $statsCacheKey = 'dashboard_stats_' . (int) $userId . '_' . (int) ($user->current_assignment_id ?? 0);
 
-        $dashboardSuratMasukCount = $this->safeCount(function () use ($user): int {
-            return $this->countSuratMasukFromSuratMasukTable($user);
+        $stats = \Illuminate\Support\Facades\Cache::remember($statsCacheKey, 30, function () use ($user, $userId): array {
+            $allowedActorUserIds = $this->allowedActorUserIds($user);
+
+            $dashboardSuratMasukCount = $this->safeCount(function () use ($user): int {
+                return $this->countSuratMasukFromSuratMasukTable($user);
+            });
+
+            $dashboardSuratKeluarCount = $this->safeCount(function () use ($user, $allowedActorUserIds): int {
+                $suratKeluarQuery = SuratKeluar::query();
+
+                if (! $user->isSuperAdmin()) {
+                    $suratKeluarQuery->where(function (Builder $query) use ($allowedActorUserIds) {
+                        $query->whereIn('pembuat_id', $allowedActorUserIds)
+                            ->orWhereIn('pemeriksa_id', $allowedActorUserIds)
+                            ->orWhereIn('penandatangan_id', $allowedActorUserIds)
+                            ->orWhereIn('penandatangan_lain_id', $allowedActorUserIds);
+                    });
+                }
+
+                $suratKeluarQuery->where('status_surat', SuratKeluar::STATUS_SELESAI);
+
+                return $suratKeluarQuery->count();
+            });
+
+            $dashboardSuratDisposisiMasukCount = $this->safeCount(function () use ($user): int {
+                return $this->countSuratDisposisiMasukFromTable($user);
+            });
+
+            $dashboardSuratDisposisiKeluarCount = $this->safeCount(function () use ($user): int {
+                return $this->countSuratDisposisiKeluarFromTable($user);
+            });
+
+            $dashboardMemoMasukCount = $this->safeCount(function () use ($user): int {
+                return $this->countMemoMasukFromTable($user);
+            });
+
+            $dashboardMemoKeluarCount = $this->safeCount(function () use ($user): int {
+                return $this->countMemoKeluarFromTable($user);
+            });
+
+            $dashboardMemoDisposisiMasukCount = $this->safeCount(function () use ($user): int {
+                return $this->countMemoDisposisiMasukFromTable($user);
+            });
+
+            $dashboardMemoDisposisiKeluarCount = $this->safeCount(function () use ($user): int {
+                return $this->countMemoDisposisiKeluarFromTable($user);
+            });
+
+            $memoDraft = $this->safeCount(function () use ($userId): int {
+                return Memo::query()
+                    ->where('pembuat_id', $userId)
+                    ->whereIn('status_memo', [Memo::STATUS_DRAFT, Memo::STATUS_REVISI])
+                    ->count();
+            });
+
+            $memoDikirim = $this->safeMemoDirectRelationCount($userId, function (Builder $query): void {
+                $query->whereIn('status_memo', [Memo::STATUS_MENUNGGU_PERSETUJUAN, Memo::STATUS_MENUNGGU_TTD]);
+            });
+
+            $memoSelesai = $this->safeMemoDirectRelationCount($userId, function (Builder $query): void {
+                $query->where('status_memo', Memo::STATUS_SELESAI);
+            });
+
+            $pendingPemeriksa = $this->safeCount(function () use ($userId): int {
+                return MemoApproval::where('karyawan_id', $userId)
+                    ->where('role', 'pemeriksa')
+                    ->where('status', 'pending')
+                    ->whereHas('memo', function ($q) {
+                        $q->where('status_memo', Memo::STATUS_MENUNGGU_PERSETUJUAN);
+                    })
+                    ->count();
+            });
+
+            $pendingPenandatangan = $this->safeCount(function () use ($userId): int {
+                return MemoApproval::where('karyawan_id', $userId)
+                    ->where('role', 'penandatangan')
+                    ->where('status', 'pending')
+                    ->whereHas('memo', function ($q) {
+                        $q->where('status_memo', Memo::STATUS_MENUNGGU_TTD);
+                    })
+                    ->count();
+            });
+
+            return [
+                'dashboardSuratMasukCount' => $dashboardSuratMasukCount,
+                'dashboardSuratKeluarCount' => $dashboardSuratKeluarCount,
+                'dashboardSuratDisposisiMasukCount' => $dashboardSuratDisposisiMasukCount,
+                'dashboardSuratDisposisiKeluarCount' => $dashboardSuratDisposisiKeluarCount,
+                'dashboardMemoMasukCount' => $dashboardMemoMasukCount,
+                'dashboardMemoKeluarCount' => $dashboardMemoKeluarCount,
+                'dashboardMemoDisposisiMasukCount' => $dashboardMemoDisposisiMasukCount,
+                'dashboardMemoDisposisiKeluarCount' => $dashboardMemoDisposisiKeluarCount,
+                'memoDraft' => $memoDraft,
+                'memoDikirim' => $memoDikirim,
+                'memoSelesai' => $memoSelesai,
+                'pendingPemeriksa' => $pendingPemeriksa,
+                'pendingPenandatangan' => $pendingPenandatangan,
+                'pendingApproval' => $pendingPemeriksa + $pendingPenandatangan,
+            ];
         });
 
-        $allowedActorUserIds = $this->allowedActorUserIds($user);
-
-        $dashboardSuratKeluarCount = $this->safeCount(function () use ($user, $allowedActorUserIds): int {
-            $suratKeluarQuery = SuratKeluar::query();
-
-            if (! $user->isSuperAdmin()) {
-                $suratKeluarQuery->where(function (Builder $query) use ($allowedActorUserIds) {
-                    $query->whereIn('pembuat_id', $allowedActorUserIds)
-                        ->orWhereIn('pemeriksa_id', $allowedActorUserIds)
-                        ->orWhereIn('penandatangan_id', $allowedActorUserIds)
-                        ->orWhereIn('penandatangan_lain_id', $allowedActorUserIds);
-                });
-            }
-
-            $suratKeluarQuery->where('status_surat', SuratKeluar::STATUS_SELESAI);
-
-            return $suratKeluarQuery->count();
-        });
-
-        // Surat disposisi count is intentionally separated from memorandum disposisi count.
-        // Source query follows Surat disposisi table endpoints to keep dashboard synchronized.
-        $dashboardSuratDisposisiMasukCount = $this->safeCount(function () use ($user): int {
-            return $this->countSuratDisposisiMasukFromTable($user);
-        });
-
-        // Surat disposisi count is intentionally separated from memorandum disposisi count.
-        // Source query follows Surat disposisi table endpoints to keep dashboard synchronized.
-        $dashboardSuratDisposisiKeluarCount = $this->safeCount(function () use ($user): int {
-            return $this->countSuratDisposisiKeluarFromTable($user);
-        });
-
-        // Memorandum count is intentionally separated from Surat group counts.
-        // Source query follows memorandum table endpoints to keep dashboard synchronized.
-        $dashboardMemoMasukCount = $this->safeCount(function () use ($user): int {
-            return $this->countMemoMasukFromTable($user);
-        });
-
-        // Memorandum count is intentionally separated from Surat group counts.
-        // Source query follows memorandum table endpoints to keep dashboard synchronized.
-        $dashboardMemoKeluarCount = $this->safeCount(function () use ($user): int {
-            return $this->countMemoKeluarFromTable($user);
-        });
-
-        // Memorandum disposisi count is intentionally separated from Surat disposisi count.
-        // Source query follows memorandum disposisi table endpoints to keep dashboard synchronized.
-        $dashboardMemoDisposisiMasukCount = $this->safeCount(function () use ($user): int {
-            return $this->countMemoDisposisiMasukFromTable($user);
-        });
-
-        // Memorandum disposisi count is intentionally separated from Surat disposisi count.
-        // Source query follows memorandum disposisi table endpoints to keep dashboard synchronized.
-        $dashboardMemoDisposisiKeluarCount = $this->safeCount(function () use ($user): int {
-            return $this->countMemoDisposisiKeluarFromTable($user);
-        });
-
-        $memoDraft = $this->safeCount(function () use ($userId): int {
-            return Memo::query()
-                ->where('pembuat_id', $userId)
-                ->whereIn('status_memo', [Memo::STATUS_DRAFT, Memo::STATUS_REVISI])
-                ->count();
-        });
-
-        $memoDikirim = $this->safeMemoDirectRelationCount($userId, function (Builder $query): void {
-            $query->whereIn('status_memo', [Memo::STATUS_MENUNGGU_PERSETUJUAN, Memo::STATUS_MENUNGGU_TTD]);
-        });
-
-        $memoSelesai = $this->safeMemoDirectRelationCount($userId, function (Builder $query): void {
-            $query->where('status_memo', Memo::STATUS_SELESAI);
-        });
-
-        $pendingPemeriksa = $this->safeCount(function () use ($userId): int {
-            return MemoApproval::where('karyawan_id', $userId)
-                ->where('role', 'pemeriksa')
-                ->where('status', 'pending')
-                ->whereHas('memo', function ($q) {
-                    $q->where('status_memo', Memo::STATUS_MENUNGGU_PERSETUJUAN);
-                })
-                ->count();
-        });
-
-        $pendingPenandatangan = $this->safeCount(function () use ($userId): int {
-            return MemoApproval::where('karyawan_id', $userId)
-                ->where('role', 'penandatangan')
-                ->where('status', 'pending')
-                ->whereHas('memo', function ($q) {
-                    $q->where('status_memo', Memo::STATUS_MENUNGGU_TTD);
-                })
-                ->count();
-        });
-
-        $pendingApproval = $pendingPemeriksa + $pendingPenandatangan;
+        extract($stats);
         $dashboardAlerts = collect();
 
         try {
@@ -179,13 +187,8 @@ class DashboardController extends Controller
             $dashboardAlerts = collect();
         }
 
-        $requestedMode = $request->query('mode');
-        if (in_array($requestedMode, ['modern', 'klasik'], true)) {
-            $request->session()->put('dashboard_mode', $requestedMode);
-        }
-
-        $activeMode = $request->session()->get('dashboard_mode', 'klasik');
-        $viewName = ($activeMode === 'modern') ? 'dashboard' : 'dashboard-old';
+        $activeMode = 'klasik';
+        $viewName = 'dashboard-old';
 
         // ================= TRACKING DOKUMEN (HANYA DITAMPILKAN DI MODE MODERN) =================
         $trackingSuratKeluarList = collect();

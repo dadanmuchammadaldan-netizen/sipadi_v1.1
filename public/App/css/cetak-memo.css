@@ -3,9 +3,9 @@
 /* ===================================================== */
 
 @page {
-    /* A4 portrait SIPADI — standar Tata Naskah Dinas BUMN & aman printer kantor */
+    /* A4 portrait SIPADI — sesuai ketentuan: atas 2cm, kanan 2cm, bawah 2.5cm, kiri 3cm */
     size: A4 portrait;
-    margin: 2.5cm 2.0cm 2.5cm 2.5cm;
+    margin: 2.0cm 2.0cm 2.5cm 3.0cm;
 }
 
 /* ================= FONT DASAR ================= */
@@ -266,10 +266,12 @@ hr.memo-line {
 }
 
 .memo-isi table {
-    width: 100% !important;
     max-width: 100% !important;
-    table-layout: fixed !important;
     border-collapse: collapse !important;
+}
+
+.memo-isi table:not([style*="width"]):not([width]) {
+    width: 100%;
 }
 
 .memo-isi th,

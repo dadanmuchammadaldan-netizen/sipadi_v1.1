@@ -196,7 +196,7 @@ class WhatsAppNotificationService
             // FONNTE (api.fonnte.com)
             // =====================
             case 'fonnte':
-                $response = Http::withHeaders([
+                $response = Http::connectTimeout(2)->timeout(5)->withHeaders([
                     'Authorization' => $config->api_key,
                 ])->post($config->api_url, [
                     'target'  => $nomor,
@@ -219,7 +219,7 @@ class WhatsAppNotificationService
                 $sid   = $parts[0] ?? '';
                 $token = $parts[1] ?? '';
 
-                $response = Http::withBasicAuth($sid, $token)
+                $response = Http::connectTimeout(2)->timeout(5)->withBasicAuth($sid, $token)
                     ->asForm()
                     ->post($config->api_url, [
                         'From' => 'whatsapp:' . $config->sender_number,
@@ -236,7 +236,7 @@ class WhatsAppNotificationService
             // GENERIC / CUSTOM
             // =====================
             default:
-                $response = Http::withHeaders([
+                $response = Http::connectTimeout(2)->timeout(5)->withHeaders([
                     'Authorization' => 'Bearer ' . $config->api_key,
                     'Content-Type'  => 'application/json',
                 ])->post($config->api_url, [

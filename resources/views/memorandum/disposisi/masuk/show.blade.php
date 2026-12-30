@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Disposisi Masuk Memorandum')
+@php
+    $memo = $detail->disposisiMemo?->memo;
+    $isNotaDinasDoc = $isNotaDinasDoc ?? ($memo?->isNotaDinas() ?? false);
+    $docLabel = $isNotaDinasDoc ? 'Nota Dinas' : 'Memorandum';
+    $shortDocLabel = $isNotaDinasDoc ? 'Nota Dinas' : 'Memo';
+    $routePrefix = $isNotaDinasDoc ? 'nota-dinas' : 'memorandum';
+    $kpPrefix = $isNotaDinasDoc ? 'kotakproses.notadinas' : 'kotakproses.memorandum';
+@endphp
+
+@section('title', 'Detail Disposisi Masuk ' . $docLabel)
 
 @push('styles')
     <style>
@@ -187,13 +196,13 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1>Detail Disposisi Masuk Memorandum</h1>
+                    <h1>Detail Disposisi Masuk {{ $docLabel }}</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
                         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                        <li class="breadcrumb-item">Memorandum</li>
-                        <li class="breadcrumb-item"><a href="{{ route('memorandum.disposisi.masuk') }}">Disposisi Masuk</a>
+                        <li class="breadcrumb-item">{{ $docLabel }}</li>
+                        <li class="breadcrumb-item"><a href="{{ route($routePrefix . '.disposisi.masuk') }}">Disposisi Masuk</a>
                         </li>
                         <li class="breadcrumb-item active">Detail</li>
                     </ol>
@@ -405,7 +414,7 @@
                                 <i class="fas fa-search"></i> Riwayat Disposisi
                             </button>
                             @if ($canCreateDisposisi)
-                                <a href="{{ route('memorandum.disposisi.memo.create', ['memoId' => $memo->id_memo, 'source' => $detail->disposisiMemo?->source ?? 'masuk', 'from' => ($detail->disposisiMemo?->source ?? 'masuk') === 'tembusan' ? 'tembusan_disposisi' : 'disposisi_masuk']) }}"
+                                <a href="{{ route($routePrefix . '.disposisi.memo.create', ['memoId' => $memo->id_memo, 'source' => $detail->disposisiMemo?->source ?? 'masuk', 'from' => ($detail->disposisiMemo?->source ?? 'masuk') === 'tembusan' ? 'tembusan_disposisi' : 'disposisi_masuk']) }}"
                                     class="btn btn-sm btn-buat-disposisi-soft">
                                     <i class="fas fa-reply"></i> Buat Disposisi
                                 </a>
@@ -422,9 +431,9 @@
                     </div>
 
                     <div class="disposisi-actions disposisi-print-row">
-                        <a href="{{ route('memorandum.disposisi.detail.cetak-memo', $detail->id_detail) }}"
+                        <a href="{{ route($routePrefix . '.disposisi.detail.cetak-memo', $detail->id_detail) }}"
                             class="btn btn-success btn-sm" target="_blank" rel="noopener">
-                            <i class="fas fa-print"></i> Cetak Memo
+                            <i class="fas fa-print"></i> Cetak {{ $shortDocLabel }}
                         </a>
                     </div>
 
@@ -513,7 +522,7 @@
 
             @include('memorandum.partials.modal-riwayat-disposisi', [
                 'history' => $historyDetails,
-                'historyPrintUrl' => route('memorandum.disposisi.detail.history', $detail->id_detail),
+                'historyPrintUrl' => route($routePrefix . '.disposisi.detail.history', $detail->id_detail),
             ])
 
             @if ($canRespond)
@@ -522,7 +531,7 @@
                     <div class="modal-dialog" role="document">
                         <div class="modal-content">
                             <form id="form-tanggapan"
-                                action="{{ route('memorandum.disposisi.detail.selesai', $detail->id_detail) }}"
+                                action="{{ route($routePrefix . '.disposisi.detail.selesai', $detail->id_detail) }}"
                                 method="POST">
                                 @csrf
                                 @method('PATCH')
@@ -553,18 +562,18 @@
 
             <div class="card">
                 <div class="card-header card-header-bumn">
-                    <h3 class="card-title">Informasi Memorandum</h3>
+                    <h3 class="card-title">Informasi {{ $docLabel }}</h3>
                 </div>
                 <div class="card-body pb-2">
                     <ul class="nav nav-tabs mb-3">
                         <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" href="#tab-info-memo">Informasi Memo</a>
+                            <a class="nav-link active" data-toggle="tab" href="#tab-info-memo">Informasi {{ $shortDocLabel }}</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#tab-isi-memo">Isi Memo</a>
+                            <a class="nav-link" data-toggle="tab" href="#tab-isi-memo">Isi {{ $shortDocLabel }}</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#tab-catatan-memo">Catatan Memo</a>
+                            <a class="nav-link" data-toggle="tab" href="#tab-catatan-memo">Catatan {{ $shortDocLabel }}</a>
                         </li>
                     </ul>
 
@@ -573,15 +582,15 @@
                             <div class="card shadow-sm mb-3">
                                 <div class="card-body">
                                     <div class="row detail-info-row">
-                                        <div class="col-md-3 detail-info-label">Nomor Memorandum</div>
+                                        <div class="col-md-3 detail-info-label">Nomor {{ $docLabel }}</div>
                                         <div class="col-md-9">{{ $memo?->nomor_memo ?? '-' }}</div>
                                     </div>
                                     <div class="row detail-info-row">
-                                        <div class="col-md-3 detail-info-label">Tanggal Memo Keluar</div>
+                                        <div class="col-md-3 detail-info-label">Tanggal {{ $shortDocLabel }} Keluar</div>
                                         <div class="col-md-9">{{ $tanggalMemoKeluar }}</div>
                                     </div>
                                     <div class="row detail-info-row">
-                                        <div class="col-md-3 detail-info-label">Tanggal Draft Memo</div>
+                                        <div class="col-md-3 detail-info-label">Tanggal Draft {{ $shortDocLabel }}</div>
                                         <div class="col-md-9">{{ $tanggalDraftMemo }}</div>
                                     </div>
                                     <div class="row detail-info-row">
@@ -663,13 +672,13 @@
                                         <ol class="detail-list mb-0">
                                             @foreach ($memoLampiranFiles as $lampiran)
                                                 <li>
-                                                    <a href="{{ route('kotakproses.memorandum.lampiran.preview', ['id' => $memo->id_memo, 'lampiranId' => $lampiran->id, 'memo_context' => 'disposisi_masuk']) }}"
+                                                    <a href="{{ route($kpPrefix . '.lampiran.preview', ['id' => $memo->id_memo, 'lampiranId' => $lampiran->id, 'memo_context' => 'disposisi_masuk']) }}"
                                                         target="_blank">{{ $lampiran->nama_file ?? basename((string) $lampiran->path_file) }}</a>
                                                 </li>
                                             @endforeach
                                         </ol>
                                     @else
-                                        <div class="placeholder-block">Belum ada lampiran memorandum.</div>
+                                        <div class="placeholder-block">Belum ada lampiran {{ strtolower($docLabel) }}.</div>
                                     @endif
                                 </div>
                             </div>
@@ -695,7 +704,7 @@
                                             </div>
                                         @endforeach
                                     @else
-                                        <div class="placeholder-block">Belum ada catatan memorandum.</div>
+                                        <div class="placeholder-block">Belum ada catatan {{ strtolower($docLabel) }}.</div>
                                     @endif
                                 </div>
                             </div>

@@ -50,6 +50,11 @@ class DisposisiMemoController extends Controller
         return null;
     }
 
+    protected function isNotaDinasContext(): bool
+    {
+        return false;
+    }
+
     private function resolveDisposisiSource(Request $request): string
     {
         /*
@@ -113,6 +118,7 @@ class DisposisiMemoController extends Controller
 
         $disposisiSource = $this->resolveDisposisiSource($request);
         $showTembusanDisposisiMemo = false;
+        $isNotaDinasDoc = $this->isNotaDinasContext() || $memo->isNotaDinas();
 
         return view('memorandum.disposisi.create', compact(
             'memo',
@@ -121,7 +127,8 @@ class DisposisiMemoController extends Controller
             'perintahList',
             'urgensiDisposisiList',
             'disposisiSource',
-            'showTembusanDisposisiMemo'
+            'showTembusanDisposisiMemo',
+            'isNotaDinasDoc'
         ));
     }
 
@@ -863,6 +870,15 @@ class DisposisiMemoController extends Controller
                 ->update(['dilihat_penerima_at' => now()]);
         }
 
+        $isNd = $this->isNotaDinasContext() || $memo->isNotaDinas();
+        if ($isNd) {
+            return redirect()->route(
+                $disposisiSource === DisposisiMemo::SOURCE_TEMBUSAN
+                    ? 'nota-dinas.tembusan'
+                    : 'nota-dinas.disposisi.keluar'
+            )->with('success', 'Disposisi Nota Dinas berhasil dibuat.');
+        }
+
         return redirect()->route(
             $disposisiSource === DisposisiMemo::SOURCE_TEMBUSAN
                 ? 'memorandum.tembusan.disposisi'
@@ -918,14 +934,18 @@ class DisposisiMemoController extends Controller
             return true;
         });
 
+        $isNd = $this->isNotaDinasContext() || Memo::where('id_memo', $memoId)->first()?->isNotaDinas() === true;
+
         if ($shouldOpenCreateForm) {
             $createFrom = trim((string) $request->input('from', ''));
-            if (! in_array($createFrom, ['memorandum_masuk', 'tembusan', 'disposisi_masuk', 'tembusan_disposisi'], true)) {
-                $createFrom = $disposisiSource === 'tembusan' ? 'tembusan' : 'memorandum_masuk';
+            if (! in_array($createFrom, ['memorandum_masuk', 'nota_dinas_masuk', 'tembusan', 'disposisi_masuk', 'tembusan_disposisi'], true)) {
+                $createFrom = $disposisiSource === 'tembusan'
+                    ? 'tembusan'
+                    : ($isNd ? 'nota_dinas_masuk' : 'memorandum_masuk');
             }
 
             return redirect()
-                ->route('memorandum.disposisi.memo.create', [
+                ->route($isNd ? 'nota-dinas.disposisi.memo.create' : 'memorandum.disposisi.memo.create', [
                     'memoId' => $memoId,
                     'source' => $disposisiSource,
                     'from' => $createFrom,
@@ -933,8 +953,8 @@ class DisposisiMemoController extends Controller
         }
 
         return redirect()
-            ->route('memorandum.status.show', ['id' => $memoId, 'tab' => 'tab-disposisi'])
-            ->with('info', 'Disposisi untuk memo ini sudah dibuat.');
+            ->route($isNd ? 'nota-dinas.status.show' : 'memorandum.status.show', ['id' => $memoId, 'tab' => 'tab-disposisi'])
+            ->with('info', 'Disposisi untuk '.($isNd ? 'nota dinas' : 'memo').' ini sudah dibuat.');
     }
 
     /**
@@ -1011,7 +1031,10 @@ class DisposisiMemoController extends Controller
 
         // Base query
         $baseQuery = DisposisiDetail::query()
-            ->select('tb_disposisi_detail.*');
+            ->select('tb_disposisi_detail.*')
+            ->when(! $this->isNotaDinasContext(), function ($q) {
+                $q->whereHas('disposisiMemo.memo', fn ($m) => $m->excludeNotaDinas());
+            });
 
         if (! $user->isSuperAdmin()) {
             $baseQuery->whereIn('tb_disposisi_detail.kepada_id', $allowedRecipientIds);
@@ -1822,7 +1845,9 @@ class DisposisiMemoController extends Controller
             $view = 'memorandum.disposisi.keluar.show';
         }
 
-        return view($view, compact('detail'));
+        $isNotaDinasDoc = $this->isNotaDinasContext() || ($detail->disposisiMemo?->memo?->isNotaDinas() ?? false);
+
+        return view($view, compact('detail', 'isNotaDinasDoc'));
     }
 
     /**
@@ -1877,7 +1902,9 @@ class DisposisiMemoController extends Controller
     private function persistHistoryDisposisiPdf(Memo $memo, string $pdfContent): void
     {
         $filename = "history_disposisi_{$memo->id_memo}.pdf";
-        $directory = StoragePathService::targetMemorandumFinalDirectory((int) $memo->id_memo).'/disposisi';
+        $directory = $memo->isNotaDinas()
+            ? StoragePathService::targetNotaDinasFinalDirectory((int) $memo->id_memo).'/disposisi'
+            : StoragePathService::targetMemorandumFinalDirectory((int) $memo->id_memo).'/disposisi';
         $relativePath = $directory.'/'.$filename;
         $stored = Storage::disk('public')->put($relativePath, $pdfContent);
 
@@ -1930,14 +1957,16 @@ class DisposisiMemoController extends Controller
             'disposisiDetail.perintah',
         ]);
 
+        $isNd = $this->isNotaDinasContext() || $memo->isNotaDinas();
         $pdf = Pdf::loadView(
-            'kotakproses.memorandum.pdf.cetak_memo',
+            $isNd ? 'nota_dinas.pdf.cetak_nota_dinas' : 'kotakproses.memorandum.pdf.cetak_memo',
             compact('memo')
         )->setPaper('A4', 'portrait');
 
+        $prefix = $isNd ? 'nota-dinas' : 'memo';
         $filename = $memo->status_memo === 'selesai' && $memo->nomor_memo
-            ? 'memo-'.str_replace('/', '-', $memo->nomor_memo).'.pdf'
-            : 'memo-preview.pdf';
+            ? $prefix.'-'.str_replace('/', '-', $memo->nomor_memo).'.pdf'
+            : $prefix.'-preview.pdf';
 
         return $pdf->stream($filename);
     }
@@ -2083,8 +2112,10 @@ class DisposisiMemoController extends Controller
             );
         }
 
+        $isNd = $this->isNotaDinasContext() || ($disposisiMemo->memo?->isNotaDinas() ?? false);
+
         return redirect()
-            ->route('memorandum.status.show', ['id' => $disposisiMemo->memo_id, 'tab' => 'tab-disposisi'])
+            ->route($isNd ? 'nota-dinas.status.show' : 'memorandum.status.show', ['id' => $disposisiMemo->memo_id, 'tab' => 'tab-disposisi'])
             ->with('success', 'Disposisi berhasil dikirim.');
     }
 
@@ -2264,7 +2295,12 @@ class DisposisiMemoController extends Controller
             );
         }
 
-        if ((int) $detail->kepada_id === (int) $userId && $isCurrentRecipientAssignment) {
+        if (
+            (int) $detail->kepada_id === (int) $userId
+            && $isCurrentRecipientAssignment
+            && ! $isSekretarisPendampingDisposisiMasuk
+            && ! $user->isCurrentAssignmentSekretaris()
+        ) {
             $payload = [];
 
             if (
@@ -2725,6 +2761,9 @@ class DisposisiMemoController extends Controller
             'tembusanDisposisiMemo.assignment.jabatan',
         ])
             ->where('source', DisposisiMemo::SOURCE_MASUK)
+            ->when(! $this->isNotaDinasContext(), function ($query) {
+                $query->whereHas('memo', fn ($m) => $m->excludeNotaDinas());
+            })
             ->when(! $user->isSuperAdmin(), function ($query) use ($allowedActorIds) {
                 // Disposisi keluar memorandum mengikuti pembuat header disposisi di tb_disposisi_memo.
                 $query->whereIn('dibuat_oleh', $allowedActorIds);
@@ -2806,9 +2845,11 @@ class DisposisiMemoController extends Controller
 
     private function disposisiDetailFallbackRoute(): string
     {
+        $prefix = $this->isNotaDinasContext() ? 'nota-dinas' : 'memorandum';
+
         return request()->query('context') === 'keluar'
-            ? 'memorandum.disposisi.keluar'
-            : 'memorandum.disposisi.masuk';
+            ? $prefix.'.disposisi.keluar'
+            : $prefix.'.disposisi.masuk';
     }
 
     /**

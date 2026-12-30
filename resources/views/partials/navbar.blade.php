@@ -189,7 +189,8 @@
         {{-- ================================================= --}}
         {{-- NOTIFIKASI MEMO --}}
         {{-- ================================================= --}}
-        <li class="nav-item dropdown">
+        {{-- NOTIFIKASI BELL DI-DROP: cukup gunakan badge count di sidebar --}}
+        <li class="nav-item dropdown d-none">
             <a class="nav-link" data-toggle="dropdown" href="#">
                 <i class="far fa-bell" style="font-size:20px;"></i>
 
@@ -200,9 +201,115 @@
             </a>
 
             {{-- === DROPDOWN NOTIF === --}}
-            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right shadow">
+            <style>
+                #navbar-notification-dropdown {
+                    max-height: 420px;
+                    overflow-y: auto;
+                    overflow-x: hidden;
+                }
+                #navbar-notification-normal a.dropdown-item.d-flex {
+                    align-items: center !important;
+                }
+                #navbar-notification-normal a.dropdown-item.d-flex > i {
+                    margin-top: 0 !important;
+                }
+            </style>
+            <div id="navbar-notification-dropdown" class="dropdown-menu dropdown-menu-lg dropdown-menu-right shadow">
 
                 <div id="navbar-notification-normal">
+
+                    @php
+                    $ndDraftCount = $ndDraftCount ?? 0;
+                    $ndRevisiCount = $ndRevisiCount ?? 0;
+                    $ndPersetujuanCount = $ndPersetujuanCount ?? 0;
+                    $ndFinalisasiCount = $ndFinalisasiCount ?? 0;
+                    $ndMasukCount = $ndMasukCount ?? 0;
+                    $ndTembusanCount = $ndTembusanCount ?? 0;
+                    $ndDisposisiMasukCount = $ndDisposisiMasukCount ?? 0;
+                    $ndNotifTotal = $ndDraftCount + $ndRevisiCount + $ndPersetujuanCount + $ndFinalisasiCount + $ndMasukCount + $ndTembusanCount + $ndDisposisiMasukCount;
+                    @endphp
+
+                    <span id="navbar-nd-count" class="dropdown-item dropdown-header font-weight-bold navbar-notification-card-label" style="display: {{ $ndNotifTotal > 0 ? 'block' : 'none' }} !important;">
+                        {{ $ndNotifTotal }} Notifikasi Nota Dinas
+                    </span>
+                    <div id="navbar-nd-divider-top" class="dropdown-divider" style="display: {{ $ndNotifTotal > 0 ? 'block' : 'none' }} !important;"></div>
+
+                    <a id="navbar-nd-draft-item" href="{{ route('naskah-dinas.kotakproses.draft') }}"
+                        class="dropdown-item d-flex align-items-center" style="display: {{ $ndDraftCount > 0 ? 'flex' : 'none' }} !important;">
+                        <i class="fas fa-file-alt text-secondary fa-lg mr-3"></i>
+                        <div>
+                            <div class="font-weight-bold">Draft Nota Dinas</div>
+                            <small id="navbar-nd-draft-text" class="text-muted">{{ $ndDraftCount }} draft</small>
+                        </div>
+                        <span id="navbar-nd-draft-badge" class="badge badge-danger ml-auto">{{ $ndDraftCount }}</span>
+                    </a>
+                    <div id="navbar-nd-draft-divider" class="dropdown-divider" style="display: {{ $ndDraftCount > 0 ? 'block' : 'none' }} !important;"></div>
+
+                    <a id="navbar-nd-revisi-item" href="{{ route('naskah-dinas.kotakproses.draft') }}"
+                        class="dropdown-item d-flex align-items-center" style="display: {{ $ndRevisiCount > 0 ? 'flex' : 'none' }} !important;">
+                        <i class="fas fa-undo-alt text-danger fa-lg mr-3"></i>
+                        <div>
+                            <div class="font-weight-bold">Nota Dinas Dikembalikan</div>
+                            <small id="navbar-nd-revisi-text" class="text-muted">{{ $ndRevisiCount }} perlu revisi</small>
+                        </div>
+                        <span id="navbar-nd-revisi-badge" class="badge badge-danger ml-auto">{{ $ndRevisiCount }}</span>
+                    </a>
+                    <div id="navbar-nd-revisi-divider" class="dropdown-divider" style="display: {{ $ndRevisiCount > 0 ? 'block' : 'none' }} !important;"></div>
+
+                    <a id="navbar-nd-pemeriksa-item" href="{{ route('naskah-dinas.kotakproses.persetujuan') }}"
+                        class="dropdown-item d-flex align-items-center" style="display: {{ $ndPersetujuanCount > 0 ? 'flex' : 'none' }} !important;">
+                        <i class="fas fa-user-check text-warning fa-lg mr-3"></i>
+                        <div>
+                            <div class="font-weight-bold">Persetujuan Nota Dinas</div>
+                            <small id="navbar-nd-pemeriksa-text" class="text-muted">{{ $ndPersetujuanCount }} nota dinas</small>
+                        </div>
+                        <span id="navbar-nd-pemeriksa-badge" class="badge badge-danger ml-auto">{{ $ndPersetujuanCount }}</span>
+                    </a>
+                    <div id="navbar-nd-pemeriksa-divider" class="dropdown-divider" style="display: {{ $ndPersetujuanCount > 0 ? 'block' : 'none' }} !important;"></div>
+
+                    <a id="navbar-nd-ttd-item" href="{{ route('naskah-dinas.kotakproses.finalisasi') }}"
+                        class="dropdown-item d-flex align-items-center" style="display: {{ $ndFinalisasiCount > 0 ? 'flex' : 'none' }} !important;">
+                        <i class="fas fa-signature text-success fa-lg mr-3"></i>
+                        <div>
+                            <div class="font-weight-bold">TTE Nota Dinas</div>
+                            <small id="navbar-nd-ttd-text" class="text-muted">{{ $ndFinalisasiCount }} nota dinas</small>
+                        </div>
+                        <span id="navbar-nd-ttd-badge" class="badge badge-danger ml-auto">{{ $ndFinalisasiCount }}</span>
+                    </a>
+                    <div id="navbar-nd-ttd-divider" class="dropdown-divider" style="display: {{ $ndFinalisasiCount > 0 ? 'block' : 'none' }} !important;"></div>
+
+                    <a id="navbar-nd-masuk-item" href="{{ route('naskah-dinas.menu.masuk') }}"
+                        class="dropdown-item d-flex align-items-center" style="display: {{ $ndMasukCount > 0 ? 'flex' : 'none' }} !important;">
+                        <i class="fas fa-inbox text-primary fa-lg mr-3"></i>
+                        <div>
+                            <div class="font-weight-bold">Nota Dinas Masuk</div>
+                            <small id="navbar-nd-masuk-text" class="text-muted">{{ $ndMasukCount }} belum dibaca</small>
+                        </div>
+                        <span id="navbar-nd-masuk-badge" class="badge badge-danger ml-auto">{{ $ndMasukCount }}</span>
+                    </a>
+                    <div id="navbar-nd-masuk-divider" class="dropdown-divider" style="display: {{ $ndMasukCount > 0 ? 'block' : 'none' }} !important;"></div>
+
+                    <a id="navbar-nd-tembusan-item" href="{{ route('naskah-dinas.menu.tembusan') }}"
+                        class="dropdown-item d-flex align-items-start" style="display: {{ $ndTembusanCount > 0 ? 'flex' : 'none' }} !important;">
+                        <i class="fas fa-copy text-info fa-lg mr-3 mt-1"></i>
+                        <div>
+                            <div class="font-weight-bold">Tembusan Nota Dinas</div>
+                            <small id="navbar-nd-tembusan-text" class="text-muted">{{ $ndTembusanCount }} belum dibaca</small>
+                        </div>
+                        <span id="navbar-nd-tembusan-badge" class="badge badge-danger ml-auto">{{ $ndTembusanCount }}</span>
+                    </a>
+                    <div id="navbar-nd-tembusan-divider" class="dropdown-divider" style="display: {{ $ndTembusanCount > 0 ? 'block' : 'none' }} !important;"></div>
+
+                    <a id="navbar-nd-disposisi-item" href="{{ route('naskah-dinas.disposisi.masuk') }}"
+                        class="dropdown-item d-flex align-items-start" style="display: {{ $ndDisposisiMasukCount > 0 ? 'flex' : 'none' }} !important;">
+                        <i class="fas fa-share-square text-info fa-lg mr-3 mt-1"></i>
+                        <div>
+                            <div class="font-weight-bold">Disposisi Nota Dinas</div>
+                            <small id="navbar-nd-disposisi-text" class="text-muted">{{ $ndDisposisiMasukCount }} belum dibaca</small>
+                        </div>
+                        <span id="navbar-nd-disposisi-badge" class="badge badge-danger ml-auto">{{ $ndDisposisiMasukCount }}</span>
+                    </a>
+                    <div id="navbar-nd-disposisi-divider" class="dropdown-divider" style="display: {{ $ndDisposisiMasukCount > 0 ? 'block' : 'none' }} !important;"></div>
 
                     @php
                     $memoActionTotal =
@@ -345,17 +452,23 @@
                     $suratKeluarRevisiCount +
                     $suratKeluarPersetujuanCount +
                     $suratKeluarFinalisasiCount;
+                    $suratTugasSectionCount =
+                    $suratTugasDraftCount +
+                    $suratTugasPersetujuanCount +
+                    $suratTugasFinalisasiCount;
+                    $suratIncomingTotal = $suratMasukCount + $suratDisposisiMasukCount + $suratTembusanMasukCount + $suratTembusanDisposisiCount;
+                    $suratAllSectionCount = $suratKeluarSectionCount + $suratTugasSectionCount + $suratIncomingTotal;
                     $suratKeluarPersetujuanLabel = (($suratKeluarPersetujuanMenungguGiliranCount ?? 0) > 0
                         && (int) ($suratKeluarPersetujuanMenungguGiliranCount ?? 0) === (int) $suratKeluarPersetujuanCount)
                         ? 'Menunggu Giliran'
                         : 'Menunggu Persetujuan';
                     @endphp
 
-                    <span id="navbar-surat-count" class="dropdown-item dropdown-header font-weight-bold" style="display: {{ $suratKeluarSectionCount > 0 ? 'block' : 'none' }} !important;">
-                        {{ $suratKeluarSectionCount }} Notifikasi Surat Keluar
+                    <span id="navbar-surat-count" class="dropdown-item dropdown-header font-weight-bold navbar-notification-card-label" style="display: {{ $suratAllSectionCount > 0 ? 'block' : 'none' }} !important;">
+                        {{ $suratAllSectionCount }} Notifikasi Surat
                     </span>
 
-                    <div id="navbar-surat-divider" class="dropdown-divider" style="display: {{ $suratKeluarSectionCount > 0 ? 'block' : 'none' }} !important;"></div>
+                    <div id="navbar-surat-divider" class="dropdown-divider" style="display: {{ $suratAllSectionCount > 0 ? 'block' : 'none' }} !important;"></div>
 
                     <a id="navbar-surat-draft-item" href="{{ route('kotakproses.suratkeluar.draft') }}"
                         class="dropdown-item d-flex align-items-center justify-content-between" style="display: {{ $suratKeluarDraftCount > 0 ? 'flex' : 'none' }} !important;">
@@ -441,19 +554,6 @@
                     </a>
                     <div id="navbar-surat-finalisasi-divider" class="dropdown-divider" style="display: {{ $suratKeluarFinalisasiCount > 0 ? 'block' : 'none' }} !important;"></div>
 
-                    @php
-                    $suratTugasSectionCount =
-                    $suratTugasDraftCount +
-                    $suratTugasPersetujuanCount +
-                    $suratTugasFinalisasiCount;
-                    @endphp
-
-                    <span id="navbar-surat-tugas-count" class="dropdown-item dropdown-header font-weight-bold" style="display: {{ $suratTugasSectionCount > 0 ? 'block' : 'none' }} !important;">
-                        {{ $suratTugasSectionCount }} Notifikasi Surat Tugas
-                    </span>
-
-                    <div id="navbar-surat-tugas-divider" class="dropdown-divider" style="display: {{ $suratTugasSectionCount > 0 ? 'block' : 'none' }} !important;"></div>
-
                     <a id="navbar-surat-tugas-draft-item" href="{{ route('kotakproses.surattugas.draft') }}"
                         class="dropdown-item d-flex align-items-start" style="display: {{ $suratTugasDraftCount > 0 ? 'flex' : 'none' }} !important;">
                         <i class="fas fa-file-alt text-secondary fa-lg mr-3 mt-1"></i>
@@ -500,16 +600,6 @@
                     <div id="navbar-surat-tugas-finalisasi-divider" class="dropdown-divider" style="display: {{ $suratTugasFinalisasiCount > 0 ? 'block' : 'none' }} !important;"></div>
 
 
-
-                    @php
-                    $suratIncomingTotal = $suratMasukCount + $suratDisposisiMasukCount + $suratTembusanMasukCount + $suratTembusanDisposisiCount;
-                    @endphp
-
-                    <span id="navbar-surat-incoming-count" class="dropdown-item dropdown-header font-weight-bold" style="display: {{ $suratIncomingTotal > 0 ? 'block' : 'none' }} !important;">
-                        {{ $suratIncomingTotal }} Notifikasi Surat
-                    </span>
-
-                    <div id="navbar-surat-incoming-divider" class="dropdown-divider" style="display: {{ $suratIncomingTotal > 0 ? 'block' : 'none' }} !important;"></div>
 
                     <a id="navbar-surat-masuk-item" href="{{ route('surat.masuk') }}"
                         class="dropdown-item d-flex align-items-start" style="display: {{ $suratMasukCount > 0 ? 'flex' : 'none' }} !important;">
@@ -1268,8 +1358,9 @@
             toggle(memoTembusanDisposisiItem, memorandumTembusanDisposisiCount > 0);
             toggle(memoTembusanDisposisiDivider, memorandumTembusanDisposisiCount > 0);
 
+            const suratAllTotal = suratTotal + suratTugasTotal + suratIncomingTotal;
             if (suratHeader) {
-                suratHeader.textContent = suratTotal + ' Notifikasi Surat Keluar';
+                suratHeader.textContent = suratAllTotal + ' Notifikasi Surat';
             }
 
             if (suratDraftBadge) {
@@ -1314,12 +1405,6 @@
             toggle(suratFinalisasiItem, suratFinalisasiCount > 0);
             toggle(suratFinalisasiDivider, suratFinalisasiCount > 0);
 
-            if (suratTugasHeader) {
-                suratTugasHeader.textContent = suratTugasTotal + ' Notifikasi Surat Tugas';
-            }
-            toggle(suratTugasHeader, suratTugasTotal > 0);
-            toggle(suratTugasDivider, suratTugasTotal > 0);
-
             if (suratTugasDraftBadge) {
                 suratTugasDraftBadge.textContent = String(suratTugasDraftCount);
             }
@@ -1347,21 +1432,16 @@
             toggle(suratTugasFinalisasiItem, suratTugasFinalisasiCount > 0);
             toggle(suratTugasFinalisasiDivider, suratTugasFinalisasiCount > 0);
 
-            const showSuratSection = suratTotal > 0;
+            const showSuratSection = (suratTotal + suratTugasTotal + suratIncomingTotal) > 0;
             toggle(suratHeader, showSuratSection);
             toggle(suratDivider, showSuratSection);
 
-            if (suratIncomingHeader) {
-                suratIncomingHeader.textContent = suratIncomingTotal + ' Notifikasi Surat';
-            }
             if (suratMasukBadge) {
                 suratMasukBadge.textContent = String(suratMasukCount);
             }
             if (suratMasukText) {
                 suratMasukText.textContent = suratMasukCount + ' surat masuk';
             }
-            toggle(suratIncomingHeader, suratIncomingTotal > 0);
-            toggle(suratIncomingDivider, suratIncomingTotal > 0);
             toggle(suratMasukItem, suratMasukCount > 0);
             toggle(suratMasukDivider, suratMasukCount > 0);
 
@@ -1427,7 +1507,54 @@
             toggleBadge(sidebarMemorandumApproveBadge, memoPersetujuanCount);
             toggleBadge(sidebarMemorandumFinalisasiBadge, memoTtdCount);
             toggleBadge(sidebarKotakProsesMemoBadge, memoWorkflowSidebar);
-            const totalKotakProses = memoWorkflowSidebar + suratKeluarSidebar + suratTugasSidebar;
+
+            const ndDraftCount = parseCount(data.nd_draft);
+            const ndRevisiCount = parseCount(data.nd_revisi);
+            const ndPersetujuanCount = parseCount(data.nd_persetujuan);
+            const ndTtdCount = parseCount(data.nd_ttd);
+            const ndMasukCount = parseCount(data.nd_masuk);
+            const ndTembusanCount = parseCount(data.nd_tembusan);
+            const ndDisposisiMasukCount = parseCount(data.nd_disposisi_masuk);
+            const ndDraftSidebar = ndDraftCount + ndRevisiCount;
+            const ndWorkflowSidebar = ndDraftSidebar + ndPersetujuanCount + ndTtdCount;
+            const ndMainSidebar = ndMasukCount + ndTembusanCount + ndDisposisiMasukCount;
+            const ndTotalNotif = ndWorkflowSidebar + ndMainSidebar;
+
+            const ndCountHeader = document.getElementById('navbar-nd-count');
+            if (ndCountHeader) {
+                ndCountHeader.textContent = ndTotalNotif + ' Notifikasi Nota Dinas';
+                toggle(ndCountHeader, ndTotalNotif > 0);
+            }
+            toggle(document.getElementById('navbar-nd-divider-top'), ndTotalNotif > 0);
+
+            const syncNdRow = (key, count, suffix) => {
+                const item = document.getElementById('navbar-nd-' + key + '-item');
+                const div = document.getElementById('navbar-nd-' + key + '-divider');
+                const badge = document.getElementById('navbar-nd-' + key + '-badge');
+                const text = document.getElementById('navbar-nd-' + key + '-text');
+                if (badge) badge.textContent = String(count);
+                if (text) text.textContent = count + ' ' + suffix;
+                toggle(item, count > 0);
+                toggle(div, count > 0);
+            };
+            syncNdRow('draft', ndDraftCount, 'draft');
+            syncNdRow('revisi', ndRevisiCount, 'perlu revisi');
+            syncNdRow('pemeriksa', ndPersetujuanCount, 'nota dinas');
+            syncNdRow('ttd', ndTtdCount, 'nota dinas');
+            syncNdRow('masuk', ndMasukCount, 'belum dibaca');
+            syncNdRow('tembusan', ndTembusanCount, 'belum dibaca');
+            syncNdRow('disposisi', ndDisposisiMasukCount, 'belum dibaca');
+
+            toggleBadge(document.getElementById('sidebar-notadinas-parent-count'), ndMainSidebar);
+            toggleBadge(document.getElementById('sidebar-notadinas-masuk-count'), ndMasukCount);
+            toggleBadge(document.getElementById('sidebar-notadinas-tembusan-count'), ndTembusanCount);
+            toggleBadge(document.getElementById('sidebar-notadinas-disposisi-masuk-count'), ndDisposisiMasukCount);
+            toggleBadge(document.getElementById('sidebar-notadinas-draft-count'), ndDraftSidebar);
+            toggleBadge(document.getElementById('sidebar-notadinas-approve-count'), ndPersetujuanCount);
+            toggleBadge(document.getElementById('sidebar-notadinas-finalisasi-count'), ndTtdCount);
+            toggleBadge(document.getElementById('sidebar-kotak-proses-nd-count'), ndWorkflowSidebar);
+
+            const totalKotakProses = memoWorkflowSidebar + ndWorkflowSidebar + suratKeluarSidebar + suratTugasSidebar;
             toggleBadge(sidebarKotakProsesBadge, totalKotakProses);
 
             const showNoNotif = displayTotal === 0;

@@ -24,9 +24,9 @@
         $kopPaddingParts = preg_split('/\s+/', $kopPaddingCss, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $pageTopMargin = $kopPaddingParts[0] ?? ($isSingleKop ? '140px' : '59px');
         $pageSideMargin = '2cm';
-        $rawBottomMarginPx = (int) filter_var($kopPaddingParts[2] ?? '118', FILTER_SANITIZE_NUMBER_INT);
-        $pageBottomMargin = max(118, $rawBottomMarginPx) . 'px';
-        $pageLeftMargin = '2cm';
+        $rawBottomMarginPx = (int) filter_var($kopPaddingParts[2] ?? '95', FILTER_SANITIZE_NUMBER_INT);
+        $pageBottomMargin = max(95, $rawBottomMarginPx) . 'px';
+        $pageLeftMargin = '3cm';
         $pageContentPadding = $hasKop
             ? $pageTopMargin . ' ' . $pageSideMargin . ' ' . $pageBottomMargin . ' ' . $pageLeftMargin
             : '0';
@@ -415,7 +415,7 @@
         }
 
         .ttd-nama {
-            font-weight: bold;
+            font-weight: bold !important;
             text-decoration: underline;
             margin-top: 0;
             font-size: 11pt;
@@ -622,7 +622,7 @@
                 <table>
                     <tr><td class="kop-label">Nomor</td><td class="kop-separator">:</td><td class="kop-value">{{ $surat->nomor_surat ?: 'DRAFT' }}</td></tr>
                     <tr><td class="kop-label">Lampiran</td><td class="kop-separator">:</td><td class="kop-value">{{ $surat->lampiran ?: '-' }}</td></tr>
-                    <tr><td class="kop-label">Perihal</td><td class="kop-separator">:</td><td class="kop-value kop-value-perihal"><strong>{{ $surat->perihal ?: '-' }}</strong></td></tr>
+                    <tr><td class="kop-label" style="font-weight: bold;">Perihal</td><td class="kop-separator">:</td><td class="kop-value kop-value-perihal"><strong>{{ $surat->perihal ?: '-' }}</strong></td></tr>
                 </table>
             </div>
 
@@ -1133,7 +1133,7 @@
                     <td class="kop-value">{{ $surat->lampiran ?? '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="kop-label">Perihal</td>
+                    <td class="kop-label" style="font-weight: bold;">Perihal</td>
                     <td class="kop-separator">:</td>
                     <td class="kop-value kop-value-perihal"><strong>{{ $surat->perihal ?? '-' }}</strong></td>
                 </tr>

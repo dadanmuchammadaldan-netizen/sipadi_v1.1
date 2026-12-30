@@ -45,41 +45,64 @@
 
     #historyKuotaBackdateTable thead th.text-center,
     #historyKuotaBackdateTable tbody td.text-center {
-        padding-left: 26px !important;
-        padding-right: 26px !important;
+        padding-left: 10px !important;
+        padding-right: 10px !important;
         text-align: center !important;
     }
 
     .kuota-backdate-col-tanggal {
-        width: 145px;
+        width: 120px;
     }
 
     .kuota-backdate-col-modul,
     .kuota-backdate-col-aksi {
-        width: 115px;
+        width: 95px;
     }
 
     .kuota-backdate-col-kuota {
-        width: 130px;
+        width: 95px;
     }
 
     .kuota-backdate-col-jabatan {
-        min-width: 210px;
+        min-width: 160px;
     }
 
     .kuota-backdate-col-pengguna {
-        min-width: 170px;
+        min-width: 140px;
     }
 
     .kuota-history-table-scroll {
         width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+    }
+
+    .kuota-history-table-scroll .dataTables_wrapper {
+        padding: 0 2px;
     }
 
     #historyKuotaBackdateTable {
+        display: table !important;
         width: 100% !important;
-        margin-bottom: 0 !important;
+        margin: 0 !important;
+        border-collapse: collapse !important;
+    }
+    #historyKuotaBackdateTable thead {
+        display: table-header-group !important;
+        position: static !important;
+    }
+    #historyKuotaBackdateTable tbody {
+        display: table-row-group !important;
+    }
+    #historyKuotaBackdateTable thead th {
+        white-space: normal !important;
+        vertical-align: middle !important;
+        position: relative !important;
+        padding-right: 24px !important;
+    }
+    #historyKuotaBackdateTable th,
+    #historyKuotaBackdateTable td {
+        border: 1px solid #dee2e6 !important;
+        box-sizing: border-box !important;
+        vertical-align: middle !important;
     }
 </style>
 @endpush
@@ -144,15 +167,18 @@
                     </div>
 
                     <div class="card-body kuota-backdate-card-body">
-                        <div class="row align-items-end mb-3">
-                            <div class="col-md-4 col-sm-6 col-12">
-                                <label for="filterModulHistory" class="mb-1 small font-weight-bold">Filter Modul</label>
-                                <select id="filterModulHistory" class="form-control form-control-sm">
-                                    <option value="" @selected($modul === '')>Semua Modul</option>
-                                    <option value="surat_keluar" @selected($modul === 'surat_keluar')>Surat Keluar</option>
-                                    <option value="surat_masuk" @selected($modul === 'surat_masuk')>Surat Masuk</option>
-                                    <option value="memorandum" @selected($modul === 'memorandum')>Memorandum</option>
-                                </select>
+                        <div class="bg-light border rounded p-3 mb-3">
+                            <div class="row align-items-end">
+                                <div class="col-md-4 col-sm-6 col-12">
+                                    <label for="filterModulHistory" class="mb-1 small font-weight-bold">Filter Modul</label>
+                                    <select id="filterModulHistory" class="form-control form-control-sm">
+                                        <option value="" @selected($modul === '')>Semua Modul</option>
+                                        <option value="nota_dinas" @selected($modul === 'nota_dinas')>Nota Dinas</option>
+                                        <option value="memorandum" @selected($modul === 'memorandum')>Memorandum</option>
+                                        <option value="surat_keluar" @selected($modul === 'surat_keluar')>Surat Keluar</option>
+                                        <option value="surat_masuk" @selected($modul === 'surat_masuk')>Surat Masuk</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
@@ -220,6 +246,7 @@
             serverSide: true,
             responsive: false,
             autoWidth: false,
+            scrollX: false,
             pageLength: 10,
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
             order: [[0, 'desc']],

@@ -638,11 +638,22 @@ $buildMemoPenandatanganMeta = static function ($row): array {
                                 <div class="form-group row">
                                     <b class="col-lg-4 required">Jenis Naskah</b>
                                     <div class="col-lg-8">
-                                        <input type="text" class="form-control"
-                                            value="{{ $kodeNaskah->kode_naskah }} - {{ $kodeNaskah->nama_kodenaskah }}"
-                                            readonly>
-                                        <input type="hidden" name="kodenaskah_id"
-                                            value="{{ $kodeNaskah->id_kodenaskah }}">
+                                        @if (isset($kodeNaskahList) && $kodeNaskahList->count() > 1)
+                                            <select name="kodenaskah_id" class="form-control select2" data-placeholder="Cari jenis naskah..." required>
+                                                <option value=""></option>
+                                                @foreach ($kodeNaskahList as $kn)
+                                                    <option value="{{ $kn->id_kodenaskah }}" @selected((string) old('kodenaskah_id', '') === (string) $kn->id_kodenaskah)>
+                                                        {{ $kn->kode_naskah }} - {{ $kn->nama_kodenaskah }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        @else
+                                            <input type="text" class="form-control"
+                                                value="{{ $kodeNaskah?->kode_naskah }} - {{ $kodeNaskah?->nama_kodenaskah }}"
+                                                readonly>
+                                            <input type="hidden" name="kodenaskah_id"
+                                                value="{{ $kodeNaskah?->id_kodenaskah }}">
+                                        @endif
                                     </div>
                                 </div>
 
@@ -935,7 +946,7 @@ $(document).ready(function() {
     const nomorMemoPreviewInput = document.getElementById('nomor_memo_preview_display');
     const kodeArsipSelect = $('select[name="kodearsip_id"]');
     const penandatanganSelect = $('select[name="penandatangan_assignment_id"]');
-    const kodeNaskahInput = $('input[name="kodenaskah_id"]');
+    const kodeNaskahInput = $('[name="kodenaskah_id"]');
     const lampiranInput = document.getElementById('lampiran_file_input');
     const lampiranFileNames = document.getElementById('lampiran_file_names');
     const lampiranFileTotal = document.getElementById('lampiran_file_total');
@@ -1682,7 +1693,7 @@ $(document).ready(function() {
         const isiMemo = $('#editor_new1').val().trim();
         const perihal = $('input[name="perihal"]').val().trim();
         const tanggalMemo = $('input[name="tanggal_memo"]').val().trim();
-        const kodenaskahId = $('input[name="kodenaskah_id"]').val();
+        const kodenaskahId = $('[name="kodenaskah_id"]').val();
         const kodearsipId = $('select[name="kodearsip_id"]').val();
         const sifatMemo = $('select[name="sifat_memo"]').val();
         const tujuanMemo = $('select[name="tujuan_memo_assignment_ids[]"]').val() || [];

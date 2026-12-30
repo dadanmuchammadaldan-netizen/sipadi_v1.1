@@ -105,24 +105,22 @@ final class MemoHtmlSanitizer
 
     public static function clean(?string $html): string
     {
-        return self::sanitize($html, preserveTypography: false);
+        return \App\Services\DokumenNaskah\NaskahHtmlSanitizer::clean($html);
     }
 
     public static function cleanSuratKeluar(?string $html): string
     {
-        return self::sanitize($html, preserveTypography: true);
+        return \App\Services\DokumenNaskah\NaskahHtmlSanitizer::clean($html);
     }
 
     public static function optimizeForDisplay(?string $html): string
     {
-        // Detail surat harus menampilkan HTML apa adanya setelah sanitasi,
-        // termasuk <img> inline dari TinyMCE.
-        return self::clean($html);
+        return \App\Services\DokumenNaskah\NaskahHtmlSanitizer::clean($html);
     }
 
     public static function optimizeSuratKeluarForDisplay(?string $html): string
     {
-        return self::cleanSuratKeluar($html);
+        return \App\Services\DokumenNaskah\NaskahHtmlSanitizer::clean($html);
     }
 
     private static function sanitize(?string $html, bool $preserveTypography): string
@@ -400,6 +398,12 @@ final class MemoHtmlSanitizer
             $next = $node->nextSibling;
 
             if (! $node instanceof DOMElement) {
+                if ($node->nodeType === XML_TEXT_NODE && trim(str_replace("\u{00A0}", ' ', (string) $node->nodeValue)) === '') {
+                    $node = $next;
+
+                    continue;
+                }
+
                 $activeList = null;
                 $activeMeta = null;
                 $lastLi = null;
@@ -423,10 +427,24 @@ final class MemoHtmlSanitizer
             $meta = self::detectListMarker($text);
 
             if ($meta !== null) {
-                if ($activeList === null || $activeMeta === null || $activeMeta['kind'] !== $meta['kind'] || $activeMeta['type'] !== $meta['type']) {
+                $indent = self::extractParagraphListIndent(
+                    (string) $node->getAttribute('style'),
+                    (string) $node->textContent
+                );
+                $meta['indent'] = $indent;
+
+                if ($activeList === null || $activeMeta === null || $activeMeta['kind'] !== $meta['kind'] || $activeMeta['type'] !== $meta['type'] || ($activeMeta['indent'] ?? '') !== $indent) {
                     $activeList = $dom->createElement($meta['kind'] === 'ul' ? 'ul' : 'ol');
-                    if ($meta['kind'] === 'ol' && $meta['type'] !== null) {
-                        $activeList->setAttribute('type', $meta['type']);
+                    if ($meta['kind'] === 'ol') {
+                        if ($meta['type'] !== null) {
+                            $activeList->setAttribute('type', $meta['type']);
+                        }
+                        if (($meta['start'] ?? 1) > 1) {
+                            $activeList->setAttribute('start', (string) $meta['start']);
+                        }
+                    }
+                    if ($indent !== '') {
+                        $activeList->setAttribute('style', 'margin-left: '.$indent);
                     }
 
                     $wrapper->insertBefore($activeList, $node);
@@ -449,34 +467,43 @@ final class MemoHtmlSanitizer
                 continue;
             }
 
-            $plain = trim(str_replace("\u{00A0}", ' ', $text));
-            if ($activeList !== null && $lastLi !== null && $plain !== '' && str_ends_with($plain, ':')) {
-                $activeList = null;
-                $activeMeta = null;
-                $lastLi = null;
-                $node = $next;
-
-                continue;
-            }
-
-            if ($activeList !== null && $lastLi !== null) {
-                $lastLi->appendChild($dom->createElement('br'));
-
-                while ($node->firstChild) {
-                    $lastLi->appendChild($node->firstChild);
-                }
-
-                $wrapper->removeChild($node);
-                $node = $next;
-
-                continue;
-            }
-
             $activeList = null;
             $activeMeta = null;
             $lastLi = null;
             $node = $next;
         }
+    }
+
+    private static function extractParagraphListIndent(string $styleAttr, string $rawText = ''): string
+    {
+        $styleAttr = trim($styleAttr);
+        if ($styleAttr !== '') {
+            foreach (array_filter(array_map('trim', explode(';', $styleAttr))) as $decl) {
+                $parts = array_map('trim', explode(':', $decl, 2));
+                if (count($parts) !== 2) {
+                    continue;
+                }
+                $prop = strtolower($parts[0]);
+                if (in_array($prop, ['margin-left', 'padding-left'], true)) {
+                    $len = self::sanitizeCssLength(strtolower(trim($parts[1])), allowNegative: false);
+                    if ($len !== null && ! preg_match('/^0(?:\.0+)?(?:px|pt|em|rem|cm|mm|in|%)?$/', $len)) {
+                        return $len;
+                    }
+                }
+            }
+        }
+
+        // Deteksi indentasi dari spasi / nbsp / tab di awal teks paragraf (misal "   a. ...")
+        if ($rawText !== '' && preg_match('/^([ \t\x{00A0}]+)/u', $rawText, $m) === 1) {
+            $leading = str_replace("\u{00A0}", ' ', $m[1]);
+            $leading = str_replace("\t", '    ', $leading);
+            $spaces = strlen($leading);
+            if ($spaces >= 2) {
+                return min($spaces * 6, 160).'px';
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -495,16 +522,18 @@ final class MemoHtmlSanitizer
             return [
                 'kind' => 'ol',
                 'type' => '1',
+                'start' => max(1, (int) $m[1]),
                 'stripRegex' => '/^\s*[\x{00A0}\s]*'.preg_quote($m[1], '/').'\s*[\.)]\s*/u',
             ];
         }
 
         // Lower-alpha: a. or a)
-        if (preg_match('/^\s*([a-z])\s*[\.)]\s*/iu', $text, $m) === 1) {
+        if (preg_match('/^\s*([a-z])\s*[\.)]\s*/u', $text, $m) === 1) {
             return [
                 'kind' => 'ol',
                 'type' => 'a',
-                'stripRegex' => '/^\s*[\x{00A0}\s]*'.preg_quote(mb_strtolower($m[1]), '/').'\s*[\.)]\s*/iu',
+                'start' => ord($m[1]) - ord('a') + 1,
+                'stripRegex' => '/^\s*[\x{00A0}\s]*'.preg_quote($m[1], '/').'\s*[\.)]\s*/u',
             ];
         }
 
@@ -513,6 +542,7 @@ final class MemoHtmlSanitizer
             return [
                 'kind' => 'ol',
                 'type' => 'A',
+                'start' => ord($m[1]) - ord('A') + 1,
                 'stripRegex' => '/^\s*[\x{00A0}\s]*'.preg_quote($m[1], '/').'\s*[\.)]\s*/u',
             ];
         }
@@ -902,24 +932,12 @@ final class MemoHtmlSanitizer
                 }
             }
 
-            if ($preserveTypography && in_array($prop, ['margin-left', 'margin-right', 'margin-top', 'margin-bottom'], true)) {
-                $cssLength = self::sanitizeCssLength($lowerValue, allowNegative: true);
+            if (in_array($prop, ['margin-left', 'padding-left', 'text-indent'], true)
+                || ($preserveTypography && in_array($prop, ['margin-right', 'margin-top', 'margin-bottom', 'padding-right'], true))
+            ) {
+                $cssLength = self::sanitizeCssLength($lowerValue, allowNegative: in_array($prop, ['margin-left', 'margin-right', 'margin-top', 'margin-bottom', 'text-indent'], true));
                 if ($cssLength !== null) {
                     $kept[] = $prop.': '.$cssLength;
-                }
-            }
-
-            if ($preserveTypography && in_array($prop, ['padding-left', 'padding-right'], true)) {
-                $cssLength = self::sanitizeCssLength($lowerValue);
-                if ($cssLength !== null) {
-                    $kept[] = $prop.': '.$cssLength;
-                }
-            }
-
-            if ($preserveTypography && $prop === 'text-indent') {
-                $textIndent = self::sanitizeCssLength($lowerValue, allowNegative: true);
-                if ($textIndent !== null) {
-                    $kept[] = 'text-indent: '.$textIndent;
                 }
             }
 

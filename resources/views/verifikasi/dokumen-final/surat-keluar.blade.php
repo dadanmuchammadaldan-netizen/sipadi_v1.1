@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Halaman verifikasi dokumen Surat Keluar SIPADI">
-    <title>Verifikasi Surat Keluar | SIPADI</title>
+    <meta name="description" content="Halaman verifikasi dokumen {{ $jenisLabel ?? 'SIPADI' }}">
+    <title>Verifikasi {{ $jenisLabel ?? 'Dokumen' }} | SIPADI</title>
     @include('verifikasi.dokumen-final.partials.styles')
 </head>
 <body>

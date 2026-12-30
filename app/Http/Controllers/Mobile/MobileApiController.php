@@ -257,6 +257,7 @@ class MobileApiController extends Controller
         // 3. Tracing Workflow Kotak Proses
         $trackingSurat = $this->getTrackingSuratKeluar($allowedActorUserIds);
         $trackingMemo = $this->getTrackingMemo($allowedActorUserIds);
+        $trackingSuratTugas = $this->getTrackingSuratTugas($allowedActorUserIds);
 
         return response()->json([
             'summary_surat' => [
@@ -274,6 +275,7 @@ class MobileApiController extends Controller
             'tracking_workflow' => [
                 'surat_keluar' => $trackingSurat,
                 'memorandum' => $trackingMemo,
+                'surat_tugas' => $trackingSuratTugas,
             ],
         ]);
     }
@@ -305,17 +307,7 @@ class MobileApiController extends Controller
     private function countSuratMasuk(Karyawan $user): int
     {
         try {
-            $assignmentId = (int) ($user->current_assignment_id ?? 0);
-            if ($assignmentId <= 0) {
-                return SuratMasuk::query()->where('tujuan_id', $user->id_karyawan)->count();
-            }
-
-            return SuratMasuk::query()
-                ->where(function (Builder $query) use ($assignmentId, $user): void {
-                    $query->where('tujuan_assignment_id', $assignmentId)
-                        ->orWhere('tujuan_id', $user->id_karyawan);
-                })
-                ->count();
+            return MobileInboxDisposisiController::visibleSuratMasukQuery($user)->count();
         } catch (Throwable $e) {
             return 0;
         }
@@ -412,31 +404,49 @@ class MobileApiController extends Controller
         try {
             return SuratKeluar::query()
                 ->with(['pembuat', 'penandatangan'])
-                ->whereIn('pembuat_id', $allowedActorUserIds)
-                ->whereIn('status_surat', ['draft', 'revisi', 'menunggu_persetujuan', 'menunggu_ttd', 'menunggu_ttd_asli'])
+                ->where(function (Builder $q) use ($allowedActorUserIds): void {
+                    $q->where(function (Builder $draft) use ($allowedActorUserIds): void {
+                        $draft->whereIn('status_surat', ['draft', 'revisi'])
+                            ->whereIn('pembuat_id', $allowedActorUserIds);
+                    })->orWhere(function (Builder $review) use ($allowedActorUserIds): void {
+                        $review->whereIn('status_surat', ['menunggu_persetujuan', 'menunggu_pemeriksa'])
+                            ->where(function (Builder $r) use ($allowedActorUserIds): void {
+                                $r->whereIn('pemeriksa_id', $allowedActorUserIds)
+                                    ->orWhereHas('pemeriksaRelasi', fn (Builder $sub) => $sub->whereIn('karyawan_id', $allowedActorUserIds));
+                            });
+                    })->orWhere(function (Builder $sign) use ($allowedActorUserIds): void {
+                        $sign->whereIn('status_surat', ['menunggu_ttd', 'menunggu_ttd_asli'])
+                            ->whereIn('penandatangan_id', $allowedActorUserIds);
+                    });
+                })
                 ->latest()
                 ->take(5)
                 ->get()
                 ->map(function ($sk) {
                     $status = $sk->status_surat;
-                    $statusLabel = 'Draf';
+                    $statusLabel = 'Draft';
                     $stageColor = '#64748b';
+                    $stageTitle = 'Draf Surat';
 
                     if ($status === 'revisi') {
                         $statusLabel = 'Revisi';
                         $stageColor = '#dc2626';
+                        $stageTitle = 'Revisi Surat';
                     } elseif (in_array($status, ['menunggu_persetujuan', 'menunggu_pemeriksa'])) {
-                        $statusLabel = 'Pemeriksaan';
+                        $statusLabel = 'Persetujuan';
                         $stageColor = '#d97706';
+                        $stageTitle = 'Persetujuan Surat';
                     } elseif (in_array($status, ['menunggu_ttd', 'menunggu_ttd_asli'])) {
-                        $statusLabel = 'Finalisasi TTD';
+                        $statusLabel = 'Finalisasi';
                         $stageColor = '#0284c7';
+                        $stageTitle = 'Finalisasi TTE';
                     }
 
                     return [
                         'id' => $sk->id_surat_keluar,
-                        'nomor_surat' => $sk->nomor_surat ?? 'Draf Surat',
+                        'nomor_surat' => $sk->nomor_surat ?? $stageTitle,
                         'perihal' => $sk->perihal ?? '-',
+                        'pembuat' => $sk->pembuat?->nama_karyawan ?? '-',
                         'tujuan' => $sk->tujuan_surat ?? '-',
                         'status' => $status,
                         'status_label' => $statusLabel,
@@ -454,35 +464,114 @@ class MobileApiController extends Controller
     {
         try {
             return Memo::query()
-                ->whereIn('pembuat_id', $allowedActorUserIds)
-                ->whereIn('status_memo', ['draft', 'revisi', 'menunggu_persetujuan', 'menunggu_ttd'])
+                ->with(['pembuat'])
+                ->where(function (Builder $q) use ($allowedActorUserIds): void {
+                    $q->where(function (Builder $draft) use ($allowedActorUserIds): void {
+                        $draft->whereIn('status_memo', ['draft', 'revisi'])
+                            ->whereIn('pembuat_id', $allowedActorUserIds);
+                    })->orWhere(function (Builder $review) use ($allowedActorUserIds): void {
+                        $review->where('status_memo', 'menunggu_persetujuan')
+                            ->where(function (Builder $r) use ($allowedActorUserIds): void {
+                                $r->whereIn('pemeriksa_id', $allowedActorUserIds)
+                                    ->orWhereHas('approval', fn (Builder $sub) => $sub->whereIn('karyawan_id', $allowedActorUserIds));
+                            });
+                    })->orWhere(function (Builder $sign) use ($allowedActorUserIds): void {
+                        $sign->where('status_memo', 'menunggu_ttd')
+                            ->whereIn('penandatangan_id', $allowedActorUserIds);
+                    });
+                })
                 ->latest()
                 ->take(5)
                 ->get()
                 ->map(function ($memo) {
                     $status = $memo->status_memo;
-                    $statusLabel = 'Draf';
+                    $statusLabel = 'Draft';
                     $stageColor = '#64748b';
+                    $stageTitle = 'Draf Memo';
 
                     if ($status === 'revisi') {
                         $statusLabel = 'Revisi';
                         $stageColor = '#dc2626';
+                        $stageTitle = 'Revisi Memo';
                     } elseif ($status === 'menunggu_persetujuan') {
-                        $statusLabel = 'Pemeriksaan';
+                        $statusLabel = 'Persetujuan';
                         $stageColor = '#d97706';
+                        $stageTitle = 'Persetujuan Memo';
                     } elseif ($status === 'menunggu_ttd') {
-                        $statusLabel = 'Finalisasi TTD';
+                        $statusLabel = 'Finalisasi';
                         $stageColor = '#0284c7';
+                        $stageTitle = 'Finalisasi TTE Memo';
                     }
 
                     return [
                         'id' => $memo->id_memo,
-                        'nomor_memo' => $memo->nomor_memo ?? 'Draf Memo',
+                        'nomor_memo' => $memo->nomor_memo ?? $stageTitle,
                         'perihal' => $memo->perihal ?? '-',
+                        'pembuat' => $memo->pembuat?->nama_karyawan ?? '-',
                         'status' => $status,
                         'status_label' => $statusLabel,
                         'stage_color' => $stageColor,
                         'tanggal' => $memo->tanggal_memo ? date('d M Y', strtotime($memo->tanggal_memo)) : date('d M Y', strtotime($memo->created_at)),
+                    ];
+                })
+                ->toArray();
+        } catch (Throwable $e) {
+            return [];
+        }
+    }
+
+    private function getTrackingSuratTugas(array $allowedActorUserIds): array
+    {
+        try {
+            return SuratTugas::query()
+                ->with(['pembuat'])
+                ->where(function (Builder $q) use ($allowedActorUserIds): void {
+                    $q->where(function (Builder $draft) use ($allowedActorUserIds): void {
+                        $draft->whereIn('status_surat', ['draft', 'revisi'])
+                            ->whereIn('pembuat_id', $allowedActorUserIds);
+                    })->orWhere(function (Builder $review) use ($allowedActorUserIds): void {
+                        $review->where('status_surat', 'menunggu_persetujuan')
+                            ->where(function (Builder $r) use ($allowedActorUserIds): void {
+                                $r->whereIn('pemeriksa_id', $allowedActorUserIds)
+                                    ->orWhereHas('pemeriksaRelasi', fn (Builder $sub) => $sub->whereIn('karyawan_id', $allowedActorUserIds));
+                            });
+                    })->orWhere(function (Builder $sign) use ($allowedActorUserIds): void {
+                        $sign->where('status_surat', 'menunggu_ttd')
+                            ->whereIn('penandatangan_id', $allowedActorUserIds);
+                    });
+                })
+                ->latest('id_surat_tugas')
+                ->take(5)
+                ->get()
+                ->map(function (SuratTugas $st) {
+                    $status = $st->status_surat;
+                    $statusLabel = 'Draft';
+                    $stageColor = '#64748b';
+                    $stageTitle = 'Draf Surat Tugas';
+
+                    if ($status === 'revisi') {
+                        $statusLabel = 'Revisi';
+                        $stageColor = '#dc2626';
+                        $stageTitle = 'Revisi Surat Tugas';
+                    } elseif ($status === 'menunggu_persetujuan') {
+                        $statusLabel = 'Persetujuan';
+                        $stageColor = '#d97706';
+                        $stageTitle = 'Persetujuan Surat Tugas';
+                    } elseif ($status === 'menunggu_ttd') {
+                        $statusLabel = 'Finalisasi';
+                        $stageColor = '#0284c7';
+                        $stageTitle = 'Finalisasi TTE Surat Tugas';
+                    }
+
+                    return [
+                        'id' => $st->id_surat_tugas,
+                        'nomor_surat' => $st->nomor_surat ?? $stageTitle,
+                        'perihal' => $st->perihal ?? '-',
+                        'pembuat' => $st->pembuat?->nama_karyawan ?? '-',
+                        'status' => $status,
+                        'status_label' => $statusLabel,
+                        'stage_color' => $stageColor,
+                        'tanggal' => $st->tanggal_surat ? $st->tanggal_surat->format('d M Y') : ($st->created_at ? $st->created_at->format('d M Y') : '-'),
                     ];
                 })
                 ->toArray();

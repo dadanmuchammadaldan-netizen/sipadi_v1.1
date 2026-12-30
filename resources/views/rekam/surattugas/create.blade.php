@@ -378,9 +378,21 @@
                             <div class="form-group row">
                                 <b class="col-lg-4 required">Jenis Naskah</b>
                                 <div class="col-lg-8">
-                                    <input type="text" class="form-control"
-                                        value="{{ $kodeNaskah->kode_naskah }} - {{ $kodeNaskah->nama_kodenaskah }}"
-                                        readonly>
+                                    @if (isset($kodeNaskahList) && $kodeNaskahList->count() > 1)
+                                        <select name="kodenaskah_id" class="form-control select2" data-placeholder="Cari jenis naskah..." required>
+                                            <option value=""></option>
+                                            @foreach ($kodeNaskahList as $kn)
+                                                <option value="{{ $kn->id_kodenaskah }}" @selected((string) old('kodenaskah_id', '') === (string) $kn->id_kodenaskah)>
+                                                    {{ $kn->kode_naskah }} - {{ $kn->nama_kodenaskah }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    @else
+                                        <input type="text" class="form-control"
+                                            value="{{ $kodeNaskah?->kode_naskah }} - {{ $kodeNaskah?->nama_kodenaskah }}"
+                                            readonly>
+                                        <input type="hidden" name="kodenaskah_id" value="{{ $kodeNaskah?->id_kodenaskah }}">
+                                    @endif
                                 </div>
                             </div>
 

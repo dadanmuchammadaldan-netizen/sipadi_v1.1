@@ -136,17 +136,9 @@
                                     </td>
                                     <td class="text-center kode-naskah-action-cell">
                                         <div class="kode-naskah-action-buttons">
-                                            <button type="button" class="btn btn-warning btn-sm" data-toggle="modal"
-                                                data-target="#modalEditKodeNaskah"
-                                                data-id="{{ $kodeNaskah->id_kodenaskah }}"
-                                                data-kode-naskah="{{ $kodeNaskah->kode_naskah }}"
-                                                data-nama-kodenaskah="{{ $kodeNaskah->nama_kodenaskah }}"
-                                                data-deskripsi="{{ $kodeNaskah->deskripsi }}"
-                                                data-status-id="{{ $kodeNaskah->status_id }}"
-                                                data-page="1"
-                                                data-per-page="10">
+                                            <a href="{{ route('kode-naskah.edit', $kodeNaskah) }}" class="btn btn-warning btn-sm">
                                                 <i class="fas fa-edit"></i> Edit
-                                            </button>
+                                            </a>
                                             <button type="button" class="btn btn-danger btn-sm" data-toggle="modal"
                                                 data-target="#modalStatusKodeNaskah"
                                                 data-id="{{ $kodeNaskah->id_kodenaskah }}"

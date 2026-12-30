@@ -5,6 +5,9 @@
     /* ================= GLOBAL DASHBOARD MODERN ================= */
     .dashboard-canvas {
         color: #0f172a;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
     }
 
     /* Welcome Header */

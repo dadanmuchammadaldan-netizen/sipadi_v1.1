@@ -2,241 +2,135 @@
 
 namespace App\Services\Mobile;
 
-use App\Models\Karyawan;
 use App\Models\MobileDeviceToken;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class FcmPushService
 {
-    public function send(Karyawan $user, string $title, string $body, array $data = []): int
+    /**
+     * Send push notification to all registered devices of a Karyawan.
+     * Safe no-op when Firebase Service Account JSON is not yet configured.
+     *
+     * @param  array<string, string>  $data
+     */
+    public function sendToUser(int $karyawanId, string $title, string $body, array $data = []): bool
     {
-        if (! (bool) config('services.fcm.enabled', false)) {
-            return 0;
-        }
-
-        $projectId = trim((string) config('services.fcm.project_id', ''));
-        $clientEmail = trim((string) config('services.fcm.client_email', ''));
-        $privateKey = trim((string) config('services.fcm.private_key', ''));
-
-        $useHttpV1 = $projectId !== '' && $clientEmail !== '' && $privateKey !== '';
-
-        if (! $useHttpV1) {
-            return $this->sendLegacy($user, $title, $body, $data);
-        }
-
-        $accessToken = $this->accessToken($clientEmail, $privateKey);
-        if ($accessToken === '') {
-            return $this->sendLegacy($user, $title, $body, $data);
+        $credentials = $this->loadCredentials();
+        if ($credentials === null) {
+            return false;
         }
 
         $tokens = MobileDeviceToken::query()
-            ->where('user_id', (int) $user->id_karyawan)
-            ->whereNull('revoked_at')
+            ->where('user_id', $karyawanId)
             ->pluck('device_token')
-            ->filter(fn($token) => is_string($token) && trim($token) !== '')
+            ->filter(fn ($t) => is_string($t) && trim($t) !== '')
             ->unique()
             ->values()
             ->all();
 
         if ($tokens === []) {
-            return 0;
+            return false;
         }
 
-        $sent = 0;
+        $accessToken = $this->fetchAccessToken($credentials);
+        if ($accessToken === null) {
+            return false;
+        }
+
+        $projectId = (string) ($credentials['project_id'] ?? '');
+        if ($projectId === '') {
+            return false;
+        }
+
+        $endpoint = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
+        $sentAny = false;
 
         foreach ($tokens as $token) {
-            try {
-                $response = Http::withToken($accessToken)->post(
-                    sprintf('https://fcm.googleapis.com/v1/projects/%s/messages:send', $projectId),
-                    [
-                        'message' => [
-                            'token' => $token,
-                            'notification' => [
-                                'title' => $title,
-                                'body' => $body,
-                            ],
-                            'android' => [
-                                'priority' => 'HIGH',
-                                'notification' => [
-                                    'channel_id' => 'sipadi_notifications',
-                                ],
-                            ],
-                            'data' => $this->stringifyData(array_merge([
-                                'title' => $title,
-                                'body' => $body,
-                            ], $data)),
+            $response = Http::withToken($accessToken)
+                ->timeout(8)
+                ->post($endpoint, [
+                    'message' => [
+                        'token' => $token,
+                        'notification' => [
+                            'title' => $title,
+                            'body' => $body,
                         ],
-                    ]
-                );
-
-                if ($response->successful()) {
-                    $sent++;
-                } else {
-                    Log::warning('FCM push delivery failed.', [
-                        'user_id' => $user->id_karyawan,
-                        'device_token' => $token,
-                        'status' => $response->status(),
-                        'body' => $response->body(),
-                    ]);
-                }
-            } catch (\Throwable $exception) {
-                Log::warning('FCM push delivery threw an exception.', [
-                    'user_id' => $user->id_karyawan,
-                    'device_token' => $token,
-                    'message' => $exception->getMessage(),
-                ]);
-            }
-        }
-
-        return $sent;
-    }
-
-    private function sendLegacy(Karyawan $user, string $title, string $body, array $data = []): int
-    {
-        $serverKey = (string) config('services.fcm.server_key', '');
-        if ($serverKey === '') {
-            return 0;
-        }
-
-        $tokens = MobileDeviceToken::query()
-            ->where('user_id', (int) $user->id_karyawan)
-            ->whereNull('revoked_at')
-            ->pluck('device_token')
-            ->filter(fn($token) => is_string($token) && trim($token) !== '')
-            ->unique()
-            ->values()
-            ->all();
-
-        $sent = 0;
-
-        foreach ($tokens as $token) {
-            try {
-                $response = Http::withHeaders([
-                    'Authorization' => 'key=' . $serverKey,
-                    'Content-Type' => 'application/json',
-                ])->post('https://fcm.googleapis.com/fcm/send', [
-                    'to' => $token,
-                    'priority' => 'high',
-                    'notification' => [
-                        'title' => $title,
-                        'body' => $body,
+                        'data' => array_map('strval', $data),
                     ],
-                    'data' => array_merge([
-                        'title' => $title,
-                        'body' => $body,
-                    ], $data),
                 ]);
 
-                if ($response->successful()) {
-                    $sent++;
-                }
-            } catch (\Throwable $exception) {
-                Log::warning('FCM legacy push delivery threw an exception.', [
-                    'user_id' => $user->id_karyawan,
-                    'device_token' => $token,
-                    'message' => $exception->getMessage(),
+            if ($response->successful()) {
+                $sentAny = true;
+            } else {
+                Log::warning('FCM push failed', [
+                    'user_id' => $karyawanId,
+                    'status' => $response->status(),
                 ]);
             }
         }
 
-        return $sent;
+        return $sentAny;
     }
 
-    private function accessToken(string $clientEmail, string $privateKey): string
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function loadCredentials(): ?array
     {
-        $cacheKey = sprintf('fcm.access_token.%s', hash('sha256', (string) config('services.fcm.project_id', 'default')));
+        $configuredPath = (string) env('FIREBASE_CREDENTIALS', storage_path('app/firebase-service-account.json'));
+        if ($configuredPath === '' || ! is_file($configuredPath)) {
+            return null;
+        }
 
-        return Cache::remember($cacheKey, now()->addMinutes(50), function () use ($clientEmail, $privateKey): string {
-            $jwt = $this->buildJwt($clientEmail, $privateKey);
-            if ($jwt === '') {
-                return '';
-            }
+        $decoded = json_decode((string) file_get_contents($configuredPath), true);
 
-            $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+        return is_array($decoded) && isset($decoded['client_email'], $decoded['private_key'], $decoded['project_id'])
+            ? $decoded
+            : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     */
+    private function fetchAccessToken(array $credentials): ?string
+    {
+        $now = time();
+        $header = $this->base64UrlEncode(json_encode(['alg' => 'RS256', 'typ' => 'JWT'], JSON_THROW_ON_ERROR));
+        $claimSet = $this->base64UrlEncode(json_encode([
+            'iss' => $credentials['client_email'],
+            'scope' => 'https://www.googleapis.com/auth/firebase.messaging',
+            'aud' => 'https://oauth2.googleapis.com/token',
+            'iat' => $now,
+            'exp' => $now + 3600,
+        ], JSON_THROW_ON_ERROR));
+
+        $signature = '';
+        $signed = openssl_sign($header . '.' . $claimSet, $signature, (string) $credentials['private_key'], OPENSSL_ALGO_SHA256);
+        if (! $signed) {
+            return null;
+        }
+
+        $jwt = $header . '.' . $claimSet . '.' . $this->base64UrlEncode($signature);
+
+        $response = Http::asForm()
+            ->timeout(8)
+            ->post('https://oauth2.googleapis.com/token', [
                 'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
                 'assertion' => $jwt,
             ]);
 
-            if (! $response->successful()) {
-                Log::warning('Unable to fetch Firebase access token.', [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
-
-                return '';
-            }
-
-            return (string) $response->json('access_token', '');
-        });
-    }
-
-    private function buildJwt(string $clientEmail, string $privateKey): string
-    {
-        $issuedAt = time();
-        $payload = [
-            'iss' => $clientEmail,
-            'scope' => 'https://www.googleapis.com/auth/firebase.messaging',
-            'aud' => 'https://oauth2.googleapis.com/token',
-            'iat' => $issuedAt,
-            'exp' => $issuedAt + 3600,
-        ];
-
-        $header = [
-            'alg' => 'RS256',
-            'typ' => 'JWT',
-        ];
-
-        $signingInput = $this->base64UrlEncode(json_encode($header, JSON_UNESCAPED_SLASHES) ?: '')
-            . '.'
-            . $this->base64UrlEncode(json_encode($payload, JSON_UNESCAPED_SLASHES) ?: '');
-
-        $signature = '';
-        $normalizedPrivateKey = str_replace('\n', "\n", trim($privateKey));
-        $resource = openssl_pkey_get_private($normalizedPrivateKey);
-
-        if ($resource === false) {
-            Log::warning('Unable to load Firebase private key.');
-
-            return '';
+        if (! $response->successful()) {
+            return null;
         }
 
-        $signed = openssl_sign($signingInput, $signature, $resource, OPENSSL_ALGO_SHA256);
-        openssl_pkey_free($resource);
+        $token = $response->json('access_token');
 
-        if (! $signed) {
-            return '';
-        }
-
-        return $signingInput . '.' . $this->base64UrlEncode($signature);
+        return is_string($token) && $token !== '' ? $token : null;
     }
 
-    private function base64UrlEncode(string $value): string
+    private function base64UrlEncode(string $data): string
     {
-        return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
-    }
-
-    private function stringifyData(array $data): array
-    {
-        $normalized = [];
-
-        foreach ($data as $key => $value) {
-            if (is_bool($value)) {
-                $normalized[$key] = $value ? 'true' : 'false';
-
-                continue;
-            }
-
-            if (is_scalar($value) || $value === null) {
-                $normalized[$key] = (string) $value;
-
-                continue;
-            }
-
-            $normalized[$key] = json_encode($value, JSON_UNESCAPED_SLASHES) ?: '';
-        }
-
-        return $normalized;
+        return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
     }
 }

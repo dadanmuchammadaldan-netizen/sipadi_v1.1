@@ -239,20 +239,7 @@ $memoArsipUrl = \Illuminate\Support\Facades\Route::has('arsip.memorandum') ? rou
             <i class="far fa-calendar-alt text-primary"></i>
             <span>{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</span>
         </div>
-        <div class="dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle bg-white shadow-sm" type="button" id="dashboardOldModeDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size: 0.78rem; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: 0.65rem; border-color: #cbd5e1;">
-                <i class="fas fa-sliders-h mr-1 text-muted"></i> Mode: <span class="badge badge-secondary ml-1" style="font-size: 0.72rem;">Klasik</span>
-            </button>
-            <div class="dropdown-menu dropdown-menu-right shadow-sm" aria-labelledby="dashboardOldModeDropdown" style="font-size: 0.8rem; border-radius: 0.5rem; min-width: 190px;">
-                <a class="dropdown-item py-2 d-flex align-items-center justify-content-between" href="{{ route('dashboard', ['mode' => 'modern']) }}">
-                    <span><i class="fas fa-sparkles text-primary mr-2"></i> Modern</span>
-                </a>
-                <a class="dropdown-item py-2 active font-weight-bold d-flex align-items-center justify-content-between" href="{{ route('dashboard', ['mode' => 'klasik']) }}">
-                    <span><i class="fas fa-history mr-2 text-muted"></i> Klasik</span>
-                    <i class="fas fa-check text-primary"></i>
-                </a>
-            </div>
-        </div>
+        {{-- Mode Modern dihilangkan: Dashboard dikunci ke Mode Klasik --}}
     </div>
 </div>
 @if (($dashboardAlerts ?? collect())->isNotEmpty())

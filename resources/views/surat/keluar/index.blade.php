@@ -270,79 +270,41 @@
 
 <section class="content">
     <div class="container-fluid">
-        <div class="card mb-3">
-            <div class="card-header card-header-bumn py-2">
-                <h3 class="card-title mb-0" style="font-size: 1rem; font-weight: 600;">
-                    <i class="fas fa-filter mr-1"></i> Filter
-                </h3>
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show">
+                {{ session('error') }}
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
             </div>
-            <div class="card-body py-2 px-3">
-                <div class="row align-items-center">
-                    <!-- Filter Aksi -->
-                    <div class="col-12 col-md-auto my-1">
-                        <div class="d-flex align-items-center">
-                            <label for="suratKeluarActionFilter" class="mb-0 mr-2 text-muted font-weight-bold small text-nowrap" style="min-width: 50px;">Aksi</label>
-                            <select id="suratKeluarActionFilter" class="form-control form-control-sm" style="min-width: 170px;">
-                                <option value="">Semua</option>
-                                <option value="selesai">Selesai</option>
-                                <option value="final_dibatalkan">Dibatalkan</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Filter Tanggal -->
-                    <div class="col-12 col-md-auto my-1">
-                        <div class="d-flex align-items-center">
-                            <label for="suratKeluarDatePeriod" class="mb-0 mr-2 text-muted font-weight-bold small text-nowrap" style="min-width: 55px;">Tanggal</label>
-                            <select id="suratKeluarDatePeriod" class="form-control form-control-sm" style="min-width: 170px;">
-                                <option value="">Semua Tanggal</option>
-                                <option value="today">Hari Ini</option>
-                                <option value="7_days">7 Hari Terakhir</option>
-                                <option value="30_days">30 Hari Terakhir</option>
-                                <option value="this_month">Bulan Ini</option>
-                                <option value="last_month">Bulan Lalu</option>
-                                <option value="custom">Rentang Tanggal</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Rentang Tanggal (Custom) -->
-                    <div id="customDateRangeWrapper_suratKeluar" class="col-12 col-md-auto my-1 d-none">
-                        <div class="d-flex align-items-center">
-                            <input type="date" id="filterDateStart_suratKeluar" class="form-control form-control-sm mr-1" style="width: 140px;" title="Tanggal Mulai" />
-                            <span class="text-muted small mx-1">s/d</span>
-                            <input type="date" id="filterDateEnd_suratKeluar" class="form-control form-control-sm" style="width: 140px;" title="Tanggal Selesai" />
-                        </div>
-                    </div>
-
-                    <!-- Tombol Reset Filter -->
-                    <div class="col-12 col-md my-1 text-md-right ml-auto">
-                        <button type="button" id="btnResetFilter_suratKeluar" class="btn btn-secondary btn-sm" title="Kembalikan semua filter ke awal">
-                            <i class="fas fa-undo mr-1"></i> Reset Filter
-                        </button>
-                    </div>
-                </div>
-                <div id="filterDateError_suratKeluar" class="text-danger small mt-1 d-none font-weight-bold">
-                    <i class="fas fa-exclamation-circle mr-1"></i> Tanggal Mulai tidak boleh lebih besar dari Tanggal Akhir.
-                </div>
-            </div>
-        </div>
+        @endif
 
         <div class="card">
         <div class="card-header card-header-bumn surat-keluar-card-header">
             <div>
                     <h3 class="card-title mb-0">Daftar Surat Keluar</h3>
                 </div>
-                <div class="card-tools surat-keluar-card-tools ml-auto">
-                    <a href="{{ route('surat.keluar.export.excel') }}" class="btn btn-success btn-sm">
-                        <i class="fas fa-file-excel mr-1"></i>Export Excel
+                <div class="card-tools surat-keluar-card-tools ml-auto d-inline-flex align-items-center" style="gap: 6px;">
+                    <a href="{{ route('surat.keluar.export.excel', request()->query()) }}" class="btn btn-success btn-sm font-weight-bold">
+                        <i class="fas fa-file-excel mr-1"></i> Export Excel
                     </a>
-                    <a href="{{ route('surat.keluar.export.pdf') }}" class="btn btn-danger btn-sm" target="_blank">
-                        <i class="fas fa-file-pdf mr-1"></i>Export PDF
+                    <a href="{{ route('surat.keluar.export.zip', request()->query()) }}" class="btn btn-primary btn-sm font-weight-bold">
+                        <i class="fas fa-file-archive mr-1"></i> Download Rekap ZIP
+                    </a>
+                    <a href="{{ route('surat.keluar.export.pdf', request()->query()) }}" class="btn btn-danger btn-sm" target="_blank">
+                        <i class="fas fa-file-pdf mr-1"></i> Export PDF
                     </a>
                 </div>
         </div>
         <div class="card-body">
+            @include('kotakproses.components.status-filter-bar', [
+                'action' => route('surat.keluar'),
+                'statusOptions' => [
+                    'selesai' => 'Selesai',
+                    'batal' => 'Dibatalkan',
+                ],
+                'filterStatus' => $filterStatus ?? '',
+                'filterTanggalDari' => $filterTanggalDari ?? '',
+                'filterTanggalSampai' => $filterTanggalSampai ?? '',
+            ])
             <table id="suratKeluarTable"
                 class="table table-bordered table-striped table-hover surat-keluar-list-table">
                 <thead class="thead-light">

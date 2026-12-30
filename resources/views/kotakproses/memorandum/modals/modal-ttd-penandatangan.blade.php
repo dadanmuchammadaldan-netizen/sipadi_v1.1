@@ -16,7 +16,7 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ route('memorandum.penandatangan.approve', $memo->id_memo) }}">
+            <form method="POST" action="{{ route(($modPrefix ?? 'memorandum.').'penandatangan.approve', $memo->id_memo) }}">
                 @csrf
 
                 <div class="modal-body">

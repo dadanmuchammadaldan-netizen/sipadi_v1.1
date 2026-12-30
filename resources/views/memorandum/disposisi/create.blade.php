@@ -1,12 +1,16 @@
 @extends('layouts.app')
 
 @php
+    $isNotaDinasDoc = $isNotaDinasDoc ?? (isset($memo) && $memo->isNotaDinas());
+    $docLabel = $isNotaDinasDoc ? 'Nota Dinas' : 'Memorandum';
+    $shortDocLabel = $isNotaDinasDoc ? 'Nota Dinas' : 'Memo';
+    $routePrefix = $isNotaDinasDoc ? 'nota-dinas' : 'memorandum';
     $disposisiCreateFrom = (string) request()->query('from', '');
     $disposisiCreateTitle = match ($disposisiCreateFrom) {
         'tembusan' => 'Buat Disposisi Tembusan',
         'tembusan_disposisi' => 'Buat Disposisi Lanjutan Tembusan',
-        'disposisi_masuk' => 'Buat Disposisi Lanjutan Memorandum',
-        default => 'Buat Disposisi Memorandum Masuk',
+        'disposisi_masuk' => 'Buat Disposisi Lanjutan ' . $docLabel,
+        default => 'Buat Disposisi ' . $docLabel . ' Masuk',
     };
 @endphp
 
@@ -974,36 +978,38 @@
 @php
     $disposisiSource = $disposisiSource ?? 'masuk';
     $createContext = (string) request()->query('from', '');
-    if (! in_array($createContext, ['memorandum_masuk', 'tembusan', 'disposisi_masuk', 'tembusan_disposisi'], true)) {
-        $createContext = $disposisiSource === 'tembusan' ? 'tembusan' : 'memorandum_masuk';
+    if (! in_array($createContext, ['memorandum_masuk', 'nota_dinas_masuk', 'tembusan', 'disposisi_masuk', 'tembusan_disposisi'], true)) {
+        $createContext = $disposisiSource === 'tembusan'
+            ? 'tembusan'
+            : ($isNotaDinasDoc ? 'nota_dinas_masuk' : 'memorandum_masuk');
     }
     $createContextConfig = match ($createContext) {
         'tembusan' => [
             'title' => 'Buat Disposisi Tembusan',
             'breadcrumb' => 'Tembusan',
-            'breadcrumb_url' => route('memorandum.tembusan'),
+            'breadcrumb_url' => route($routePrefix . '.tembusan'),
             'summary_badge' => 'Tembusan',
             'card_title' => 'Buat Disposisi Tembusan',
         ],
         'tembusan_disposisi' => [
             'title' => 'Buat Disposisi Lanjutan Tembusan',
             'breadcrumb' => 'Tembusan Disposisi',
-            'breadcrumb_url' => route('memorandum.tembusan.disposisi'),
+            'breadcrumb_url' => $isNotaDinasDoc ? route('nota-dinas.tembusan') : route('memorandum.tembusan.disposisi'),
             'summary_badge' => 'Tembusan Disposisi',
             'card_title' => 'Buat Disposisi Tembusan',
         ],
         'disposisi_masuk' => [
-            'title' => 'Buat Disposisi Lanjutan Memorandum',
+            'title' => 'Buat Disposisi Lanjutan ' . $docLabel,
             'breadcrumb' => 'Disposisi Masuk',
-            'breadcrumb_url' => route('memorandum.disposisi.masuk'),
+            'breadcrumb_url' => route($routePrefix . '.disposisi.masuk'),
             'summary_badge' => 'Disposisi Masuk',
             'card_title' => 'Buat Disposisi Lanjutan',
         ],
         default => [
-            'title' => 'Buat Disposisi Memorandum Masuk',
-            'breadcrumb' => 'Memorandum Masuk',
-            'breadcrumb_url' => route('memorandum.masuk'),
-            'summary_badge' => 'Memorandum Masuk',
+            'title' => 'Buat Disposisi ' . $docLabel . ' Masuk',
+            'breadcrumb' => $docLabel . ' Masuk',
+            'breadcrumb_url' => route($routePrefix . '.masuk'),
+            'summary_badge' => $docLabel . ' Masuk',
             'card_title' => 'Buat Disposisi',
         ],
     };
@@ -1094,7 +1100,7 @@
         </div>
         @endif
 
-        <form method="POST" action="{{ route('memorandum.disposisi.memo.store', ['memoId' => $memo->id_memo, 'from' => $createContext]) }}">
+        <form method="POST" action="{{ route($routePrefix . '.disposisi.memo.store', ['memoId' => $memo->id_memo, 'from' => $createContext]) }}">
             @csrf
             <input type="hidden" name="source" value="{{ $disposisiSource }}">
             <input type="hidden" name="from" value="{{ $createContext }}">
@@ -1107,10 +1113,10 @@
                     <div class="disposisi-panel-body">
                         <div class="disposisi-summary-list">
                             <div class="disposisi-summary-item">
-                                <div><span class="disposisi-summary-label">Nomor Memo</span><div class="disposisi-summary-value">{{ $memo->nomor_memo ?? '-' }}</div></div>
+                                <div><span class="disposisi-summary-label">Nomor {{ $shortDocLabel }}</span><div class="disposisi-summary-value">{{ $memo->nomor_memo ?? '-' }}</div></div>
                             </div>
                             <div class="disposisi-summary-item">
-                                <div><span class="disposisi-summary-label">Tanggal Memo</span><div class="disposisi-summary-value">{{ filled($memo->tanggal_memo) ? \Carbon\Carbon::parse($memo->tanggal_memo)->locale('id')->translatedFormat('d F Y') : '-' }}</div></div>
+                                <div><span class="disposisi-summary-label">Tanggal {{ $shortDocLabel }}</span><div class="disposisi-summary-value">{{ filled($memo->tanggal_memo) ? \Carbon\Carbon::parse($memo->tanggal_memo)->locale('id')->translatedFormat('d F Y') : '-' }}</div></div>
                             </div>
                             <div class="disposisi-summary-item">
                                 <div><span class="disposisi-summary-label">Dari</span><div class="disposisi-summary-value">{{ $dariMemoLabel }}</div></div>

@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -43,6 +44,36 @@ class MemorandumController extends Controller
     private const EDITABLE_MEMO_STATUSES = [Memo::STATUS_DRAFT, Memo::STATUS_REVISI];
 
     private const MEMO_EDIT_LOCKED_WARNING = 'Memo sudah selesai dan tidak dapat diubah.';
+
+    protected function documentLabel(): string
+    {
+        return 'Memorandum';
+    }
+
+    protected function statusRouteName(): string
+    {
+        return 'memorandum.status';
+    }
+
+    protected function showRouteName(): string
+    {
+        return 'memorandum.show';
+    }
+
+    protected function draftShowRouteName(): string
+    {
+        return 'kotakproses.memorandum.show';
+    }
+
+    protected function editIsiRouteName(): string
+    {
+        return 'kotakproses.memorandum.edit-isi';
+    }
+
+    protected function lampiranPreviewRouteName(): string
+    {
+        return 'kotakproses.memorandum.lampiran.preview';
+    }
 
     public function draft()
     {
@@ -66,6 +97,7 @@ class MemorandumController extends Controller
     private function buildDraftData(Request $request, Karyawan $user, array $allowedActorIds, bool $isAjax = false): array
     {
         $baseQuery = Memo::query()
+            ->excludeNotaDinas()
             ->whereIn('status_memo', self::EDITABLE_MEMO_STATUSES)
             ->with(['documentActors'])
             ->when(! $user->isSuperAdmin(), function ($query) use ($allowedActorIds): void {
@@ -88,7 +120,7 @@ class MemorandumController extends Controller
             });
         }
 
-        $recordsFiltered = (clone $query)->count();
+        $recordsFiltered = $searchValue === '' ? $recordsTotal : (clone $query)->count();
 
         $orderColumnIndex = (int) $request->input('order.0.column', 0);
         $orderDir = strtolower((string) $request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
@@ -300,7 +332,7 @@ class MemorandumController extends Controller
         if (! $this->canViewMemo($memo, $context)) {
             return $this->redirectBackWithWarning(
                 $this->memoContextFallbackRoute($context),
-                'Anda tidak memiliki akses ke memorandum ini.'
+                'Anda tidak memiliki akses ke '.strtolower($this->documentLabel()).' ini.'
             );
         }
 
@@ -315,7 +347,7 @@ class MemorandumController extends Controller
 
             if ($selectedTembusanDisposisiRow === null) {
                 return $this->redirectBackWithWarning(
-                    'memorandum.tembusan.disposisi',
+                    $this->memoContextFallbackRoute('tembusan_disposisi'),
                     'Header disposisi yang dipilih tidak ditemukan atau tidak dapat diakses.'
                 );
             }
@@ -333,7 +365,7 @@ class MemorandumController extends Controller
             && ! $isActualDirectRecipient
             && $memo->canBeViewedAsMasukBy($user);
 
-        if ($context === 'masuk' && ! $isSekretarisPendampingView && Schema::hasColumn('tb_memo_penerima', 'dilihat_penerima_at')) {
+        if ($context === 'masuk' && ! $isSekretarisPendampingView && ! $user->isCurrentAssignmentSekretaris() && Schema::hasColumn('tb_memo_penerima', 'dilihat_penerima_at')) {
             // Jika user adalah penerima langsung (meskipun memiliki peran admin), perbarui status baca miliknya
             if (! $user->hasAdminPrivileges() || $isActualDirectRecipient) {
                 $memo->penerima()
@@ -396,21 +428,23 @@ class MemorandumController extends Controller
                 })
                 ->values();
 
-            $assignmentCandidateList = JabatanAssignment::query()
-                ->with(['assignmentType', 'jabatan.kodeJabatan', 'jabatan.direktorat', 'karyawan.level'])
-                ->where('status', JabatanAssignment::STATUS_AKTIF)
-                ->whereHas('karyawan', function ($query): void {
-                    $query->where('status_id', 1);
-                })
-                ->get()
-                ->filter(fn (JabatanAssignment $row): bool => $this->isEligibleMemoAssignment($row))
-                ->sortBy(function (JabatanAssignment $row): array {
-                    $namaJabatan = trim((string) ($row->jabatan?->nama_jabatan ?? ''));
-                    $namaKaryawan = trim((string) ($row->karyawan?->nama_karyawan ?? ''));
+            $assignmentCandidateList = Cache::remember('memo_assignment_candidates_v1', 60, function () {
+                return JabatanAssignment::query()
+                    ->with(['assignmentType', 'jabatan.kodeJabatan', 'jabatan.direktorat', 'karyawan.level'])
+                    ->where('status', JabatanAssignment::STATUS_AKTIF)
+                    ->whereHas('karyawan', function ($query): void {
+                        $query->where('status_id', 1);
+                    })
+                    ->get()
+                    ->filter(fn (JabatanAssignment $row): bool => $this->isEligibleMemoAssignment($row))
+                    ->sortBy(function (JabatanAssignment $row): array {
+                        $namaJabatan = trim((string) ($row->jabatan?->nama_jabatan ?? ''));
+                        $namaKaryawan = trim((string) ($row->karyawan?->nama_karyawan ?? ''));
 
-                    return JabatanOrder::sortKey($namaJabatan, $namaKaryawan);
-                })
-                ->values();
+                        return JabatanOrder::sortKey($namaJabatan, $namaKaryawan);
+                    })
+                    ->values();
+            });
 
             $pemeriksaCandidateList = $assignmentCandidateList;
             $pemeriksaList = $pemeriksaCandidateList;
@@ -429,9 +463,13 @@ class MemorandumController extends Controller
         $disposisiKepadaList = collect();
 
         $pageContext = $this->resolveShowPageContext($context);
-        // Riwayat disposisi di-load on-demand via AJAX untuk performa initial load.
-        $selectedDisposisiHistory = collect();
-        $selectedDisposisiHistoryPrintUrl = route('kotakproses.memorandum.history.cetak', $memo->id_memo);
+        $selectedDisposisiHistory = $memo->status_memo === Memo::STATUS_SELESAI
+            ? $this->prepareMemoDisposisiHistory($memo)
+            : collect();
+        $selectedDisposisiHistoryPrintUrl = route(
+            $memo->isNotaDinas() ? 'kotakproses.notadinas.history.cetak' : 'kotakproses.memorandum.history.cetak',
+            $memo->id_memo
+        );
 
         return view(
             'kotakproses.memorandum.show',
@@ -467,7 +505,7 @@ class MemorandumController extends Controller
 
         if (! $this->canEditMemoMetadata($memo)) {
             return redirect()
-                ->route('kotakproses.memorandum.show', $id)
+                ->route($this->draftShowRouteName(), $id)
                 ->with('warning', self::MEMO_EDIT_LOCKED_WARNING);
         }
 
@@ -495,9 +533,9 @@ class MemorandumController extends Controller
 
                 if ($newIsiMemoSanitized === '') {
                     return redirect()
-                        ->route('kotakproses.memorandum.edit-isi', $id)
+                        ->route($this->editIsiRouteName(), $id)
                         ->withInput()
-                        ->with('error', 'Isi memorandum tidak boleh kosong.');
+                        ->with('error', 'Isi '.strtolower($this->documentLabel()).' tidak boleh kosong.');
                 }
 
                 $changed = ! hash_equals(hash('sha256', $oldIsiMemo), hash('sha256', $newIsiMemoSanitized));
@@ -509,12 +547,6 @@ class MemorandumController extends Controller
                     'new_hash_sanitized' => hash('sha256', $newIsiMemoSanitized),
                     'changed' => $changed,
                 ]);
-
-                if (! $changed) {
-                    return redirect()
-                        ->route('kotakproses.memorandum.show', $id)
-                        ->with('info', 'Isi memorandum tidak berubah.');
-                }
 
                 $memo->persistBackdatedAttributes([
                     'isi_memo' => $newIsiMemoSanitized,
@@ -531,18 +563,18 @@ class MemorandumController extends Controller
                     ]);
 
                     return redirect()
-                        ->route('kotakproses.memorandum.edit-isi', $id)
+                        ->route($this->editIsiRouteName(), $id)
                         ->withInput()
-                        ->with('error', 'Isi memorandum gagal diperbarui. Silakan coba lagi.');
+                        ->with('error', 'Isi '.strtolower($this->documentLabel()).' gagal diperbarui. Silakan coba lagi.');
                 }
 
                 return redirect()
-                    ->route('kotakproses.memorandum.show', $id)
-                    ->with('success', 'Isi memorandum berhasil diperbarui.');
+                    ->route($this->draftShowRouteName(), $id)
+                    ->with('success', 'Isi '.strtolower($this->documentLabel()).' berhasil diperbarui.');
             });
         } catch (\RuntimeException $exception) {
             return redirect()
-                ->route('kotakproses.memorandum.show', $id)
+                ->route($this->draftShowRouteName(), $id)
                 ->with('warning', $exception->getMessage());
         }
     }
@@ -687,14 +719,18 @@ class MemorandumController extends Controller
             'Anda tidak memiliki akses untuk melihat memo ini.'
         );
 
+        $ndId = \App\Models\NotaDinas\NotaDinas::resolveKodeNaskahId();
+        $isNotaDinas = $ndId !== null && (int) ($memo->kodenaskah_id ?? 0) === (int) $ndId;
+
         $pdf = Pdf::loadView(
-            'kotakproses.memorandum.pdf.cetak_memo',
+            $isNotaDinas ? 'nota_dinas.pdf.cetak_nota_dinas' : 'kotakproses.memorandum.pdf.cetak_memo',
             compact('memo')
         )->setPaper('A4', 'portrait');
 
+        $prefix = $isNotaDinas ? 'nota-dinas' : 'memo';
         $filename = in_array((string) $memo->status_memo, [Memo::STATUS_SELESAI, Memo::STATUS_FINAL_DIBATALKAN], true) && $memo->nomor_memo
-            ? 'memo-'.str_replace('/', '-', $memo->nomor_memo).'.pdf'
-            : 'memo-preview.pdf';
+            ? $prefix.'-'.str_replace('/', '-', $memo->nomor_memo).'.pdf'
+            : $prefix.'-preview.pdf';
 
         return $pdf->stream($filename);
     }
@@ -1226,7 +1262,7 @@ class MemorandumController extends Controller
         if (! $fileExists) {
             if ($request->boolean('download')) {
                 return redirect()
-                    ->back(fallback: route('kotakproses.memorandum.show', $id))
+                    ->back(fallback: route($this->draftShowRouteName(), $id))
                     ->with('warning', 'File fisik asli dokumen lampiran ini berada di repositori server produksi.');
             }
 
@@ -1237,11 +1273,11 @@ class MemorandumController extends Controller
             return view('surat.masuk.preview-lampiran', [
                 'suratId' => $id,
                 'filename' => $filename,
-                'downloadUrl' => route('kotakproses.memorandum.lampiran.preview', [$id, $lampiranId]).'?download=1',
-                'fileBytesUrl' => route('kotakproses.memorandum.lampiran.preview', [$id, $lampiranId]),
+                'downloadUrl' => route($this->lampiranPreviewRouteName(), [$id, $lampiranId]).'?download=1',
+                'fileBytesUrl' => route($this->lampiranPreviewRouteName(), [$id, $lampiranId]),
                 'isPdf' => str_ends_with(strtolower($filename), '.pdf'),
                 'isImage' => in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true),
-                'backUrl' => route('kotakproses.memorandum.show', $id),
+                'backUrl' => route($this->draftShowRouteName(), $id),
                 'fileExists' => false,
                 'relativePath' => $lampiran->path_file,
                 'fileSizeFormatted' => $fileSizeFormatted,
@@ -1296,7 +1332,7 @@ class MemorandumController extends Controller
         }
 
         if (empty($existingFiles)) {
-            return redirect()->back(fallback: route('kotakproses.memorandum.show', $id))->with('warning', 'File fisik asli dokumen lampiran ini berada di repositori server produksi.');
+            return redirect()->back(fallback: route($this->draftShowRouteName(), $id))->with('warning', 'File fisik asli dokumen lampiran ini berada di repositori server produksi.');
         }
 
         $zipPath = tempnam(storage_path('app'), 'memo-lampiran-');
@@ -1541,7 +1577,7 @@ class MemorandumController extends Controller
     public function kirim(Request $request, int $id)
     {
         if (! Auth::user()->canCreateMemo()) {
-            return back()->with('error', 'Akun dengan jabatan non aktif tidak diperbolehkan membuat atau mengirim memorandum.');
+            return back()->with('error', 'Akun dengan jabatan non aktif tidak diperbolehkan membuat atau mengirim '.strtolower($this->documentLabel()).'.');
         }
 
         $user = Auth::user();
@@ -1595,9 +1631,6 @@ class MemorandumController extends Controller
                 // Update status memo with a direct query so updated_at is always written as the backdated timestamp.
                 $memoUpdatedAt = $memo->memoTimestamp();
 
-                DB::flushQueryLog();
-                DB::enableQueryLog();
-
                 Memo::query()
                     ->whereKey($memo->getKey())
                     ->update([
@@ -1610,19 +1643,12 @@ class MemorandumController extends Controller
                     'updated_at' => $memoUpdatedAt,
                 ]);
 
-                Log::debug('Memorandum kirim status update SQL', [
-                    'memo_id' => $memo->id_memo,
-                    'status_memo' => $memo->status_memo,
-                    'expected_updated_at' => optional($memoUpdatedAt)->toDateTimeString(),
-                    'queries' => DB::getQueryLog(),
-                ]);
-
                 $this->dispatchMemorandumNotificationRefresh($memo);
             });
 
             return redirect()
-                ->route('memorandum.status')
-                ->with('success', 'Memorandum berhasil dikirim ke Pemeriksa.');
+                ->route($this->statusRouteName())
+                ->with('success', $this->documentLabel().' berhasil dikirim ke Pemeriksa.');
         } catch (\Exception $e) {
 
             return back()->with('error', $e->getMessage());
@@ -1712,7 +1738,7 @@ class MemorandumController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Memorandum berhasil dibatalkan.');
+            ->with('success', $this->documentLabel().' berhasil dibatalkan.');
     }
 
     public function batalkanFinal(Request $request, int $id, FinalDocumentCancellationService $finalCancellationService): RedirectResponse
@@ -1740,15 +1766,15 @@ class MemorandumController extends Controller
         foreach ($this->memoNotificationAudienceIds($cancelled) as $targetUserId) {
             rescue(static fn () => event(new MemorandumNotificationUpdated(
                 userId: $targetUserId,
-                title: 'Dokumen Memorandum DIBATALKAN',
+                title: 'Dokumen '.$this->documentLabel().' DIBATALKAN',
                 message: 'Dokumen final dibatalkan oleh '.$actorName.'. Alasan: '.$reason,
-                url: route('memorandum.show', $cancelled->id_memo)
+                url: route($this->showRouteName(), $cancelled->id_memo)
             )), report: false);
         }
 
         return redirect()
-            ->route('memorandum.show', $cancelled->id_memo)
-            ->with('success', 'Dokumen final Memorandum berhasil dibatalkan.');
+            ->route($this->showRouteName(), $cancelled->id_memo)
+            ->with('success', 'Dokumen final '.$this->documentLabel().' berhasil dibatalkan.');
     }
 
     public function kotakProsesKonseptor()
@@ -1756,6 +1782,7 @@ class MemorandumController extends Controller
         if (request()->ajax()) {
             $allowedCreatorIds = $this->allowedMonitoringActorIdsForSecretary(Auth::user());
             $baseQuery = Memo::query()
+                ->excludeNotaDinas()
                 ->whereIn('pembuat_id', $allowedCreatorIds)
                 ->whereIn('status_memo', [
                     Memo::STATUS_DRAFT,
@@ -1776,7 +1803,7 @@ class MemorandumController extends Controller
                 });
             }
 
-            $recordsFiltered = (clone $query)->count();
+            $recordsFiltered = $searchValue === '' ? $recordsTotal : (clone $query)->count();
 
             $orderColumnIndex = (int) request('order.0.column', 0);
             $orderDir = strtolower((string) request('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
@@ -1842,7 +1869,8 @@ class MemorandumController extends Controller
             return response()->json($this->buildStatusData($request, $user));
         }
 
-        $memos = Memo::query()
+        $query = Memo::query()
+            ->excludeNotaDinas()
             ->visibleToStatus($user)
             ->orderByDesc('tanggal_memo')
             ->orderByDesc('id_memo')
@@ -1859,17 +1887,22 @@ class MemorandumController extends Controller
                 'penandatanganKaryawan.jabatanAssignments.assignmentType',
                 'penandatanganAssignment.jabatan',
                 'penandatanganAssignment.assignmentType',
-            ])
-            ->get();
+            ]);
+
+        $this->applyMemoStatusFilters($query, $request);
+        $memos = $query->get();
 
         return view('kotakproses.memorandum.status', [
             'memos' => $memos,
+            'filterStatus' => trim((string) $request->query('filter_status', '')),
+            'filterTanggalDari' => trim((string) $request->query('filter_tanggal_dari', '')),
+            'filterTanggalSampai' => trim((string) $request->query('filter_tanggal_sampai', '')),
         ]);
     }
 
     private function buildStatusData(Request $request, Karyawan $user): array
     {
-        $baseCountQuery = Memo::query()->visibleToStatus($user);
+        $baseCountQuery = Memo::query()->excludeNotaDinas()->visibleToStatus($user);
         $recordsTotal = (clone $baseCountQuery)->count();
 
         $query = clone $baseCountQuery;
@@ -1927,7 +1960,7 @@ class MemorandumController extends Controller
             });
         }
 
-        $recordsFiltered = (clone $query)->count();
+        $recordsFiltered = $searchValue === '' ? $recordsTotal : (clone $query)->count();
 
         // Order
         $orderColumnIndex = (int) data_get($request->input('order'), '0.column', 0);
@@ -2089,10 +2122,13 @@ class MemorandumController extends Controller
         /** @var Karyawan $user */
         $user = Auth::user();
 
-        $rows = $this->statusQuery($user)
+        $query = $this->statusQuery($user)
             ->orderByDesc('tanggal_memo')
-            ->orderByDesc('id_memo')
-            ->get()
+            ->orderByDesc('id_memo');
+
+        $this->applyMemoStatusFilters($query, $request);
+
+        $rows = $query->get()
             ->values()
             ->map(fn (Memo $memo, int $index): array => $this->buildStatusExportRow($memo, $index))
             ->all();
@@ -2111,6 +2147,101 @@ class MemorandumController extends Controller
             ]),
             'status-memorandum-'.now()->format('Ymd-His').'.xlsx'
         );
+    }
+
+    public function exportStatusZip(Request $request)
+    {
+        $rekapZipService = app(\App\Services\RekapZipService::class);
+        /** @var Karyawan $user */
+        $user = Auth::user();
+
+        $query = Memo::with([
+            'pembuat.jabatan',
+            'penerima.karyawan.jabatan',
+            'tembusanMemo.karyawan.jabatan',
+            'pemeriksaKaryawan.jabatan',
+            'penandatanganKaryawan.jabatan.kodeJabatan',
+            'penandatanganAssignment.jabatan.kodeJabatan',
+            'approval.karyawan.jabatan',
+            'approval.assignment.jabatan',
+            'documentActors.assignment.jabatan',
+            'fileMemo',
+            'lampiran',
+        ])
+            ->excludeNotaDinas()
+            ->visibleToStatus($user)
+            ->orderByDesc('tanggal_memo')
+            ->orderByDesc('id_memo');
+
+        $this->applyMemoStatusFilters($query, $request);
+        $items = $query->get();
+
+        $excelRows = $items->values()
+            ->map(fn (Memo $memo, int $index): array => $this->buildStatusExportRow($memo, $index))
+            ->all();
+
+        return $rekapZipService->download(
+            $items,
+            'Rekap-Memorandum_'.now()->format('Ymd-His').'.zip',
+            '00_Rekap_Indeks_Memorandum.xlsx',
+            $excelRows,
+            ['No', 'Tgl', 'No. Memo', 'Perihal', 'Status', 'Pemeriksa', 'Status Pemeriksa', 'Penandatangan', 'Status TTD'],
+            static function (Memo $memo): array {
+                $kodeJabatan = \App\Services\RekapZipService::extractKodeJabatan(
+                    $memo->penandatanganAssignment?->jabatan,
+                    'UMUM'
+                );
+                $tgl = $memo->tanggal_memo ? \Carbon\Carbon::parse($memo->tanggal_memo)->format('Y-m-d') : 'tanpa-tanggal';
+                $nomor = \App\Services\RekapZipService::sanitizeSegment($memo->nomor_memo ?: ('memo-'.$memo->id_memo), 'memo-'.$memo->id_memo);
+                $folder = $kodeJabatan.'/'.$tgl.'_'.$nomor;
+                $files = [];
+
+                $finalFile = $memo->fileMemo->firstWhere('jenis_file', 'final');
+                $finalPath = $finalFile ? \App\Services\StoragePathService::resolveExistingAbsolutePath((string) $finalFile->path_file) : null;
+                if ($finalPath !== null && is_file($finalPath)) {
+                    $files[] = ['name' => 'Memorandum_'.$nomor.'.pdf', 'path' => $finalPath];
+                } else {
+                    $pdf = Pdf::loadView('kotakproses.memorandum.pdf.cetak_memo', compact('memo'))->setPaper('A4', 'portrait');
+                    $files[] = ['name' => 'Memorandum_'.$nomor.'.pdf', 'content' => $pdf->output()];
+                }
+
+                $lampiranRows = $memo->relationLoaded('lampiran') ? $memo->getRelation('lampiran') : $memo->lampiran()->get();
+                foreach ($lampiranRows as $idx => $lampiran) {
+                    $lampiranPath = \App\Services\StoragePathService::resolveExistingAbsolutePath((string) $lampiran->path_file);
+                    if ($lampiranPath !== null && is_file($lampiranPath)) {
+                        $files[] = ['name' => 'Lampiran_'.($idx + 1).'_'.basename((string) ($lampiran->nama_file ?: $lampiranPath)), 'path' => $lampiranPath];
+                    }
+                }
+
+                return ['folder' => $folder, 'files' => $files];
+            }
+        );
+    }
+
+    private function applyMemoStatusFilters($query, Request $request): void
+    {
+        $filterStatus = trim((string) $request->query('filter_status', ''));
+        if ($filterStatus !== '') {
+            match ($filterStatus) {
+                'draft' => $query->where('status_memo', Memo::STATUS_DRAFT),
+                'revisi' => $query->where('status_memo', Memo::STATUS_REVISI),
+                'menunggu_persetujuan' => $query->where('status_memo', Memo::STATUS_MENUNGGU_PERSETUJUAN),
+                'menunggu_ttd' => $query->where('status_memo', Memo::STATUS_MENUNGGU_TTD),
+                'selesai' => $query->where('status_memo', Memo::STATUS_SELESAI),
+                'batal' => $query->whereIn('status_memo', [Memo::STATUS_BATAL, Memo::STATUS_FINAL_DIBATALKAN]),
+                default => null,
+            };
+        }
+
+        $dari = trim((string) $request->query('filter_tanggal_dari', ''));
+        if ($dari !== '') {
+            $query->whereDate('tanggal_memo', '>=', $dari);
+        }
+
+        $sampai = trim((string) $request->query('filter_tanggal_sampai', ''));
+        if ($sampai !== '') {
+            $query->whereDate('tanggal_memo', '<=', $sampai);
+        }
     }
 
     private function statusQuery(Karyawan $user)
@@ -2306,7 +2437,7 @@ class MemorandumController extends Controller
         return array_values(array_unique($ids));
     }
 
-    private function memoContextFallbackRoute(string $context): string
+    protected function memoContextFallbackRoute(string $context): string
     {
         return match ($context) {
             'masuk' => 'memorandum.masuk',
@@ -2477,7 +2608,7 @@ class MemorandumController extends Controller
             ->first();
     }
 
-    private function resolveShowPageContext(string $context): array
+    protected function resolveShowPageContext(string $context): array
     {
         $contexts = [
             'masuk' => [
@@ -2617,7 +2748,7 @@ class MemorandumController extends Controller
         return in_array($context, $allowedContexts, true) ? $context : 'draft';
     }
 
-    private function memoDetailUrlForContext(Memo $memo, string $context): string
+    protected function memoDetailUrlForContext(Memo $memo, string $context): string
     {
         $routeName = match ($context) {
             'masuk' => 'memorandum.masuk.show',

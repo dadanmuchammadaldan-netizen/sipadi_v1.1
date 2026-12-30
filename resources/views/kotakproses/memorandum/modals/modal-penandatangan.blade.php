@@ -130,7 +130,7 @@
 <div class="modal fade" id="modalPenandatangan" tabindex="-1" role="dialog" aria-labelledby="modalPenandatanganLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
-        <form method="POST" action="{{ route('kotakproses.memorandum.updatePenandatangan', $memo->id_memo) }}" id="formUbahPenandatangan">
+        <form method="POST" action="{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'updatePenandatangan', $memo->id_memo) }}" id="formUbahPenandatangan">
             @csrf
             @method('PUT')
 

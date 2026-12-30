@@ -10,7 +10,9 @@ class NotificationController extends Controller
 {
     public function __invoke(NotificationService $notificationService): JsonResponse
     {
-        request()->session()->reflash();
+        if (request()->hasSession()) {
+            request()->session()->reflash();
+        }
 
         $counts = $notificationService->countsFor(Auth::user());
 
@@ -19,6 +21,14 @@ class NotificationController extends Controller
             'memo_revisi' => $counts['memo_revisi'],
             'memo_persetujuan' => $counts['memo_persetujuan'],
             'memo_ttd' => $counts['memo_ttd'],
+            'nd_draft' => $counts['nd_draft'] ?? 0,
+            'nd_revisi' => $counts['nd_revisi'] ?? 0,
+            'nd_persetujuan' => $counts['nd_persetujuan'] ?? 0,
+            'nd_ttd' => $counts['nd_ttd'] ?? 0,
+            'nd_masuk' => $counts['nd_masuk'] ?? 0,
+            'nd_tembusan' => $counts['nd_tembusan'] ?? 0,
+            'nd_disposisi_masuk' => $counts['nd_disposisi_masuk'] ?? 0,
+            'nota_dinas' => $counts['nota_dinas'] ?? 0,
             'surat_draft' => $counts['surat_draft'],
             'surat_tugas_draft' => $counts['surat_tugas_draft'],
             'surat_tugas_persetujuan' => $counts['surat_tugas_persetujuan'] ?? 0,

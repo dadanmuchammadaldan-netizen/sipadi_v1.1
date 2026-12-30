@@ -7,7 +7,7 @@
 
     <div class="modal-dialog modal-md" role="document">
 
-        <form method="POST" action="{{ route('kotakproses.memorandum.updateSifat', $memo->id_memo) }}">
+        <form method="POST" action="{{ route(($kpPrefix ?? 'kotakproses.memorandum.').'updateSifat', $memo->id_memo) }}">
 
             @csrf
             @method('PUT')
