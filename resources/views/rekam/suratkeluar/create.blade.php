@@ -295,6 +295,15 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
 
     .select2-container--default .select2-selection--single,
     .select2-container--default .select2-selection--multiple {
+        min-height: 38px !important;
+        padding: 4px 10px !important;
+    }
+
+    select.suratkeluar-select2-single-inline + .select2-container--default .select2-selection--multiple .select2-search__field {
+        margin-top: 2px !important;
+        line-height: 24px !important;
+        height: 26px !important;
+    }
         border: 1px solid #ced4da !important;
         border-radius: 4px;
         min-height: 38px;
@@ -934,7 +943,7 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                                             @endforeach
                                         </select>
                                         <textarea id="kepada_custom_value" name="kepada_custom" class="d-none" hidden>{{ $kepadaCustomValue }}</textarea>
-                                        <small class="text-muted d-block mt-1">Pilih dari daftar atau ketik manual lalu Enter.</small>
+
                                         @error('kepada')
                                             <small class="text-danger d-block mt-1">{{ $message }}</small>
                                         @enderror
@@ -1004,7 +1013,7 @@ $showSuratKeluarForm = $isEdit || ! $punyaKuotaSuratKeluar || filled($tanggalOto
                                             @endforeach
                                         </select>
                                         <textarea id="tembusan_internal_custom_value" name="tembusan_internal_custom" class="d-none" hidden>{{ $tembusanInternalCustomValue }}</textarea>
-                                        <small class="text-muted d-block mt-1">Pilih dari daftar atau ketik manual lalu Enter.</small>
+
                                     </div>
                                 </div>
                                 <hr>

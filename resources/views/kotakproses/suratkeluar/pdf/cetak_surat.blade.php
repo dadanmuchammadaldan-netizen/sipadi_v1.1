@@ -399,6 +399,7 @@
         .ttd-label {
             margin-bottom: 6px;
             font-size: 11pt;
+            white-space: nowrap;
         }
 
         .ttd-qr img {

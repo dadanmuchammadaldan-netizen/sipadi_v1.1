@@ -40,6 +40,7 @@
                                     <th>Perihal</th>
                                     <th width="180">Tujuan</th>
                                     <th width="180">Penandatangan</th>
+                                    <th width="95" class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -51,6 +52,16 @@
                                         <td><small>{{ $surat->tujuan_surat ?? '-' }}</small></td>
                                         <td>
                                             <small>{{ $surat->penandatangan->nama_karyawan ?? '-' }}</small>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            <a href="{{ route('kotakproses.suratkeluar.show', $surat->id_surat_keluar) }}"
+                                               class="btn btn-sm btn-info" title="Lihat Detail">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ route('kotakproses.suratkeluar.cetak', $surat->id_surat_keluar) }}"
+                                               target="_blank" class="btn btn-sm btn-danger" title="Cetak PDF">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -66,9 +77,15 @@
 @push('scripts')
     <script>
         $(function() {
-            $('#arsipSuratKeluarTable').DataTable({
+            const dt = $('#arsipSuratKeluarTable').DataTable({
+                autoWidth: false,
+                scrollX: true,
+                scrollCollapse: true,
                 order: [
                     [0, 'desc']
+                ],
+                columnDefs: [
+                    { targets: [5], orderable: false, searchable: false }
                 ],
                 pageLength: 10,
                 language: {
@@ -76,8 +93,14 @@
                     lengthMenu: "Tampilkan _MENU_ data",
                     emptyTable: "Belum ada arsip surat keluar",
                     info: "Menampilkan _START_ - _END_ dari _TOTAL_ surat",
+                },
+                initComplete: function() {
+                    const api = this.api();
+                    setTimeout(function() { api.columns.adjust(); }, 100);
                 }
             });
+            $(window).on('resize', function() { dt.columns.adjust(); });
+            dt.on('draw.dt', function() { dt.columns.adjust(); });
         });
     </script>
 @endpush
