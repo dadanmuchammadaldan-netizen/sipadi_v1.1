@@ -529,7 +529,7 @@ class MemorandumController extends Controller
                 $this->abortIfMemoMetadataLocked($memo);
 
                 $oldIsiMemo = (string) ($memo->isi_memo ?? '');
-                $newIsiMemoSanitized = MemoHtmlSanitizer::clean((string) $request->input('isi_memo', ''));
+                $newIsiMemoSanitized = \App\Services\DokumenNaskah\NaskahHtmlSanitizer::clean((string) $request->input('isi_memo', ''));
 
                 if ($newIsiMemoSanitized === '') {
                     return redirect()
@@ -1889,14 +1889,25 @@ class MemorandumController extends Controller
                 'penandatanganAssignment.assignmentType',
             ]);
 
+        $filterTanggalDari = trim((string) $request->query('filter_tanggal_dari', ''));
+        $filterTanggalSampai = trim((string) $request->query('filter_tanggal_sampai', ''));
+        if ($user->isSuperAdmin() && $filterTanggalDari === '' && $filterTanggalSampai === '') {
+            $filterTanggalDari = now()->subDays(29)->toDateString();
+            $filterTanggalSampai = now()->toDateString();
+            $request->merge([
+                'filter_tanggal_dari' => $filterTanggalDari,
+                'filter_tanggal_sampai' => $filterTanggalSampai,
+            ]);
+        }
+
         $this->applyMemoStatusFilters($query, $request);
         $memos = $query->get();
 
         return view('kotakproses.memorandum.status', [
             'memos' => $memos,
             'filterStatus' => trim((string) $request->query('filter_status', '')),
-            'filterTanggalDari' => trim((string) $request->query('filter_tanggal_dari', '')),
-            'filterTanggalSampai' => trim((string) $request->query('filter_tanggal_sampai', '')),
+            'filterTanggalDari' => $filterTanggalDari,
+            'filterTanggalSampai' => $filterTanggalSampai,
         ]);
     }
 

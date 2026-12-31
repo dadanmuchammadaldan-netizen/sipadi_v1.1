@@ -4334,10 +4334,20 @@ class SuratKeluarController extends Controller
                     ->values()
                     ->all();
 
-                $tembusanInternalCustomItems = $this->uniqueTextItems(array_merge(
-                    $this->splitTextareaLines($request->input('tembusan_internal_custom')),
-                    $customFromTembusan
-                ));
+                $customSeen = [];
+                $tembusanInternalCustomItems = [];
+                foreach (array_merge(
+                    $customFromTembusan,
+                    $this->splitTextareaLines($request->input('tembusan_internal_custom'))
+                ) as $item) {
+                    $cleanItem = trim((string) $item);
+                    $key = mb_strtolower(preg_replace('/\s+/', ' ', $cleanItem));
+                    if ($cleanItem === '' || isset($customSeen[$key])) {
+                        continue;
+                    }
+                    $customSeen[$key] = true;
+                    $tembusanInternalCustomItems[] = $cleanItem;
+                }
 
                 $suratUpdatePayload = [];
                 if (Schema::hasColumn('tb_surat_keluar', 'tembusan_internal')) {
@@ -5533,12 +5543,12 @@ class SuratKeluarController extends Controller
 
     private function normalizeSubmittedIsiSurat(?string $value): string
     {
-        return MemoHtmlSanitizer::cleanSuratKeluar($value);
+        return \App\Services\DokumenNaskah\NaskahHtmlSanitizer::clean($value);
     }
 
     private function normalizeStoredIsiSurat(?string $value): string
     {
-        return MemoHtmlSanitizer::cleanSuratKeluar($value);
+        return \App\Services\DokumenNaskah\NaskahHtmlSanitizer::clean($value);
     }
 
     private function updateDraftSurat(int $id, array $payload): void
